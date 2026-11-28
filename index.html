@@ -846,6 +846,62 @@
         .hall-chip.first { background: linear-gradient(90deg,#f59e0b,#ec4899); color: #fff; }
         .celebrate.prize { background: radial-gradient(circle at center, rgba(253,230,138,0.97), rgba(236,72,153,0.9)); }
         .dex-card.gold.unlocked, .dex-card.legend.unlocked { background: linear-gradient(160deg, #fef3c7, #fce7f3); }
+        /* ===== v10: 토스트 · 가이드 · 대시보드 · 호외 신문 ===== */
+        .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: #0f172a; color: #fff; padding: 11px 20px; border-radius: 999px; font-weight: 800; font-size: 0.9em;
+            z-index: 300; box-shadow: 0 10px 28px rgba(15,23,42,0.35); opacity: 0; pointer-events: none; transition: 0.25s;
+            max-width: 92vw; text-align: center; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .urgent-bar.shake { animation: shake 0.38s; }
+
+        .tour-shield { position: fixed; inset: 0; z-index: 180; display: none; }
+        .tour-shield.show { display: block; }
+        .tour-spot { position: relative; z-index: 170;
+            box-shadow: 0 0 0 4px #fbbf24, 0 0 0 9999px rgba(15,23,42,0.5) !important; border-radius: 20px; }
+        .tour-card { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(520px, 92vw);
+            background: #fff; border: 3px solid #6366f1; border-radius: 22px; padding: 18px 20px; z-index: 190; display: none;
+            box-shadow: 0 20px 50px rgba(15,23,42,0.35); }
+        .tour-card.show { display: block; animation: popIn 0.25s ease; }
+        .tour-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .tour-step { background: #eef2ff; color: #4338ca; font-weight: 900; font-size: 0.8em; padding: 3px 10px; border-radius: 999px; }
+        .tour-title { font-size: 1.08em; font-weight: 900; margin: 4px 0 6px; }
+        .tour-desc { font-size: 0.92em; color: #334155; line-height: 1.55; margin-bottom: 14px; }
+        .tour-btns { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .tour-next { background: linear-gradient(100deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 9px 18px;
+            border-radius: 12px; font-weight: 900; cursor: pointer; font-family: inherit; }
+
+        .stats-dash { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; margin-bottom: 14px; }
+        @media (max-width: 780px) { .stats-dash { grid-template-columns: 1fr; } }
+        .dash-card { background: #fff; border-radius: 20px; padding: 15px 17px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
+        .dash-title { font-weight: 900; font-size: 0.98em; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .dash-sub { font-size: 0.78em; color: var(--sub); font-weight: 800; }
+        .vs-table { display: flex; flex-direction: column; gap: 7px; font-size: 0.88em; }
+        .vs-row { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; gap: 8px; background: #f8fafc; border-radius: 12px; padding: 7px 10px; }
+        .vs-val { font-weight: 900; }
+        .vs-val.c3 { text-align: right; color: #2563eb; }
+        .vs-val.c4 { text-align: left; color: #db2777; }
+        .vs-label { text-align: center; font-size: 0.8em; font-weight: 800; color: var(--sub); }
+        .top-endings { display: flex; flex-direction: column; gap: 7px; }
+        .top-row { display: flex; align-items: center; gap: 10px; background: #f8fafc; border-radius: 12px; padding: 8px 11px; font-size: 0.88em; }
+        .top-name { font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .rank-num { width: 24px; height: 24px; border-radius: 50%; background: #e0e7ff; color: #4338ca; font-weight: 900;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.82em; }
+        .rank-num.r1 { background: #fef08a; color: #854d0e; }
+        .topic-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+
+        .news-cta { background: linear-gradient(100deg, #fef3c7, #fde68a); border: 2.5px solid #f59e0b; color: #78350f;
+            border-radius: 18px; padding: 14px 18px; margin: 14px 0 4px; display: flex; align-items: center; gap: 12px;
+            justify-content: space-between; flex-wrap: wrap; font-weight: 800; }
+        .news-btn { padding: 12px 20px; border-radius: 14px; border: none; background: #b91c1c; color: #fff; font-weight: 900;
+            cursor: pointer; font-size: 1em; font-family: inherit; box-shadow: 0 6px 16px rgba(185,28,28,0.3); }
+        .news-btn:hover { transform: translateY(-1px); }
+        .news-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.75); z-index: 250; display: none;
+            align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; }
+        .news-overlay.show { display: flex; }
+        .news-box { width: min(720px, 100%); background: #fff; border-radius: 22px; padding: 16px; margin: auto; animation: popIn 0.25s ease; }
+        .news-box img { width: 100%; border-radius: 10px; display: block; border: 1px solid #e2e8f0; }
+        .news-actions { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+        .news-tip { font-size: 0.82em; color: var(--sub); font-weight: 700; }
     </style>
 </head>
 <body>
@@ -893,7 +949,7 @@
                 </div>
                 <div class="rule-pill" style="background:#fce7f3;">
                     <b class="rt">💬 댓글 = 여론 = 🗳️ 지지율</b>
-                    결정마다 <b>🌡️여론 온도</b>가 지지율을 움직여요. <b>🔥베스트 댓글</b>은 정당한 비판·오해·가짜뉴스·악플 중 무엇인지 <b>판단해서</b> 대응해야 해요. 틀리면 지지율 폭락!
+                    결정마다 <b>🌡️여론 온도</b>가 지지율을 움직여요. <b>🔥베스트 댓글</b>(한 판 최소 7번)은 정당한 비판·오해·가짜뉴스·악플 중 무엇인지 <b>판단해서</b> 대응해야 해요. 틀리면 지지율 폭락!
                 </div>
                 <div class="rule-pill" style="background:#ccfbf1;">
                     <b class="rt">💰 나라 살림</b>
@@ -905,7 +961,7 @@
                 </div>
                 <div class="rule-pill" style="background:#e0f2fe;">
                     <b class="rt">⚡ 이벤트 & ⏰ 긴급 안건</b>
-                    재난·호재, 장관의 결단, 과학 퀴즈, 과거 결정의 나비효과, 연속 결재 역풍, 한 판 두 번 <b>15초 긴급 안건</b>! ⏳ 표시 안건은 효과 절반이 2안건 뒤에 나타나요.
+                    재난·호재, 장관의 결단, 과학 퀴즈, 과거 결정의 나비효과, 연속 결재 역풍, 한 판 두 번 <b>15초 긴급 안건</b>(뜨면 바로 결재 화면으로 이동)! ⏳ 표시 안건은 효과 절반이 2안건 뒤에 나타나요.
                 </div>
                 <div class="rule-pill" style="background:#f1f5f9;">
                     <b class="rt">🛠️ 장관 도구 (예산 사용)</b>
@@ -966,6 +1022,7 @@
                 </div>
                 <div class="hud-right">
                     <span class="pill redline-ok" id="hud-redline">🛡️ 윤리 금지선 준수 중</span>
+                    <button class="ghost-btn" onclick="startTour(true)">❓ 가이드</button>
                     <button class="ghost-btn" onclick="abortToSetup()">처음으로</button>
                 </div>
             </div>
@@ -1068,6 +1125,10 @@
                     <div class="end-extra" id="end-extra"></div>
                     <div class="timeline-title">🗂️ 나의 10년 임기 기록</div>
                     <div class="timeline-box" id="end-timeline"></div>
+                    <div class="news-cta">
+                        <span>📰 내 10년 임기가 <b>호외 신문 1면</b>에 실렸어요! 이미지로 저장해 친구들과 비교해 보세요.</span>
+                        <button class="news-btn" onclick="openNewspaper()">📰 호외 신문 보기·저장</button>
+                    </div>
                     <div class="sync-msg" id="end-sync"></div>
                     <div class="btn-row">
                         <button class="start-btn" style="width:auto; padding:14px 24px;" onclick="startNewTerm()">🔄 새 임기 도전하기</button>
@@ -1096,6 +1157,15 @@
             </div>
         </div>
         <div class="summary-bar" id="stats-summary">📡 학급 통계를 불러오는 중입니다...</div>
+        <div class="stats-dash" id="stats-dash"></div>
+        <div class="topic-bar">
+            <span class="tb-label">안건</span>
+            <button class="filter-btn active" id="st-all" onclick="setStatsTopic('all')">전체</button>
+            <button class="filter-btn" id="st-local" onclick="setStatsTopic('local')">🏔️ 강릉 현안</button>
+            <button class="filter-btn" id="st-redline" onclick="setStatsTopic('redline')">⚠️ 윤리 금지선</button>
+            <button class="filter-btn" id="st-textbook" onclick="setStatsTopic('textbook')">📘 교과서·탐구 쟁점</button>
+            <button class="filter-btn" id="st-answered" onclick="setStatsTopic('answered')">📊 응답 있는 안건만</button>
+        </div>
         <div class="stat-card-list" id="stat-card-list"></div>
     </div>
 
@@ -1157,6 +1227,29 @@
         </div>
     </div>
 </div>
+
+<div class="toast" id="toast"></div>
+<div class="tour-shield" id="tour-shield" onclick="closeTour(true)"></div>
+<div class="tour-card" id="tour-card">
+    <div class="tour-head"><span class="tour-step" id="tour-step">가이드 1 / 3</span><button class="ghost-btn" onclick="closeTour(true)">건너뛰기 ✕</button></div>
+    <div class="tour-title" id="tour-title"></div>
+    <div class="tour-desc" id="tour-desc"></div>
+    <div class="tour-btns"><button class="ghost-btn" id="tour-prev" onclick="stepTour(-1)">◀ 이전</button><button class="tour-next" id="tour-next" onclick="stepTour(1)">다음 ▶</button></div>
+</div>
+<div class="news-overlay" id="news-overlay" onclick="if(event.target===this) closeNewspaper()">
+    <div class="news-box">
+        <div class="news-actions">
+            <b>📰 호외 신문 1면</b>
+            <div style="display:flex; gap:8px;">
+                <a class="news-btn" id="news-dl" href="#" download style="text-decoration:none;">💾 이미지 저장</a>
+                <button class="ghost-btn" onclick="closeNewspaper()">닫기 ✕</button>
+            </div>
+        </div>
+        <div class="news-tip" style="margin-bottom:10px;">📱 휴대폰에서 저장이 안 되면 신문 그림을 <b>길게 눌러</b> '사진에 저장'을 고르세요.</div>
+        <img id="news-img" alt="호외 신문 1면">
+    </div>
+</div>
+<canvas id="news-canvas" style="display:none;"></canvas>
 
 <script>
     const FB_BASE = "https://theme-35bab-default-rtdb.firebaseio.com/ssi_minister_2035";
@@ -3164,7 +3257,7 @@
         sectorHist = {}; sectorBadges = {}; pledgeLog = [];
         pledges = [...pickedPledges];
         upkeep = 0; industry = 0; projectNames = []; lagQueue = [];
-        bestPending = null; noConfidenceFired = false; bestRight = 0; bestWrong = 0; ignoredBestNote = ''; pledgeOkReports = 0;
+        bestPending = null; noConfidenceFired = false; bestRight = 0; bestWrong = 0; ignoredBestNote = ''; pledgeOkReports = 0; bestSpawned = 0;
         document.getElementById('best-box').classList.remove('show');
     }
 
@@ -3315,8 +3408,15 @@
         if (et) applyEffects({ eth: et });
         return [ap, et];
     }
+    // 베스트 댓글: 평소엔 확률로, 한 판에 최소 BEST_MIN번은 반드시 등장 (마지막 안건 제외)
+    const BEST_MIN = 7;
+    let bestSpawned = 0;
     function maybeBestComment(c) {
-        if (Math.random() > BEST_CHANCE) return;
+        if (turnIndex >= MAX_TURNS - 1) return;              // 마지막 안건엔 답할 기회가 없으니 띄우지 않음
+        const remaining = (MAX_TURNS - 1) - turnIndex;       // 이번 안건 포함, 댓글이 뜰 수 있는 남은 안건 수
+        const needed = Math.max(0, BEST_MIN - bestSpawned);
+        if (needed < remaining && Math.random() > BEST_CHANCE) return;
+        bestSpawned++;
         // 신뢰·지지율이 낮을수록 가짜뉴스·악플이 잘 붙음
         const low = (stats.eth + approval) / 2 < 45;
         const weights = low ? { critic: 3, misread: 2, fake: 3, troll: 3 } : { critic: 3, misread: 3, fake: 2, troll: 2 };
@@ -3401,7 +3501,7 @@
         // 🌟 히든(전설) — 목표 1% 미만
         legendRight: 5, legendBadges: 2, legendAppr: 80,
         // 특수 엔딩 문턱
-        factRight: 7, pledgeOkReports: 4, pledgeAppr: 82, localAppr: 93,
+        factRight: 7, factAppr: 85, pledgeOkReports: 4, pledgeAppr: 82, localAppr: 93,
         compromise: 4, compromiseAppr: 62, quiz: 3, apprStar: 88,
         slowpoke: 2, bonds: 1, relief: 3, info: 5, roller: 4, crisisN: 4, frugal: 9, unpopular: 15,
         // 성향 격자
@@ -3500,7 +3600,7 @@
         },
         factcheck: {
             rank: 'A', color: '#0ea5e9', icon: '🔍', title: '팩트체크 장관',
-            condHint: '완주 + 베스트 댓글 적절한 대응 7회 이상 + 오답 0회',
+            condHint: '완주 + 베스트 댓글 적절한 대응 7회 이상 + 오답 0회 + 지지율 85% 이상',
             desc: '정당한 비판에는 고개를 숙이고, 오해에는 친절히 설명하고, 가짜뉴스는 근거로 바로잡았습니다. 정보의 홍수 속에서 길을 잃지 않은 장관입니다.',
             lesson: '주장의 출처와 근거를 확인하고 정보의 종류를 구분하는 미디어 리터러시는 과학 시민의 필수 역량입니다.'
         },
@@ -3603,7 +3703,7 @@
 
         // 특수 엔딩 (각자 다른 플레이 방식을 보상)
         if (nBadges >= 3) return 'consistency_master';
-        if (bestRight >= R.factRight && bestWrong === 0) return 'factcheck';
+        if (bestRight >= R.factRight && bestWrong === 0 && approval >= R.factAppr) return 'factcheck';
         if (pledgeOkReports >= R.pledgeOkReports && pledgesKept && approval >= R.pledgeAppr) return 'pledge_keeper';
         if (sectorBadges.local && approval >= R.localAppr) return 'local_hero';
         if (compromiseCount >= R.compromise && redLineCount === 0 && approval >= R.compromiseAppr) return 'compromise_master';
@@ -3698,6 +3798,333 @@
     }
 
     // ==========================================
+    // 20. v10 — 토스트 알림
+    // ==========================================
+    let toastTimer = null;
+    function toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // ==========================================
+    // 21. v10 — ⏰ 긴급 안건이 뜨면 결재 화면으로 바로 이동
+    // ==========================================
+    function focusUrgent() {
+        if (!document.getElementById('view-game').classList.contains('active')) switchView('game');
+        const card = document.getElementById('dilemma-card');
+        setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        toast('⏰ 긴급 안건! 15초 안에 선택하고 결재하세요!');
+    }
+
+    // ==========================================
+    // 22. v10 — ❓ 첫 판 말풍선 가이드 (기기에서 처음 한 번 자동, 이후 ❓ 버튼)
+    // ==========================================
+    const TOUR_KEY = 'ssi_2035_tour_done';
+    const TOUR_STEPS = [
+        { sel: '#gauge-grid', title: '① 4대 지표의 분위기',
+          desc: '평소엔 표정과 한마디로만 분위기가 보이고, 3안건마다 📋 보고서로 정확한 수치가 공개돼요. 어느 하나라도 0%가 되거나 90% 이상 과열이 이어지면 즉시 해임!' },
+        { sel: '#dilemma-card', title: '② 안건 카드와 ⭐ 분야 일관성',
+          desc: '카드 위에 분야(에너지·AI·강릉 등)가 표시돼요. 같은 분야에서 같은 방향(🏗️개발 / 🛡️보호)으로 3번 결정하면 보너스, 오락가락하면 벌점이에요.' },
+        { sel: '.choice-grid', title: '③ 고르고 ✍️ 결재하기',
+          desc: '승인·거절·절충 중 하나를 터치한 뒤 [결재하기]를 누르세요. 결재 후 🔥베스트 댓글이 뜨면 비판·오해·가짜뉴스·악플 중 무엇인지 잘 읽고 대응하세요!' }
+    ];
+    let tourOpen = false, tourIdx = 0, tourEl = null;
+
+    function startTour(force) {
+        if (document.getElementById('screen-play').style.display !== 'block') return;
+        if (!force && safeGetStorage(TOUR_KEY, '') === 'done') return;
+        if (urgentTimer) return;
+        tourIdx = 0; tourOpen = true;
+        renderTour();
+    }
+    function renderTour() {
+        if (tourEl) tourEl.classList.remove('tour-spot');
+        const st = TOUR_STEPS[tourIdx];
+        tourEl = document.querySelector(st.sel);
+        if (tourEl) {
+            tourEl.classList.add('tour-spot');
+            tourEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        document.getElementById('tour-step').textContent = `가이드 ${tourIdx + 1} / ${TOUR_STEPS.length}`;
+        document.getElementById('tour-title').textContent = st.title;
+        document.getElementById('tour-desc').textContent = st.desc;
+        document.getElementById('tour-prev').style.visibility = tourIdx === 0 ? 'hidden' : 'visible';
+        document.getElementById('tour-next').textContent = tourIdx === TOUR_STEPS.length - 1 ? '이해했어요! 시작 🚀' : '다음 ▶';
+        document.getElementById('tour-shield').classList.add('show');
+        document.getElementById('tour-card').classList.add('show');
+    }
+    function stepTour(d) {
+        const n = tourIdx + d;
+        if (n < 0) return;
+        if (n >= TOUR_STEPS.length) { closeTour(true); return; }
+        tourIdx = n; renderTour();
+    }
+    function closeTour(markDone) {
+        const wasOpen = tourOpen;
+        tourOpen = false;
+        if (tourEl) { tourEl.classList.remove('tour-spot'); tourEl = null; }
+        const sh = document.getElementById('tour-shield'), cd = document.getElementById('tour-card');
+        if (sh) sh.classList.remove('show');
+        if (cd) cd.classList.remove('show');
+        if (markDone) safeSetStorage(TOUR_KEY, 'done');
+        if (wasOpen && document.getElementById('screen-play').style.display === 'block') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            maybeStartUrgent();
+        }
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && tourOpen) closeTour(true); });
+
+    // ==========================================
+    // 23. v10 — 📊 학급 통계 대시보드 (3반 vs 4반 · 최다 엔딩 TOP 3 · 안건 필터)
+    // ==========================================
+    let statsTopic = 'all';
+    function setStatsTopic(t) {
+        statsTopic = t;
+        ['all', 'local', 'redline', 'textbook', 'answered'].forEach(k =>
+            document.getElementById(`st-${k}`).classList.toggle('active', k === t));
+        renderStatsBoard();
+    }
+    function classMetrics(runs) {
+        const n = runs.length;
+        if (!n) return { n: 0, surv: '-', appr: '-', clean: '-', honors: 0 };
+        const ap = runs.filter(r => typeof r.approval === 'number');
+        return {
+            n,
+            surv: Math.round(runs.filter(r => (r.turns || 0) >= MAX_TURNS).length / n * 100) + '%',
+            appr: ap.length ? Math.round(ap.reduce((s, r) => s + r.approval, 0) / ap.length) + '%' : '-',
+            clean: Math.round(runs.filter(r => (r.redLineCount || 0) === 0).length / n * 100) + '%',
+            honors: runs.filter(r => r.endingId === 'nobel' || r.endingId === 'legend').length
+        };
+    }
+    function renderStatsDash(filtered, clsLabel) {
+        const box = document.getElementById('stats-dash');
+        if (!box) return;
+        const c3 = classMetrics(cachedRuns.filter(r => String(r.classNum) === '3'));
+        const c4 = classMetrics(cachedRuns.filter(r => String(r.classNum) === '4'));
+        const row = (a, label, b) => `<div class="vs-row"><span class="vs-val c3">${a}</span><span class="vs-label">${label}</span><span class="vs-val c4">${b}</span></div>`;
+        const cnt = {};
+        filtered.forEach(r => { if (r.endingId && ENDINGS[r.endingId]) cnt[r.endingId] = (cnt[r.endingId] || 0) + 1; });
+        const top3 = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        box.innerHTML = `
+            <div class="dash-card">
+                <div class="dash-title"><span>⚔️ 1학년 3반 vs 4반</span><span class="dash-sub"><b style="color:#2563eb;">3반</b> · <b style="color:#db2777;">4반</b></span></div>
+                <div class="vs-table">
+                    ${row(c3.n + '명', '참여 인원', c4.n + '명')}
+                    ${row(c3.surv, '10년 완주율', c4.surv)}
+                    ${row(c3.appr, '평균 지지율', c4.appr)}
+                    ${row(c3.clean, '윤리 금지선 준수율', c4.clean)}
+                    ${row(c3.honors + '명', '🏆노벨 · 🌟전설', c4.honors + '명')}
+                </div>
+            </div>
+            <div class="dash-card">
+                <div class="dash-title"><span>🏅 ${clsLabel} 최다 엔딩 TOP 3</span><span class="dash-sub">발견 ${Object.keys(cnt).length} / ${DEX_ORDER.length}종</span></div>
+                <div class="top-endings">
+                    ${top3.length ? top3.map(([id, n], i) => `
+                        <div class="top-row">
+                            <span class="rank-num ${i === 0 ? 'r1' : ''}">${i + 1}</span>
+                            <span style="font-size:1.3em;">${ENDINGS[id].icon}</span>
+                            <span class="top-name">${ENDINGS[id].title}</span>
+                            <b style="color:var(--indigo); white-space:nowrap;">${n}명 (${Math.round(n / filtered.length * 100)}%)</b>
+                        </div>`).join('') : '<div style="color:var(--sub); font-size:0.88em; padding:24px 0; text-align:center;">아직 집계된 엔딩이 없어요.</div>'}
+                </div>
+            </div>`;
+    }
+
+    // ==========================================
+    // 24. v10 — 📰 호외 신문 1면 (PNG 이미지)
+    // ==========================================
+    let lastEndInfo = null, newsUrl = null;
+
+    function wrapLines(ctx, text, maxW) {
+        const out = [];
+        String(text || '').split('\n').forEach(p => {
+            let line = '';
+            for (const ch of p) {
+                const t = line + ch;
+                if (ctx.measureText(t).width > maxW && line) { out.push(line); line = ch; } else line = t;
+            }
+            if (line) out.push(line);
+        });
+        return out;
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+    function citizenQuotes(e) {
+        const fail = e.rank === 'FAIL';
+        if (lastEndInfo.id === 'legend') return ['“이런 장관은 처음이에요. 동상 세워야 합니다!” — 강릉 시민 A씨', '“과학과 윤리를 둘 다 잡았다니, 교과서에 실릴 일” — 과학 교사 B씨'];
+        if (lastEndInfo.id === 'nobel') return ['“균형이 이렇게 어려운 건 줄 몰랐어요. 존경합니다.” — 대학생 C씨', '“노벨상 소식에 강릉이 들썩였죠!” — 경포 상인 D씨'];
+        if (fail) return ['“처음엔 기대했는데… 결정이 너무 아쉬웠어요.” — 시민 E씨', '“다음 장관은 다르길 바랍니다.” — 고등학생 F씨'];
+        if (approval >= 70) return ['“우리 장관님, 다음에도 뽑고 싶어요!” — 강릉 시민 G씨', '“어려운 결정을 잘 설명해 줘서 믿음이 갔어요.” — 직장인 H씨'];
+        if (approval >= 40) return ['“잘한 것도 아쉬운 것도 있는 10년이었네요.” — 시민 I씨', '“평가는 역사가 하겠죠.” — 정치학자 J씨'];
+        return ['“완주는 했지만 마음은 떠났어요.” — 시민 K씨', '“소통이 조금만 더 있었더라면…” — 대학생 L씨'];
+    }
+
+    async function openNewspaper() {
+        if (!lastEndInfo || !ENDINGS[lastEndInfo.id]) return;
+        try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (err) { /* 무시 */ }
+        const e = ENDINGS[lastEndInfo.id];
+        const fail = e.rank === 'FAIL';
+        const survived = lastEndInfo.survived;
+        const endYear = 2035 + Math.round(survived / MAX_TURNS * 10);
+        const o = ORIGINS.find(x => x.id === originId) || { icon: '🏛️', name: '장관' };
+        const cv = document.getElementById('news-canvas');
+        const ctx = cv.getContext('2d');
+        const W = 960, pad = 48, cw = W - pad * 2;
+        const F = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+        // --- 미리 줄 수 계산 ---
+        const kicker = fail ? `[속보] ${endYear}년, 임기 도중 전격 퇴진` : `[특보] ${endYear}년, 10년 임기 완주`;
+        const headline = `${ministerName}, '${e.title}'`;
+        const stampOn = isPractice || lastEndInfo.id === 'legend' || lastEndInfo.id === 'nobel';
+        ctx.font = `900 36px ${F}`; const headLines = wrapLines(ctx, headline, cw - (stampOn ? 130 : 0));
+        ctx.font = `600 18px ${F}`; const descLines = wrapLines(ctx, e.desc, cw - 230);
+        ctx.font = `600 16px ${F}`; const lessonLines = wrapLines(ctx, e.lesson, cw - 40);
+        const quotes = citizenQuotes(e);
+        const decs = timeline.filter(t => t.kind !== 'event');
+        const notable = [...decs.filter(t => t.redLine && t.choice === 'A'), ...decs.filter(t => t.local), ...decs]
+            .filter((v, i, a) => a.indexOf(v) === i).slice(0, 3);
+
+        const headH = 150 + headLines.length * 46 + 40;
+        const heroH = Math.max(200, 70 + descLines.length * 29 + 24);
+        const statsH = 160, extraH = 112, quoteH = 54 + quotes.length * 30 + 12;
+        const decH = 56 + Math.max(1, notable.length) * 32 + 14;
+        const lessonH = 52 + lessonLines.length * 26 + 18;
+        const H = headH + heroH + statsH + extraH + quoteH + decH + lessonH + 20 * 6 + 70;
+        cv.width = W; cv.height = H;
+
+        // --- 종이 & 테두리 ---
+        ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4; ctx.strokeRect(20, 20, W - 40, H - 40);
+        ctx.lineWidth = 1.5; ctx.strokeRect(28, 28, W - 56, H - 56);
+
+        // --- 제호 ---
+        ctx.fillStyle = '#b91c1c'; roundRect(ctx, pad, 46, 98, 42, 8); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = `900 22px ${F}`; ctx.fillText('호 외', pad + 24, 74);
+        ctx.fillStyle = '#0f172a'; ctx.font = `900 38px ${F}`; ctx.fillText('과학기술일보', pad + 118, 80);
+        ctx.fillStyle = '#475569'; ctx.font = `700 15px ${F}`;
+        const ds = `${endYear}년 발행 · 제1면 · 강릉제일고 지국`;
+        ctx.fillText(ds, W - pad - ctx.measureText(ds).width, 76);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(pad, 102, cw, 4); ctx.fillRect(pad, 110, cw, 1.5);
+
+        // --- 머리기사 ---
+        let y = 146;
+        ctx.fillStyle = fail ? '#b91c1c' : '#1d4ed8'; ctx.font = `900 18px ${F}`; ctx.fillText(kicker, pad, y);
+        ctx.fillStyle = '#0f172a'; ctx.font = `900 36px ${F}`;
+        headLines.forEach((ln, i) => ctx.fillText(ln, pad, y + 46 + i * 46));
+        y += 46 + (headLines.length - 1) * 46 + 32;
+        ctx.fillStyle = '#475569'; ctx.font = `700 16px ${F}`;
+        ctx.fillText(`${o.icon} ${o.name} · 결재 ${survived}/${MAX_TURNS}안건 · 🗳️ 최종 지지율 ${approval}% · 윤리 금지선 위반 ${redLineCount}회`, pad, y);
+        y = headH;
+
+        // --- 본문 박스 ---
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+        roundRect(ctx, pad, y, cw, heroH, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = e.color || '#6366f1'; roundRect(ctx, pad + 18, y + 18, 170, heroH - 36, 12); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+        ctx.font = `900 15px ${F}`; ctx.fillText(`ENDING · ${e.rank}`, pad + 103, y + 52);
+        ctx.font = `70px ${F}`; ctx.fillText(e.icon, pad + 103, y + 135);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0f172a'; ctx.font = `900 20px ${F}`; ctx.fillText('▶ 임기 결산 기사', pad + 210, y + 46);
+        ctx.fillStyle = '#334155'; ctx.font = `600 18px ${F}`;
+        descLines.forEach((ln, i) => ctx.fillText(ln, pad + 210, y + 82 + i * 29));
+        y += heroH + 20;
+
+        // --- 공식 도장 (노벨·전설) / 연습 표시 ---
+        const stamp = (txt1, txt2, col, bg) => {
+            ctx.save(); ctx.translate(W - pad - 58, 178); ctx.rotate(-0.16);
+            ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2);
+            ctx.fillStyle = bg; ctx.fill(); ctx.stroke();
+            ctx.fillStyle = col; ctx.font = `900 15px ${F}`; ctx.textAlign = 'center';
+            ctx.fillText(txt1, 0, -2); ctx.fillText(txt2, 0, 20); ctx.restore(); ctx.textAlign = 'left';
+        };
+        if (isPractice) stamp('🧪 연습', '모드 기록', '#64748b', 'rgba(241,245,249,0.9)');
+        else if (lastEndInfo.id === 'legend') stamp('★ 전설 ★', '공식 인증', '#b45309', 'rgba(254,243,199,0.9)');
+        else if (lastEndInfo.id === 'nobel') stamp('★ 노벨상 ★', '공식 인증', '#b45309', 'rgba(254,243,199,0.9)');
+
+        // --- 4대 지표 ---
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1';
+        roundRect(ctx, pad, y, cw, statsH, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = `900 18px ${F}`;
+        ctx.fillText(`📊 최종 4대 국정 지표 (노란 띠: 노벨상 황금 균형 ${DIFF.GOLD_MIN}~${DIFF.GOLD_MAX}%)`, pad + 20, y + 34);
+        const colW = (cw - 60) / 2;
+        const NEWS_COL = { tech: '#3b82f6', conv: '#d97706', env: '#059669', eth: '#8b5cf6' };
+        STAT_META.forEach((m, i) => {
+            const bx = pad + 20 + (i % 2) * (colW + 20), by = y + 56 + Math.floor(i / 2) * 50, v = stats[m.k];
+            ctx.fillStyle = '#334155'; ctx.font = `800 16px ${F}`; ctx.fillText(`${m.icon} ${m.full || m.name}`, bx, by + 14);
+            ctx.fillStyle = NEWS_COL[m.k]; ctx.textAlign = 'right'; ctx.fillText(`${v}%`, bx + colW, by + 14); ctx.textAlign = 'left';
+            ctx.fillStyle = '#e2e8f0'; roundRect(ctx, bx, by + 22, colW, 14, 7); ctx.fill();
+            ctx.fillStyle = 'rgba(245,180,0,0.35)'; ctx.fillRect(bx + colW * DIFF.GOLD_MIN / 100, by + 22, colW * (DIFF.GOLD_MAX - DIFF.GOLD_MIN) / 100, 14);
+            ctx.fillStyle = NEWS_COL[m.k]; roundRect(ctx, bx, by + 22, Math.max(8, colW * v / 100), 14, 7); ctx.fill();
+        });
+        y += statsH + 20;
+
+        // --- 공약·댓글·일관성 ---
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1';
+        roundRect(ctx, pad, y, cw, extraH, 14); ctx.fill(); ctx.stroke();
+        const pl = pledges.map(id => { const p = PLEDGES.find(x => x.id === id); return `${p.icon}${p.name}(${p.check() ? '이행' : '실패'})`; }).join(' · ');
+        const bd = Object.keys(sectorBadges).length ? Object.keys(sectorBadges).map(s => `${SECTORS[s].icon}${SECTORS[s].name}`).join(', ') : '없음';
+        ctx.fillStyle = '#0f172a'; ctx.font = `700 16px ${F}`;
+        ctx.fillText(`📜 공약 점검: ${pl}`, pad + 20, y + 34);
+        ctx.fillText(`🔥 베스트 댓글 대응: 적절 ${bestRight}회 / 아쉬움 ${bestWrong}회   |   🎓 퀴즈 정답 ${quizCorrect}개`, pad + 20, y + 64);
+        ctx.fillText(`⭐ 일관성 배지: ${bd}   |   🤝 절충 ${compromiseCount}회   |   💰 남은 예산 ${budget}`, pad + 20, y + 94);
+        y += extraH + 20;
+
+        // --- 시민 반응 ---
+        ctx.fillStyle = '#fff7ed'; ctx.strokeStyle = '#fdba74';
+        roundRect(ctx, pad, y, cw, quoteH, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#9a3412'; ctx.font = `900 18px ${F}`; ctx.fillText('🎤 거리의 시민 반응', pad + 20, y + 34);
+        ctx.fillStyle = '#431407'; ctx.font = `600 16px ${F}`;
+        quotes.forEach((q, i) => ctx.fillText(q, pad + 24, y + 66 + i * 30));
+        y += quoteH + 20;
+
+        // --- 주요 결정 ---
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1';
+        roundRect(ctx, pad, y, cw, decH, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = `900 18px ${F}`; ctx.fillText('🗂️ 임기 주요 결정', pad + 20, y + 34);
+        const chMap = { A: '✅ 승인', R: '❌ 거절', C: '🤝 절충', T: '⏰ 지연' };
+        ctx.fillStyle = '#334155'; ctx.font = `600 16px ${F}`;
+        if (!notable.length) ctx.fillText('기록된 결정이 없어요.', pad + 24, y + 66);
+        notable.forEach((t, i) => {
+            let line = `• [안건 ${t.turn}] ${t.local ? '🏔️ ' : ''}${t.icon} ${t.title}  ➔  ${chMap[t.choice] || ''}${t.redLine && t.choice === 'A' ? ' 🚨' : ''}`;
+            while (ctx.measureText(line).width > cw - 40 && line.length > 10) line = line.slice(0, -2);
+            ctx.fillText(line, pad + 24, y + 66 + i * 32);
+        });
+        y += decH + 20;
+
+        // --- 핵심 정리 ---
+        ctx.fillStyle = '#eff6ff'; ctx.strokeStyle = '#93c5fd';
+        roundRect(ctx, pad, y, cw, lessonH, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1e3a8a'; ctx.font = `900 17px ${F}`; ctx.fillText('📘 통합과학 핵심 정리', pad + 20, y + 32);
+        ctx.font = `600 16px ${F}`;
+        lessonLines.forEach((ln, i) => ctx.fillText(ln, pad + 20, y + 60 + i * 26));
+
+        ctx.fillStyle = '#64748b'; ctx.font = `700 14px ${F}`;
+        ctx.fillText('2035 과학기술부 장관 시뮬레이터 · 강릉제일고 통합과학 (SSI & 과학 윤리)', pad, H - 40);
+
+        // --- 미리보기 창 ---
+        cv.toBlob(blob => {
+            if (newsUrl) URL.revokeObjectURL(newsUrl);
+            newsUrl = URL.createObjectURL(blob);
+            const safe = (playerRaw || '익명장관').replace(/[^가-힣a-zA-Z0-9_-]/g, '_');
+            document.getElementById('news-img').src = newsUrl;
+            const a = document.getElementById('news-dl');
+            a.href = newsUrl; a.download = `호외_${safe}_${e.id}.png`;
+            document.getElementById('news-overlay').classList.add('show');
+            playSfx('good');
+        }, 'image/png');
+    }
+    function closeNewspaper() { document.getElementById('news-overlay').classList.remove('show'); }
+
+    // ==========================================
     // 3. 게임 상태 변수
     // ==========================================
     const STAT_META = [
@@ -3784,6 +4211,14 @@
     // 5. 화면 전환 / 시작 화면 설정
     // ==========================================
     function switchView(v) {
+        if (v !== 'game' && urgentTimer) {   // 긴급 안건 결재 중에는 다른 탭으로 못 나감
+            toast('⏰ 긴급 안건 결재 중이에요! 15초 안에 먼저 결정하세요.');
+            playSfx('alert');
+            const ub = document.getElementById('urgent-bar');
+            ub.classList.remove('shake'); void ub.offsetWidth; ub.classList.add('shake');
+            return;
+        }
+        if (v !== 'game') closeTour(false);
         ['game', 'stats', 'dex'].forEach(k => {
             document.getElementById(`view-${k}`).classList.toggle('active', k === v);
             document.getElementById(`ntab-${k}`).classList.toggle('active', k === v);
@@ -3930,9 +4365,11 @@
         playSfx('click');
         renderPlayState();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => startTour(false), 350);
     }
 
     function abortToSetup() {
+        closeTour(false);
         document.getElementById('event-overlay').classList.remove('show');
         pendingEvent = null; eventPhase = 'closed'; overlayQueue = [];
         stopUrgentTimer();
@@ -4818,8 +5255,10 @@
         const isUrgent = urgentTurns.has(turnIndex) && !urgentDone[turnIndex];
         card.classList.toggle('urgent', isUrgent);
         document.getElementById('urgent-bar').style.display = isUrgent ? 'block' : 'none';
-        if (!isUrgent || urgentTimer || pendingEvent || overlayQueue.length) return;
+        if (!isUrgent || urgentTimer || pendingEvent || overlayQueue.length || tourOpen) return;
+        if (document.getElementById('screen-play').style.display !== 'block') return;
         urgentEnd = Date.now() + URGENT_SECONDS * 1000;
+        focusUrgent();
         playSfx('alert');
         tickUrgent();
         urgentTimer = setInterval(tickUrgent, 100);
@@ -4917,6 +5356,8 @@
 
     async function finishGame(endingId, survivedTurns) {
         const e = ENDINGS[endingId];
+        lastEndInfo = { id: endingId, survived: survivedTurns };
+        closeTour(false);
         stopUrgentTimer();
         unlockEndingInDex(endingId);
         if (endingId === 'nobel' || endingId === 'first_contact' || endingId === 'legend') playSfx('nobel');
@@ -5042,9 +5483,11 @@
         const total = filtered.length;
         const surv = filtered.filter(r => r.turns >= MAX_TURNS).length;
         const nobel = filtered.filter(r => r.endingId === 'nobel').length;
+        const legend = filtered.filter(r => r.endingId === 'legend').length;
         const clsLabel = statsFilterClass === 'all' ? '전체' : `1학년 ${statsFilterClass}반`;
         document.getElementById('stats-summary').innerHTML =
-            `📊 [${clsLabel}] 참여 <b>${total}명</b> · 10년 완주 <b>${surv}명</b> · 🏆 노벨 평화상 <b>${nobel}명</b>`;
+            `📊 [${clsLabel}] 참여 <b>${total}명</b> · 10년 완주 <b>${surv}명</b> · 🏆 노벨 평화상 <b>${nobel}명</b> · 🌟 전설 <b>${legend}명</b>`;
+        renderStatsDash(filtered, clsLabel);
 
         const rows = CARDS.map(c => {
             let app = 0, rej = 0, comp = 0;
@@ -5059,9 +5502,18 @@
             const close = tot ? Math.abs(app - rej) / tot * 100 : 999;
             return { c, app, rej, comp, tot, appPct, compPct, rejPct, close };
         });
-        if (statsSortMode === 'close') rows.sort((a, b) => a.close - b.close || b.tot - a.tot);
+        let shown = rows;
+        if (statsTopic === 'local') shown = rows.filter(r => r.c.local);
+        else if (statsTopic === 'redline') shown = rows.filter(r => r.c.redLine);
+        else if (statsTopic === 'textbook') shown = rows.filter(r => !r.c.local && !r.c.redLine);
+        else if (statsTopic === 'answered') shown = rows.filter(r => r.tot > 0);
+        if (statsSortMode === 'close') shown.sort((a, b) => a.close - b.close || b.tot - a.tot);
+        if (!shown.length) {
+            list.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--sub); font-weight:800;">조건에 맞는 안건이 아직 없어요.</div>';
+            return;
+        }
 
-        rows.forEach(st => {
+        shown.forEach(st => {
             const div = document.createElement('div');
             div.className = 'stat-item';
             const bar = st.tot === 0
