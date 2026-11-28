@@ -778,6 +778,15 @@
         .cel-title { font-size: 2em; font-weight: 900; color: #78350f; letter-spacing: -1px; line-height: 1.25; margin: 6px 0 10px; text-shadow: 0 2px 0 #fff; }
         .cel-sub { font-size: 1.05em; color: #92400e; font-weight: 700; margin-bottom: 20px; line-height: 1.5; }
         .cel-box .start-btn { width: auto; padding: 14px 28px; }
+
+        .sns-temp { display: inline-block; font-weight: 900; font-size: 0.86em; border-radius: 999px; padding: 4px 12px; margin-bottom: 6px; }
+        .sns-temp.hot  { background: #e11d48; color: #fff; animation: blink 0.7s infinite alternate; }
+        .sns-temp.cold { background: #ffe4e6; color: #be123c; }
+        .sns-temp.mid  { background: #f1f5f9; color: #475569; }
+        .sns-temp.warm { background: #dcfce7; color: #15803d; }
+        .sns-temp.love { background: linear-gradient(90deg, #f472b6, #fb923c); color: #fff; }
+        .sns-item.ctx { background: #f8fafc; border-radius: 12px; padding: 8px; }
+        .sns-tag { margin-left: 6px; background: #e0e7ff; color: #4338ca; border-radius: 999px; padding: 1px 8px; font-size: 0.9em; font-weight: 800; }
     </style>
 </head>
 <body>
@@ -829,7 +838,7 @@
                 </div>
                 <div class="rule-pill" style="background:#ede9fe;">
                     <b class="rt">⚡ 이벤트 5종</b>
-                    재난·호재, <b>장관의 결단</b>, <b>과학 퀴즈 국정감사</b>, 과거 결정의 <b>나비효과</b>, 연속 결재 <b>역풍</b>, 그리고 한 판에 두 번 <b>⏰ 15초 긴급 안건</b>! 결정마다 <b>💬 시민 댓글</b>이 달려요.
+                    재난·호재, <b>장관의 결단</b>, <b>과학 퀴즈 국정감사</b>, 과거 결정의 <b>나비효과</b>, 연속 결재 <b>역풍</b>, 그리고 한 판에 두 번 <b>⏰ 15초 긴급 안건</b>! 결정마다 <b>💬 시민 댓글</b>이 달리는데, <b>신뢰가 낮으면 비판이 쏟아지고 🌡️여론 온도가 신뢰를 움직여요.</b> 댓글 속 '요즘 여론'은 숨겨진 상황의 힌트!
                 </div>
                 <div class="rule-pill" style="background:#e0f2fe;">
                     <b class="rt">💰 예산으로 쓰는 장관 도구</b>
@@ -899,6 +908,7 @@
 
             <div class="sns-panel" id="sns-panel">
                 <div class="sns-head">💬 방금 결정에 대한 시민 반응 <span id="sns-topic"></span></div>
+                <div class="sns-temp" id="sns-temp"></div>
                 <div id="sns-list"></div>
             </div>
 
@@ -2817,6 +2827,117 @@
     };
 
     // ==========================================
+    // 1-L. 💬 상태·패턴·여론 댓글 (숫자는 말하지 않고 분위기로만)
+    // ==========================================
+    // 장관 공용 댓글을 칭찬/비판으로 나눔 → 신뢰가 낮을수록 비판이 많이 뽑힘
+    const MINISTER_PRAISE = {
+        A: ["👍|결단력_좋아|{장관} 결단력 하나는 인정합니다",
+            "🙌|지지합니다|{장관} 응원합니다! 소신 있는 결정 멋져요",
+            "💪|추진력_만렙|{장관} 이런 추진력 오랜만에 보네요"],
+        R: ["🛡️|신중함_최고|{장관} 신중한 판단 감사합니다",
+            "👏|원칙주의자|{장관} 원칙을 지키는 모습 보기 좋아요",
+            "🙂|안심되는_시민|{장관} 덕분에 급하게 일 벌이지 않아서 다행"],
+        C: ["🤝|소통왕_인정|역시 소통하는 {장관} 👍",
+            "🗣️|공론화_참여자|제 의견도 반영됐어요! 시민 참여 최고",
+            "⚖️|균형감각|{장관} 양쪽 다 챙기려는 노력은 인정합니다"]
+    };
+    const MINISTER_CRITIC = {
+        A: ["😒|신중했으면|{장관} 너무 밀어붙이는 거 아닌가요? 반대 의견도 좀 들어 주세요",
+            "🗳️|다음_선거_기억함|{장관} 이 결정 기억하겠습니다 👀",
+            "🔥|팩폭러|{장관} 부작용 생기면 책임지실 거죠?"],
+        R: ["😴|일_좀_하세요|{장관} 맨날 거절만 하시네 ㅋㅋ 일은 언제 하세요?",
+            "🤔|대안은요|{장관} 거절했으면 대안도 내놔야죠",
+            "📉|아쉬운_시민|{장관} 기회를 또 놓친 것 같아요..."],
+        C: ["🙄|이도저도|{장관} 결국 이도 저도 아닌 결정 아닌가요?",
+            "⏳|급한_사람|{장관} 위원회 열다가 시간 다 가겠네요 ㅋㅋ",
+            "🤷|책임회피_의심|{장관} 어려운 결정은 위원회에 떠넘기시네요"],
+        T: ["⏰|시간_체크중|{장관} 15초 동안 뭐 하셨어요? ㅋㅋㅋ",
+            "😡|급한_시민|긴급 안건인데 결정을 못 하시면 어떡해요 {장관}!",
+            "🤦|답답해|결정 장애 장관님... 국민은 기다려 주지 않아요",
+            "📰|속보_중독자|'장관, 긴급 안건 결재 지연' 실검 1위 ㅋㅋ",
+            "😮‍💨|실망한_지지자|{장관} 믿었는데... 이번엔 실망입니다"]
+    };
+    // 신뢰 수준 자체에 대한 여론
+    const TRUST_TALK = {
+        low: ["😤|이제_안_믿음|{장관} 이제 무슨 결정을 해도 못 믿겠어요",
+              "📉|여론조사_덕후|장관 지지율 바닥이라던데 사퇴 얘기 나오는 거 실화?",
+              "🙅|신뢰_0|말로만 소통한다고 하지 말고 진짜 시민 얘기 좀 들어요",
+              "🗞️|정치부_기자|'장관 신뢰 위기' 기사가 오늘만 세 개째입니다"],
+        high: ["🥰|찐팬_됨|{장관} 이 장관님이면 믿고 맡겨도 될 듯 👍",
+               "🏅|여론조사_덕후|장관 지지율 역대급이라던데 ㄷㄷ",
+               "🙏|든든한_시민|요즘 뉴스 볼 맛 나네요. 일 잘하시는 듯",
+               "✨|팬클럽_회장|{장관} 다음에 더 큰 일 하셔도 될 것 같아요!"]
+    };
+    // 지표 상태 댓글: mild(조금 기울어짐) / crisis(위험 구간)
+    const STATE_COMMENTS = {
+        tech: {
+            lowMild: ["🔬|대학원생_한숨|연구비가 줄어서 실험 재료도 못 사요...",
+                      "✈️|박사과정_이민고민|요즘 선배들 다 해외 연구소로 떠나요"],
+            lowCrisis: ["🚨|과학기술인_연합|연구소가 하나둘 문을 닫고 있습니다. 이러다 다 무너져요",
+                        "📉|산업분석가|기술 경쟁력이 바닥입니다. 수출 기업들 비상 걸렸어요"],
+            highMild: ["🤖|숙제하는_고딩|AI가 숙제를 다 해 주는데... 이래도 되나 싶음",
+                       "📱|기술피로_직장인|신기술이 너무 빨리 쏟아져서 따라가기 벅차요"],
+            highCrisis: ["🚨|AI윤리_교수|기술이 통제를 벗어나고 있다는 신호가 곳곳에서 보입니다",
+                         "😨|불안한_시민|AI가 행정까지 다 한다던데 사람은 뭐 하는 거예요?"]
+        },
+        conv: {
+            lowMild: ["🛒|장보는_엄마|장바구니 물가가 왜 이렇게 올랐죠...",
+                      "🚌|통학하는_고딩|요즘 버스도 줄고 생활이 점점 불편해지는 느낌"],
+            lowCrisis: ["🚨|생활고_호소|정전에 물가 폭등에... 하루하루 버티기가 너무 힘들어요",
+                        "😡|분노한_시민|이게 나라입니까? 일상이 무너졌어요"],
+            highMild: ["🛍️|소비요정|요즘 너무 편해서 배달 앱만 켜게 됨 ㅋㅋ",
+                       "♻️|분리수거_담당|일회용 쓰레기가 산더미예요. 너무 편하게만 사는 듯"],
+            highCrisis: ["🚨|자원경제_연구원|과잉 소비로 자원이 바닥나고 있다는 경고가 나옵니다",
+                         "🛋️|게으름_인정|기계 없으면 아무것도 못 하는 세상이 됐어요..."]
+        },
+        env: {
+            lowMild: ["🌊|강릉_바다러버|요즘 바다 냄새가 좀 이상하던데... 해파리도 늘었대요 😨",
+                      "😷|비염_고딩|하늘이 뿌옇게 보이는 날이 늘었어요"],
+            lowCrisis: ["🚨|환경운동연합|생태계가 무너지기 직전입니다. 지금 멈추지 않으면 늦어요",
+                        "🔥|기후난민_걱정|폭염, 가뭄, 산불이 매년 심해져요. 여기서 계속 살 수 있을까요"],
+            highMild: ["🏗️|건설현장_소장|환경 규제 때문에 공사가 다 멈췄어요",
+                       "🌳|숲세권_주민|공기는 좋은데 일자리가 줄어드는 느낌..."],
+            highCrisis: ["🚨|경제단체_연합|모든 개발이 막혀 산업이 멈추기 직전입니다",
+                         "🏭|공장_직원|공장 가동 중단 통보 받았어요. 우리 가족은요?"]
+        },
+        eth: {
+            lowMild: ["🤨|의심많은_시민|요즘 과학기술부 발표는 반만 믿게 돼요",
+                      "📢|시민단체_간사|정책 결정 과정이 너무 불투명해요"],
+            lowCrisis: ["🚨|시민사회_연대|정부를 믿을 수 없다는 목소리가 전국에서 터져 나옵니다",
+                        "📣|광장의_시민|주말마다 장관 규탄 집회가 열리고 있어요"],
+            highMild: ["📋|연구원_K|요즘 심의 서류가 너무 많아져서 연구할 시간이 없어요",
+                       "🧪|스타트업_대표|규제 승인 받는 데만 1년 걸리네요..."],
+            highCrisis: ["🚨|과학계_원로|과도한 규제로 연구 현장이 숨을 못 쉽니다",
+                         "✈️|연구자_엑소더스|규제 때문에 연구실 통째로 해외 이전합니다"]
+        }
+    };
+    const SITUATION_COMMENTS = {
+        budgetLow: ["💸|나라살림_걱정|과기부 예산 바닥났다던데 국채 또 찍는 거 아님?",
+                    "🧾|세금내는_직장인|예산 아껴 쓰세요 {장관}. 다 우리 세금이에요"],
+        bonds: ["📉|경제기자_H|국채 발행이 늘면서 국가 신용 등급이 걱정된다는 분석이 나옵니다",
+                "😟|미래세대_고딩|빚은 결국 우리가 갚는 거잖아요..."],
+        redline: ["🛡️|기억하는_시민|그때 그 윤리 금지선 넘은 결정, 아직 안 잊었습니다",
+                  "📰|탐사보도_기자|{장관} 과거 금지선 위반 의혹, 후속 보도 준비 중입니다",
+                  "🤐|과학윤리_교수|한 번 무너진 윤리 기준은 쉽게 회복되지 않아요"],
+        stable: ["😊|평범한_하루|요즘 별일 없이 평화롭네요. 이게 좋은 거죠",
+                 "📺|뉴스_보는_할머니|요즘은 뉴스 봐도 속이 안 상해서 좋아",
+                 "🙂|중립기어|이 장관님 생각보다 균형 잘 잡으시는 듯?"]
+    };
+    // 결재 습관에 대한 댓글
+    const PATTERN_COMMENTS = {
+        approveStreak: ["🏃|브레이크_어디감|{장관} 요즘 올라오는 안건 다 승인하시던데 검토는 하시는 거죠?",
+                        "📝|도장_전문가|승인 도장 닳겠어요 ㅋㅋㅋ",
+                        "🤨|신중론자|연속 승인... 설마 안 읽고 찍는 건 아니죠?"],
+        rejectStreak: ["🧱|규제공화국_반대|또 거절? {장관} 별명이 '노(NO) 장관'이래요 ㅋㅋ",
+                       "🙅|아무것도_안함|거절만 하면 아무 문제도 안 생기긴 하죠... 아무것도 안 바뀌지만",
+                       "📉|스타트업_대표|요즘 과기부에 뭐 올리면 다 반려된다는 소문이..."],
+        compromiseHabit: ["🤝|위원회_단골|이번에도 공론화위원회? {장관} 위원회 너무 좋아하시는 듯 ㅋㅋ",
+                          "⚖️|균형론자|매번 절충하는 게 꼭 좋은 건 아니에요. 결단이 필요할 때도 있죠"],
+        timeoutHistory: ["⏰|그날을_기억함|긴급 안건 결재 못 했던 그 장관님 맞죠? ㅋㅋ",
+                         "🐢|느긋한_장관|{장관} 이번엔 제때 결재하셨네요 👏"]
+    };
+
+    // ==========================================
     // 3. 게임 상태 변수
     // ==========================================
     const STAT_META = [
@@ -3443,7 +3564,13 @@
         clearPreview();
         const extra = applyEffects(eff);
         setNews(`📰 속보: ${news}${extra}`);
-        showComments(c, choice);
+        // 💬 댓글 여론 → 신뢰 살짝 변화
+        const nudge = showComments(c, choice, lastDeltas.eth || 0);
+        if (nudge) {
+            stats.eth = Math.max(0, Math.min(100, stats.eth + nudge));
+            lastDeltas.eth = (lastDeltas.eth || 0) + nudge;
+            renderGauges();
+        }
 
         const fail = checkInstantFail();
         if (fail) { finishGame(fail, turnIndex + 1); return; }
@@ -3683,26 +3810,107 @@
     // ==========================================
     // 14. 💬 SNS 반응 댓글
     // ==========================================
-    function showComments(c, ch) {
+    function pickOne(arr) { return arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : null; }
+
+    // 결정 하나에 대한 여론 점수 (−3 ~ +3)
+    function opinionScore(c, ch, ethDelta) {
+        let s = ethDelta > 0 ? 1 : ethDelta < 0 ? -1 : 0;
+        if (ch === 'A' && c.redLine) s -= 2;
+        if (ch === 'C') s += 1;
+        if (ch === 'T') s -= 1;
+        if (streak >= 2 && (lastChoice === 'A' || lastChoice === 'R')) s -= 1;
+        return Math.max(-3, Math.min(3, s));
+    }
+
+    // 지금 상황(지표·예산·습관·이력)에 맞는 댓글 하나 고르기
+    function pickContextComment() {
+        const cands = [];
+        let crisis = false, allStable = true;
+        STAT_META.forEach(m => {
+            const band = moodBand(stats[m.k]);
+            const pools = STATE_COMMENTS[m.k];
+            if (band !== 2) allStable = false;
+            if (band === 0) { cands.push([pools.lowCrisis, 5]); crisis = true; }
+            if (band === 4) { cands.push([pools.highCrisis, 5]); crisis = true; }
+            if (band === 1) cands.push([pools.lowMild, 2]);
+            if (band === 3) cands.push([pools.highMild, 2]);
+        });
+        if (streak >= 2 && lastChoice === 'A') cands.push([PATTERN_COMMENTS.approveStreak, 3]);
+        if (streak >= 2 && lastChoice === 'R') cands.push([PATTERN_COMMENTS.rejectStreak, 3]);
+        if (compromiseCount >= 3) cands.push([PATTERN_COMMENTS.compromiseHabit, 1.5]);
+        if (timeline.some(t => t.choice === 'T')) cands.push([PATTERN_COMMENTS.timeoutHistory, 1]);
+        if (redLineCount >= 1) cands.push([SITUATION_COMMENTS.redline, 2]);
+        if (budget <= 1) cands.push([SITUATION_COMMENTS.budgetLow, 1.5]);
+        if (bondCount >= 1) cands.push([SITUATION_COMMENTS.bonds, 1.5]);
+        if (allStable) cands.push([SITUATION_COMMENTS.stable, 2]);
+        if (!cands.length || Math.random() > (crisis ? 0.85 : 0.4)) return null;
+        let r = Math.random() * cands.reduce((t, x) => t + x[1], 0);
+        for (const [pool, w] of cands) { r -= w; if (r <= 0) return pickOne(pool); }
+        return pickOne(cands[cands.length - 1][0]);
+    }
+
+    // 댓글을 보여 주고, 여론 온도에 따른 신뢰 변화량(−2 ~ +2)을 돌려줌
+    function showComments(c, ch, ethDelta) {
         const pick = (arr, n) => shuffleArr(arr || []).slice(0, n);
+        const eth = stats.eth;
+        const score = opinionScore(c, ch, ethDelta);
+        // 신뢰가 낮을수록, 여론 점수가 나쁠수록 비판 댓글이 뽑힐 확률↑
+        const critP = Math.max(0.1, Math.min(0.9, 0.5 - (eth - 50) / 70 - score * 0.12));
+
         const cm = COMMENTS[c.id] || { A: [], R: [] };
-        let items = [];
-        if (ch === 'A' || ch === 'R') items = pick(cm[ch], 3);
-        else if (ch === 'C') items = [...pick(cm.A, 1), ...pick(cm.R, 1)];
-        items.push(...pick(MINISTER_COMMENTS[ch], ch === 'C' ? 2 : ch === 'T' ? 3 : 1));
-        items = shuffleArr(items).slice(0, 4);
+        const cardItems = (ch === 'A' || ch === 'R') ? pick(cm[ch], 3).map(s => ({ s, kind: 'card' }))
+            : ch === 'C' ? [...pick(cm.A, 1), ...pick(cm.R, 1)].map(s => ({ s, kind: 'card' })) : [];
+
+        const extras = [];
+        const ctx = pickContextComment();
+        if (ctx) extras.push({ s: ctx, kind: 'ctx' });
+        if (eth <= 30 && Math.random() < 0.5) extras.push({ s: pickOne(TRUST_TALK.low), kind: 'critic' });
+        else if (eth >= 70 && Math.random() < 0.5) extras.push({ s: pickOne(TRUST_TALK.high), kind: 'praise' });
+
+        const minister = [];
+        const nMin = ch === 'T' ? 2 : ch === 'C' ? 2 : 1;
+        for (let i = 0; i < nMin; i++) {
+            const critic = ch === 'T' || Math.random() < critP;
+            const pool = critic ? MINISTER_CRITIC[ch] : MINISTER_PRAISE[ch];
+            const s = pickOne(pool);
+            if (s && !minister.some(x => x.s === s)) minister.push({ s, kind: critic ? 'critic' : 'praise' });
+        }
+
+        let items = [...extras.slice(0, 2), ...minister];
+        const cardSlots = Math.max(ch === 'A' || ch === 'R' ? 2 : 1, 4 - items.length);
+        items = [...items, ...cardItems.slice(0, cardSlots)];
+        if (ch === 'T' && items.length < 3) items.push({ s: pickOne(MINISTER_CRITIC.T.filter(x => !items.some(y => y.s === x))), kind: 'critic' });
+        items = shuffleArr(items.filter(x => x.s)).slice(0, 4);
+
+        // 여론 온도 → 신뢰 살짝 변화 (여론만으로 즉사하지 않도록 안전장치)
+        let nudge = Math.max(-2, Math.min(2, score));
+        if (eth <= 20 && nudge < 0) nudge = -1;
+        if (eth >= 80 && nudge > 0) nudge = 0;
+        if (eth + nudge <= 0 || eth + nudge >= 100) nudge = 0;
+
+        const temp = (eth - 50) / 25 + score;
+        const tempLabel = temp <= -3 ? ['🔥 분노 폭발', 'hot'] : temp <= -1 ? ['😠 싸늘함', 'cold'] : temp < 1 ? ['😐 반반', 'mid']
+            : temp < 3 ? ['🙂 호의적', 'warm'] : ['🥰 열광', 'love'];
+        const effTxt = nudge === 0 ? '신뢰 변화 없음'
+            : isRevealed() ? `신뢰 ${nudge > 0 ? '+' : ''}${nudge}` : `신뢰 ${nudge > 0 ? '▲' : '▼'} 살짝`;
+        const tEl = document.getElementById('sns-temp');
+        tEl.className = `sns-temp ${tempLabel[1]}`;
+        tEl.textContent = `🌡️ 여론 온도: ${tempLabel[0]} · ${effTxt}`;
 
         const label = { A: '✅ 승인', R: '❌ 거절', C: '🤝 절충', T: '⏰ 결재 지연' }[ch];
         document.getElementById('sns-topic').textContent = `${c.avatar} ${c.title} → ${label}`;
-        document.getElementById('sns-list').innerHTML = items.map((s, i) => {
-            const [icon, nick, raw] = s.split('|');
+        document.getElementById('sns-list').innerHTML = items.map((it, i) => {
+            const [icon, nick, raw] = it.s.split('|');
             const text = raw.replace(/\{장관\}/g, ministerName);
-            const likes = Math.floor(Math.random() * 240) + 3;
-            const reply = i > 0 && Math.random() < 0.3;
-            return `<div class="sns-item${reply ? ' reply' : ''}" style="animation-delay:${i * 0.12}s;">
+            let likes = Math.floor(Math.random() * 200) + 3;
+            if (it.kind === 'critic' && eth < 40) likes *= 2;
+            if (it.kind === 'praise' && eth > 60) likes *= 2;
+            const reply = i > 0 && Math.random() < 0.25;
+            const tag = it.kind === 'ctx' ? '<span class="sns-tag">📡 요즘 여론</span>' : '';
+            return `<div class="sns-item${reply ? ' reply' : ''}${it.kind === 'ctx' ? ' ctx' : ''}" style="animation-delay:${i * 0.12}s;">
                 <span class="sns-avatar">${icon}</span>
                 <div class="sns-body">
-                    <div class="sns-nick">${reply ? '↳ ' : ''}${nick} <span>· 방금 전</span></div>
+                    <div class="sns-nick">${reply ? '↳ ' : ''}${nick} <span>· 방금 전</span>${tag}</div>
                     <div class="sns-text">${text}</div>
                     <div class="sns-like">♥ ${likes}</div>
                 </div>
@@ -3710,6 +3918,7 @@
         }).join('');
         const panel = document.getElementById('sns-panel');
         panel.classList.remove('show'); void panel.offsetWidth; panel.classList.add('show');
+        return nudge;
     }
 
     // ==========================================
