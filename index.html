@@ -485,6 +485,7 @@
         .event-box.good    { --tone: #10b981; --tone2: #22c55e; }
         .event-box.bad     { --tone: #f43f5e; --tone2: #f97316; }
         .event-box.decide  { --tone: #f59e0b; --tone2: #ec4899; }
+        .event-box.report  { --tone: #0f766e; --tone2: #0ea5e9; }
         .event-box.quiz    { --tone: #0ea5e9; --tone2: #6366f1; }
         .event-box.neutral { --tone: #6366f1; --tone2: #8b5cf6; }
         @keyframes popIn { from { opacity: 0; transform: scale(0.85) translateY(10px); } to { opacity: 1; transform: none; } }
@@ -661,6 +662,86 @@
         .dex-title { font-weight: 900; font-size: 0.92em; }
         .dex-cond { font-size: 0.76em; color: var(--sub); margin-top: 6px; line-height: 1.45; }
         .dex-card.gold.unlocked { background: linear-gradient(160deg, #fef3c7, #fff); border-color: var(--gold); }
+
+        /* ===== v4: 출신 · 분위기 · 보고서 · 도구 · 강릉 ===== */
+        .setup-step { text-align: left; font-weight: 900; font-size: 1.02em; margin: 18px 2px 8px; }
+        .setup-step.shake { animation: shake 0.4s; color: #e11d48; }
+        @keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .origin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        @media (max-width: 600px) { .origin-grid { grid-template-columns: 1fr 1fr; } }
+        .origin-card {
+            background: #f8fafc; border: 2.5px solid var(--line); border-radius: 18px;
+            padding: 12px 8px; cursor: pointer; color: var(--ink);
+            display: flex; flex-direction: column; align-items: center; gap: 3px; transition: 0.15s;
+        }
+        .origin-card:hover { transform: translateY(-2px); }
+        .origin-card .origin-emo { font-size: 2em; }
+        .origin-card b { font-size: 0.95em; }
+        .origin-card small { font-size: 0.76em; color: var(--sub); line-height: 1.35; }
+        .origin-card.active { border-color: var(--indigo); background: #eef2ff; box-shadow: 0 6px 16px rgba(99,102,241,0.25); }
+        .pill.origin { background: #e0e7ff; color: #3730a3; }
+        .pill.report { background: #ccfbf1; color: #0f766e; }
+        .pill.report:empty, .pill.origin:empty { display: none; }
+
+        .crisis-banner {
+            display: none; background: linear-gradient(90deg, #e11d48, #f97316); color: #fff;
+            border-radius: 16px; padding: 11px 16px; margin-bottom: 12px; font-weight: 700; font-size: 0.92em;
+            animation: dangerPulse 1.2s infinite;
+        }
+        .crisis-banner.show { display: block; }
+        .gauge-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 4px 8px; font-weight: 900; font-size: 0.9em; color: #475569; flex-wrap: wrap; }
+        .reveal-badge { display: none; background: #0f766e; color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 0.86em; }
+        .mood { display: flex; align-items: center; gap: 8px; border-radius: 14px; padding: 8px 10px; margin-bottom: 4px; font-weight: 800; }
+        .mood-face { font-size: 1.9em; line-height: 1; }
+        .mood-text { font-size: 0.9em; line-height: 1.3; }
+        .mood.band0, .mood.band4 { background: #ffe4e6; color: #be123c; }
+        .mood.band1, .mood.band3 { background: #fff7ed; color: #c2410c; }
+        .mood.band2 { background: #f0fdf4; color: #15803d; }
+        .gauge-grid:not(.revealed) .g-val,
+        .gauge-grid:not(.revealed) .bar-track { display: none; }
+        .gauge-grid.revealed .mood { padding: 4px 8px; }
+        .gauge-grid.revealed .mood-face { font-size: 1.3em; }
+        .gauge-grid.revealed .mood-text { font-size: 0.8em; }
+
+        .cat-badge.gangneung { background: linear-gradient(90deg, #0ea5e9, #14b8a6); color: #fff; }
+        .dilemma-card.local { border-color: #38bdf8; background: linear-gradient(180deg, #f0f9ff 0%, #fff 30%); }
+        .local-bonus { display: none; margin-top: 10px; background: #e0f2fe; color: #075985; border-radius: 12px; padding: 8px 12px; font-size: 0.86em; font-weight: 800; }
+
+        .tool-title { margin: 14px 4px 8px; font-weight: 900; font-size: 0.95em; }
+        .tool-title small { color: var(--sub); font-weight: 700; }
+        .tool-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        @media (max-width: 640px) { .tool-row { grid-template-columns: 1fr; } }
+        .tool-btn {
+            background: #fff; color: #0369a1; border: 2.5px dashed #7dd3fc; border-radius: 16px;
+            padding: 10px 12px; font-weight: 900; font-size: 0.92em; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+        }
+        .tool-btn small { font-weight: 800; color: #b45309; }
+        .tool-btn span { font-size: 0.78em; color: var(--sub); font-weight: 700; }
+        .tool-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .relief-box { display: none; margin-top: 10px; background: #fff7ed; border-radius: 16px; padding: 12px 14px; }
+        .relief-box.show { display: block; }
+        .relief-title { font-weight: 900; margin-bottom: 8px; }
+        .relief-title small { display: block; font-weight: 700; color: var(--sub); font-size: 0.8em; }
+        .relief-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        @media (max-width: 640px) { .relief-grid { grid-template-columns: 1fr 1fr; } }
+        .relief-opt { background: #fff; border: 2.5px solid var(--line); border-radius: 14px; padding: 8px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); }
+        .relief-opt .relief-emo { font-size: 1.6em; }
+        .relief-opt small { font-size: 0.74em; color: var(--sub); }
+        .relief-opt.band0, .relief-opt.band4 { border-color: #f43f5e; background: #fff1f2; }
+        .confirm-btn { width: 100%; margin-top: 12px; }
+
+        .report-box { background: #f8fafc; border-radius: 16px; padding: 10px 12px; }
+        .rep-row { display: grid; grid-template-columns: 96px 1fr 48px 44px; align-items: center; gap: 8px; padding: 7px 0; }
+        .rep-name { font-weight: 800; font-size: 0.88em; }
+        .rep-bar { position: relative; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .rep-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+        .rep-val { font-weight: 900; text-align: right; }
+        .rep-delta { font-size: 0.82em; font-weight: 900; color: var(--sub); text-align: right; }
+        .rep-delta.up { color: var(--green); }
+        .rep-delta.down { color: #e11d48; }
+        .rep-warn { font-size: 0.82em; color: #be123c; padding: 0 0 4px 4px; }
+        .report-foot { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 0.86em; color: #334155; }
     </style>
 </head>
 <body>
@@ -691,7 +772,7 @@
             <div class="hero-emo">⚖️🔬🌿</div>
             <h2>신임 과학기술부 장관 취임식</h2>
             <p class="lead">2035년, 쏟아지는 과학기술 딜레마 속에서 <b>15개 안건(임기 10년)</b>을 결재하고 대한민국을 이끌어야 합니다.<br>
-                매 판마다 <b id="pool-count">45</b>개 안건 중 15개가 무작위로 나와요!</p>
+                매 판마다 <b id="pool-count">53</b>개 안건 중 15개가 나오고, 그중 <b>5개는 우리 강릉의 현안</b>이에요!</p>
 
             <div class="rule-grid">
                 <div class="rule-pill" style="background:#ffe4e6;">
@@ -703,8 +784,8 @@
                     15안건 완주 + 4개 지표 모두 <b>40~60%</b> 황금 균형 + <b>윤리 금지선 위반 0회</b>
                 </div>
                 <div class="rule-pill" style="background:#e0e7ff;">
-                    <b class="rt">👆 고르기 → 미리보기 → 결재</b>
-                    카드를 누르면 위 게이지에 <b>예상 변화</b>가 표시돼요. <b style="color:#16a34a;">▲</b> 조금 <b style="color:#16a34a;">▲▲</b> 꽤 <b style="color:#16a34a;">▲▲▲</b> 크게!
+                    <b class="rt">🙂 숫자 대신 '분위기'로 판단하기</b>
+                    평소엔 각 분야의 <b>표정과 한마디</b>만 보여요. <b>3안건마다 📋 정책 보고서</b>로 정확한 수치가 공개되고, 위험해지면 <b>🚨 위기 경보</b>가 떠요.
                 </div>
                 <div class="rule-pill" style="background:#ccfbf1;">
                     <b class="rt">💰 예산 & 🤝 공론화</b>
@@ -715,11 +796,23 @@
                     재난·호재, 직접 고르는 <b>장관의 결단</b>, <b>과학 퀴즈 국정감사</b>, 과거 결정의 <b>나비효과</b>, 연속 결재 <b>역풍</b>!
                 </div>
                 <div class="rule-pill" style="background:#e0f2fe;">
-                    <b class="rt">🔍 전문가 자문 (💰1)</b>
-                    이 안건이 <b>몇 년 뒤 어떤 후폭풍</b>을 부를지 미리 알려 줘요. 같은 방향 3연속 결재(금지선 제외)는 여론 역풍!
+                    <b class="rt">💰 예산으로 쓰는 장관 도구</b>
+                    🔍 <b>전문가 자문</b>(후폭풍 미리 보기) · 📊 <b>여론조사</b>(지금 수치 확인) · 🛟 <b>긴급 지원</b>(위기 지표 안정화). 카드의 <b style="color:#16a34a;">▲</b>/<b style="color:#e11d48;">▼</b> 개수로 영향 크기를 추리하세요!
                 </div>
             </div>
 
+            <div class="setup-step" id="origin-hint">① 장관 출신을 골라 주세요</div>
+            <div class="origin-grid" id="origin-grid"></div>
+
+            <div class="setup-step">② 플레이 방식</div>
+            <div class="mode-row">
+                <button class="mode-card active" id="disp-mood" onclick="setDisplayMode(false)">
+                    <span class="mode-emo">🙂</span><b>분위기 모드 (추천)</b><small>평소엔 표정만, 3안건마다 수치 공개</small>
+                </button>
+                <button class="mode-card practice" id="disp-open" onclick="setDisplayMode(true)">
+                    <span class="mode-emo">📊</span><b>수치 공개 모드</b><small>처음 배울 때 · 수치와 미리보기 항상 표시</small>
+                </button>
+            </div>
             <div class="mode-row">
                 <button class="mode-card active" id="mode-class" onclick="setMode(false)">
                     <span class="mode-emo">🏫</span><b>수업 모드</b><small>첫 판이 학급 통계에 기록돼요</small>
@@ -737,8 +830,9 @@
                 </select>
                 <input type="text" id="inp-player" class="field" placeholder="학번·이름 (예: 1301 홍길동)" maxlength="14">
             </div>
+            <div style="font-size:0.82em; color:var(--sub); margin:-8px 0 14px;">이름을 쓰면 "홍길동 장관님"으로, 비워 두면 "강릉제일고 출신 익명의 장관님"으로 불러요.</div>
 
-            <button class="start-btn" onclick="startNewTerm()">🚀 10년 임기 시작하기</button>
+            <button class="start-btn" id="btn-start" onclick="startNewTerm()" disabled>☝️ 먼저 장관 출신을 골라 주세요</button>
         </div>
 
         <!-- 플레이 화면 -->
@@ -749,6 +843,8 @@
                     <span class="hud-year" id="hud-year">2035년 상반기</span>
                     <span class="pill budget" id="hud-budget">💰 예산 3</span>
                     <span class="pill events" id="hud-events">⚡ 사건 0</span>
+                    <span class="pill origin" id="hud-origin"></span>
+                    <span class="pill report" id="hud-report"></span>
                     <span class="pill practice" id="hud-practice" style="display:none;">🧪 연습 모드</span>
                     <span class="streak-warn" id="hud-streak"></span>
                 </div>
@@ -758,6 +854,11 @@
                 </div>
             </div>
 
+            <div class="crisis-banner" id="crisis-banner"></div>
+            <div class="gauge-head">
+                <span>📡 지금 각 분야의 분위기</span>
+                <span class="reveal-badge" id="reveal-badge"></span>
+            </div>
             <div class="gauge-grid" id="gauge-grid"></div>
 
             <div class="dilemma-card" id="dilemma-card">
@@ -774,10 +875,11 @@
                     </div>
                 </div>
                 <div class="card-desc" id="card-desc">안건 설명</div>
+                <div class="local-bonus" id="local-bonus">🌊 강릉 토박이 장관 보너스: 이 안건은 어떤 결정을 해도 시민 신뢰 +5 (카드에 반영됨)</div>
             </div>
 
             <div class="legend">
-                <span>👆 카드를 눌러 고르면 게이지에 미리보기!</span>
+                <span>👆 카드를 고른 뒤 결재 버튼을 누르세요</span>
                 <span><span class="lg-up">▲</span>조금 · <span class="lg-up">▲▲</span>꽤 · <span class="lg-up">▲▲▲</span>크게 오름</span>
                 <span><span class="lg-down">▼▼▼</span>크게 내림</span>
             </div>
@@ -794,17 +896,21 @@
                     <div id="imp-R"></div>
                 </button>
                 <button class="choice choice-c" id="choice-C" onclick="selectChoice('C')">
-                    <div class="choice-head"><span class="choice-tag">🤝 절충안 · 💰2</span><span class="choice-check">✓</span></div>
+                    <div class="choice-head"><span class="choice-tag" id="tag-C">🤝 절충안 · 💰2</span><span class="choice-check">✓</span></div>
                     <div class="choice-text" id="txt-C"></div>
                     <div id="imp-C"></div>
                 </button>
             </div>
 
-            <div class="action-row">
-                <button class="expert-btn" id="btn-expert" onclick="useExpert()">🔍 전문가 자문 (💰1) · 몇 년 뒤 후폭풍 미리 보기</button>
-                <button class="confirm-btn" id="btn-confirm" onclick="confirmDecision()" disabled>카드를 먼저 골라 주세요</button>
+            <div class="tool-title">💰 장관 도구 <small>예산을 써서 사용 · 안건마다 한 번씩</small></div>
+            <div class="tool-row">
+                <button class="tool-btn" id="btn-expert" onclick="useExpert()"></button>
+                <button class="tool-btn" id="btn-poll" onclick="usePoll()"></button>
+                <button class="tool-btn" id="btn-relief" onclick="openRelief()"></button>
             </div>
+            <div class="relief-box" id="relief-box"></div>
             <div class="expert-box" id="expert-box"></div>
+            <button class="confirm-btn" id="btn-confirm" onclick="confirmDecision()" disabled>카드를 먼저 골라 주세요</button>
 
             <div class="news-bar" id="news-bar">📰 속보: 신임 과학기술부 장관이 취임했습니다.</div>
         </div>
@@ -1838,26 +1944,193 @@
         'tech_0', 'tech_100', 'conv_0', 'conv_100', 'env_0', 'env_100', 'eth_0', 'eth_100', 'debt_fail'
     ];
 
+
+    // ==========================================
+    // 1-H. 🏔️ 강릉 현안 8장 (한 판에 5장 등장) — 2035년 가상 시나리오
+    // ==========================================
+    CARDS.push(
+        {
+            id: "g01_datacenter", tag: "🏔️ 강릉 현안", tagClass: "gangneung", core: false, local: true, redLine: false,
+            avatar: "💾", advisor: "강원 AI산업유치단장",
+            title: "강릉 초대형 AI 데이터센터 유치",
+            desc: "글로벌 기업이 강릉 해안 산업단지에 초대형 AI 데이터센터를 짓겠다고 합니다. 수천 개의 일자리와 세금이 생기지만, 서버를 식히는 데 막대한 전기와 냉각수가 듭니다. 2025년 여름 강릉은 자연재난으로는 처음으로 '가뭄 재난사태'가 선포될 만큼 물이 부족했던 도시입니다.",
+            approveText: "지역 경제를 위해 데이터센터를 유치하고 바닷물 냉각 설비를 조건으로 건다.",
+            rejectText: "물과 전력 확보가 먼저다. 수자원 대책이 마련될 때까지 유치를 보류한다.",
+            approveEff: { tech: 15, conv: 10, env: -10, eth: -10, bud: 2 },
+            rejectEff:  { tech: -10, conv: -5, env: 10, eth: 5 },
+            approveNews: "강릉에 일자리와 젊은 인구가 늘었지만, 가뭄철마다 '데이터센터 물 사용' 논란이 따라다닙니다.",
+            rejectNews: "물 걱정은 덜었지만, 데이터센터가 다른 지역으로 가면서 청년 일자리 기회도 함께 떠났습니다."
+        },
+        {
+            id: "g02_water", tag: "🏔️ 강릉 현안", tagClass: "gangneung", core: false, local: true, redLine: false,
+            avatar: "🚰", advisor: "강릉 물관리 특별대책단장",
+            title: "가뭄 대비 '절수 의무제'와 수도요금 누진제",
+            desc: "강릉은 한 저수지에 식수를 크게 의존해 왔고, 2025년 가뭄 때는 제한 급수까지 했습니다. 가정·업소별 물 사용 한도를 정하고 많이 쓸수록 요금이 크게 오르는 누진제를 도입하자는 안입니다. 물은 아낄 수 있지만 숙박·음식점과 시민들의 부담이 커집니다.",
+            approveText: "다시는 가뭄 재난이 없도록 절수 의무제와 누진 요금을 도입한다.",
+            rejectText: "시민 부담이 크다. 대신 지하댐 같은 새 수원 확보에 집중한다.",
+            approveEff: { tech: 0, conv: -15, env: 10, eth: 5, bud: 1 },
+            rejectEff:  { tech: 5, conv: 10, env: -10, eth: -5, bud: -1 },
+            approveNews: "물 사용량이 20% 줄었지만, 해변 숙박업소들이 '여름 장사를 망친다'며 반발합니다.",
+            rejectNews: "시민 부담은 피했지만, 새 수원 공사가 끝날 때까지 가뭄 불안은 계속됩니다."
+        },
+        {
+            id: "g03_coast", tag: "🏔️ 강릉 현안", tagClass: "gangneung", core: false, local: true, redLine: false,
+            avatar: "🏖️", advisor: "동해안 연안관리단장",
+            title: "사라지는 강릉 해변, 콘크리트 방파제로 막을까?",
+            desc: "높은 파도와 해수면 상승, 해안 개발로 강원 동해안 해변의 절반가량이 침식 '우려·심각' 판정을 받았습니다. 바닷속에 콘크리트 수중 방파제를 대규모로 설치하면 빠르게 모래를 지킬 수 있지만, 경관과 바다 생태계가 바뀌고 옆 해변이 오히려 깎이기도 합니다.",
+            approveText: "해변과 해안 마을을 지키기 위해 수중 방파제를 대규모로 설치한다.",
+            rejectText: "하천의 보를 열어 모래가 자연스럽게 바다로 가도록 '자연형 복원'을 택한다.",
+            approveEff: { tech: 10, conv: 10, env: -10, eth: -5, bud: -1 },
+            rejectEff:  { tech: -5, conv: -10, env: 15, eth: 5 },
+            approveNews: "경포 백사장은 지켜졌지만, 콘크리트 구조물이 바다 풍경을 가린다는 관광객 불만이 나옵니다.",
+            rejectNews: "모래가 조금씩 돌아오고 있지만, 효과가 나기까지 몇 년이 걸려 해안 상가의 걱정이 큽니다."
+        },
+        {
+            id: "g04_wildfire", tag: "🏔️ 강릉 현안", tagClass: "gangneung", core: false, local: true, redLine: false,
+            avatar: "🔥", advisor: "동부지방 산불대응센터장",
+            title: "산불 막는 송전선 지중화 & AI 감시망",
+            desc: "2023년 봄 강릉 난곡동 산불은 강풍에 부러진 나무가 전선에 닿아 시작된 것으로 추정되며, 경포 일대 주택과 펜션을 태웠습니다. 산과 가까운 전선을 땅속에 묻고, AI 카메라와 드론으로 24시간 감시하자는 안입니다. 효과는 크지만 비용이 매우 많이 듭니다.",
+            approveText: "주민 안전이 최우선! 송전선 지중화와 AI 산불 감시망을 구축한다.",
+            rejectText: "예산이 너무 크다. 숲 가꾸기와 주민 대피 훈련 위주로 대응한다.",
+            approveEff: { tech: 10, conv: 5, env: 10, eth: 5, bud: -3 },
+            rejectEff:  { tech: -5, conv: -5, env: -10, eth: -5, bud: 1 },
+            approveNews: "산불 조기 발견율이 크게 올랐지만, 다른 사업 예산이 줄었다는 불만이 나옵니다.",
+            rejectNews: "예산은 아꼈지만, 봄철 강풍이 불 때마다 산 아래 마을 주민들은 불안에 떱니다."
+        },
+        {
+            id: "g05_coal", tag: "🏔️ 강릉 현안", tagClass: "gangneung", core: false, local: true, redLine: false,
+            avatar: "🏭", advisor: "에너지전환위원회 강원분과장",
+            title: "안인 석탄화력발전소 조기 폐쇄",
+            desc: "강릉 안인 바닷가의 석탄화력발전소는 2022~2023년에 가동을 시작했지만, 송전선 부족 등으로 실제로는 낮은 비율로만 돌아가고 있다는 지적이 있습니다. 탄소 감축을 위해 계획보다 수십 년 일찍 문을 닫자는 안입니다. 대신 노동자 일자리와 막대한 투자금 손실 문제가 남습니다.",
+            approveText: "탄소 중립을 위해 조기 폐쇄하고 부지를 재생에너지 단지로 바꾼다.",
+            rejectText: "이미 지은 발전소다. 계획대로 운영하며 오염 저감 설비를 보강한다.",
+            approveEff: { tech: 5, conv: -10, env: 15, eth: 0, bud: -2 },
+            rejectEff:  { tech: 0, conv: 10, env: -10, eth: -5 },
+            approveNews: "강릉의 탄소 배출이 크게 줄었지만, 발전소 노동자 가족들이 생계 대책을 요구하며 시청 앞에 모였습니다.",
+            rejectNews: "일자리는 지켰지만, 환경단체가 '시대를 거스르는 결정'이라며 비판 성명을 냈습니다."
+        },
+        {
+            id: "g06_hydrogen", tag: "🏔️ 강릉 현안", tagClass: "gangneung", core: false, local: true, redLine: false,
+            avatar: "🧪", advisor: "강원 수소산업진흥원장",
+            title: "강릉 액화수소 클러스터 확대",
+            desc: "수소는 탄소를 내지 않는 미래 에너지로 주목받고, 강원은 액화수소 산업을 키워 왔습니다. 그러나 2019년 강릉 과학산업단지에서는 연구용 수소탱크가 폭발해 2명이 숨지는 사고가 있었습니다. 도심 가까이에 대규모 액화수소 생산·저장 단지를 늘리자는 안입니다.",
+            approveText: "수소 경제를 선도하기 위해 강화된 안전 기준으로 클러스터를 확대한다.",
+            rejectText: "안전이 확실히 검증될 때까지 주거지에서 먼 곳에서 소규모로만 운영한다.",
+            approveEff: { tech: 15, conv: 5, env: 5, eth: -10 },
+            rejectEff:  { tech: -10, conv: -5, env: 0, eth: 10 },
+            approveNews: "수소 버스와 트램이 늘며 강릉이 '수소 도시'로 불리지만, 단지 인근 주민들은 여전히 불안해합니다.",
+            rejectNews: "주민 안전에 대한 신뢰는 높아졌지만, 수소 기업 일부가 다른 지역으로 옮겨 갔습니다."
+        },
+        {
+            id: "g07_squid", tag: "🏔️ 강릉 현안", tagClass: "gangneung", core: false, local: true, redLine: false,
+            avatar: "🦑", advisor: "주문진 수산업협동조합장",
+            title: "오징어가 떠난 동해, 대형 스마트 양식장 건설",
+            desc: "바다 수온이 오르고 해조류가 줄어드는 '바다 사막화'로 주문진 등 강릉 어촌의 어획량이 크게 줄었습니다. 앞바다에 AI로 관리하는 초대형 연어·방어 가두리 양식장을 짓자는 안입니다. 어민 소득은 늘 수 있지만 사료 찌꺼기와 질병으로 바다가 오염될 수 있습니다.",
+            approveText: "어촌을 살리기 위해 대형 스마트 양식장을 짓는다.",
+            rejectText: "바다숲(해조류) 복원과 어종 보호로 바다 생태계부터 되살린다.",
+            approveEff: { tech: 10, conv: 10, env: -10, eth: -5 },
+            rejectEff:  { tech: -5, conv: -10, env: 15, eth: 5 },
+            approveNews: "주문진 어시장에 활기가 돌아왔지만, 양식장 주변 바닷물이 탁해졌다는 신고가 늘었습니다.",
+            rejectNews: "바다숲이 조금씩 살아나고 있지만, 당장 생계가 막막한 어민들의 한숨이 깊습니다."
+        },
+        {
+            id: "g08_tourism", tag: "🏔️ 강릉 현안", tagClass: "gangneung", core: false, local: true, redLine: false,
+            avatar: "☕", advisor: "강릉 관광정책과장",
+            title: "관광객 폭증, 경포·안목 '관광세' 도입",
+            desc: "KTX와 커피거리, 해변 덕분에 주말마다 관광객이 몰려 교통 체증과 쓰레기, 집값 상승으로 주민 불편이 커졌습니다. 관광객에게 1인당 관광세를 걷고 하루 방문객 수를 예약제로 제한하자는 안입니다. 관광 수입이 줄 수 있습니다.",
+            approveText: "주민 삶과 자연을 위해 관광세와 방문 예약제를 도입한다.",
+            rejectText: "관광은 강릉의 생계다. 대신 주차장·셔틀버스를 늘려 더 많은 관광객을 받는다.",
+            approveEff: { tech: 0, conv: -10, env: 10, eth: 5, bud: 1 },
+            rejectEff:  { tech: 5, conv: 10, env: -15, eth: -5 },
+            approveNews: "주말 교통 체증이 줄고 해변이 깨끗해졌지만, 커피거리 상인들은 매출이 줄었다고 하소연합니다.",
+            rejectNews: "관광 수입은 늘었지만, 주민들은 '내 동네가 관광지에 밀려난다'고 불만을 터뜨립니다."
+        }
+    );
+
+    CHAIN_EVENTS.push(
+        { id: "ch_dc_water", card: "g01_datacenter", choice: "A", type: "bad", icon: "🥵", title: "가뭄 속 데이터센터 냉각수 논란", desc: "또다시 가뭄이 찾아왔는데 데이터센터는 24시간 돌아갑니다. '시민은 물을 아끼는데 서버는 물을 마신다'는 비판이 거셉니다.", eff: { eth: -10, conv: -5 } },
+        { id: "ch_dc_jobs", card: "g01_datacenter", choice: "A", type: "good", icon: "🧑‍💻", title: "강릉에 AI 인재가 모여든다", desc: "데이터센터 주변에 AI 스타트업과 연구소가 생기면서 강릉에 머무는 청년이 늘었습니다.", eff: { tech: 5, conv: 5 } },
+        { id: "ch_water_ok", card: "g02_water", choice: "A", type: "good", icon: "💧", title: "가뭄이 와도 끄떡없는 강릉", desc: "몇 년 뒤 또 가뭄이 왔지만, 절수 습관이 자리 잡은 덕분에 제한 급수 없이 넘겼습니다.", eff: { env: 5, eth: 10 } },
+        { id: "ch_water_bad", card: "g02_water", choice: "R", type: "bad", icon: "🏜️", title: "강릉에 다시 찾아온 가뭄", desc: "새 수원 공사가 끝나기 전에 가뭄이 다시 찾아와 급수차가 동원됐습니다.", eff: { conv: -10, env: -5 } },
+        { id: "ch_coast", card: "g03_coast", choice: "A", type: "bad", icon: "🌊", title: "방파제 옆 해변이 더 깎였다", desc: "수중 방파제가 막은 모래 흐름 때문에 바로 옆 해변의 백사장이 오히려 빠르게 사라지고 있습니다.", eff: { env: -10, eth: -5 } },
+        { id: "ch_fire_saved", card: "g04_wildfire", choice: "A", type: "good", icon: "🚒", title: "AI 감시망, 산불을 10분 만에 잡다", desc: "강풍이 부는 봄밤, AI 카메라가 연기를 감지해 산불이 번지기 전에 껐습니다. 마을 전체가 안도의 한숨을 쉬었습니다.", eff: { eth: 10, env: 5 } },
+        { id: "ch_fire_bad", card: "g04_wildfire", choice: "R", type: "bad", icon: "🔥", title: "강풍 속 산불 재발", desc: "봄철 강풍 속에 또다시 산불이 나 숲과 주택이 피해를 입었습니다.", eff: { env: -10, conv: -10 } },
+        { id: "ch_coal", card: "g05_coal", choice: "A", type: "good", icon: "🌞", title: "발전소 부지, 그린수소 단지로 재탄생", desc: "폐쇄한 발전소 자리에 태양광·풍력으로 수소를 만드는 단지가 들어서며 노동자들의 재취업도 이어졌습니다.", eff: { tech: 5, env: 5, conv: 5 } },
+        { id: "ch_h2", card: "g06_hydrogen", choice: "A", type: "bad", icon: "⚠️", title: "수소 저장 단지 가스 누출 경보", desc: "액화수소 저장 단지에서 누출 경보가 울려 인근 주민들이 대피했습니다. 다행히 폭발은 없었지만 불안이 커졌습니다.", eff: { eth: -10, conv: -5 } },
+        { id: "ch_squid", card: "g07_squid", choice: "A", type: "bad", icon: "🦠", title: "가두리 양식장 집단 폐사", desc: "고수온과 질병으로 양식 물고기가 집단 폐사했고, 주변 바다 오염 논란이 커졌습니다.", eff: { env: -10, conv: -5 } },
+        { id: "ch_forest", card: "g07_squid", choice: "R", type: "good", icon: "🌿", title: "동해 바다숲에 물고기가 돌아왔다", desc: "복원한 바다숲에 치어들이 모이며 연안 어획량이 조금씩 회복되고 있습니다.", eff: { env: 10, conv: 5 } }
+    );
+
+    RANDOM_EVENTS.push(
+        { id: "ev_dano", type: "good", icon: "🎭", title: "강릉단오제 역대 최대 인파", desc: "유네스코 인류무형문화유산인 강릉단오제에 전 세계 관광객이 몰렸습니다. 지역 경제가 들썩이고 시민 자부심이 높아졌습니다.", eff: { conv: 5, eth: 5 } },
+        { id: "ev_coffee", type: "neutral", icon: "☕", title: "커피축제에 관광객 폭증", desc: "강릉커피축제에 사상 최대 인파가 몰려 상권은 활기를 띠었지만, 일회용 컵 쓰레기가 산더미처럼 쌓였습니다.", eff: { conv: 5, env: -5 } },
+        { id: "ev_gnstudent", type: "good", icon: "🏫", title: "강릉 고등학생 '기후 리포트' 국제 대상", desc: "강릉의 고등학생들이 동해안 해안 침식을 조사한 탐구 보고서로 국제 청소년 과학 대회에서 대상을 받았습니다!", eff: { tech: 5, eth: 5 } }
+    );
+
+    // ==========================================
+    // 1-I. 장관 출신 6종
+    // ==========================================
+    const ORIGINS = [
+        { id: "scientist", icon: "🔬", name: "과학자 출신",   perk: "🔍 전문가 자문이 항상 무료" },
+        { id: "statistic", icon: "📊", name: "통계학자 출신", perk: "📊 여론조사가 항상 무료" },
+        { id: "activist",  icon: "🌿", name: "환경운동가 출신", perk: "환경 60%·기술 40%로 시작" },
+        { id: "ceo",       icon: "💼", name: "기업 CEO 출신", perk: "예산 6으로 시작, 신뢰 40%" },
+        { id: "civic",     icon: "🗳️", name: "시민운동가 출신", perk: "🤝 공론화 절충안 비용 💰1" },
+        { id: "local",     icon: "🌊", name: "강릉 토박이 출신", perk: "🏔️ 강릉 현안 결재 시 신뢰 +5" }
+    ];
+
+    // 한 판 안건 구성 (합계 15): 윤리 금지선 4 + 교과서 쟁점 3 + 강릉 현안 5 + 기타 확장 쟁점 3
+    const DECK_RULE = { redline: 4, textbook: 3, gangneung: 5, extra: 3 };
+
     // ==========================================
     // 3. 게임 상태 변수
     // ==========================================
     const STAT_META = [
-        { k: 'tech', icon: '🔬', name: '기술', full: '기술 발전', color: 'var(--tech)', soft: 'var(--tech-soft)', grad: 'linear-gradient(90deg,#60a5fa,#3b82f6)' },
-        { k: 'conv', icon: '🛒', name: '편의', full: '생활 편의', color: '#d97706',    soft: 'var(--conv-soft)', grad: 'linear-gradient(90deg,#fcd34d,#f59e0b)' },
-        { k: 'env',  icon: '🌿', name: '환경', full: '생태 환경', color: '#059669',    soft: 'var(--env-soft)',  grad: 'linear-gradient(90deg,#6ee7b7,#10b981)' },
-        { k: 'eth',  icon: '⚖️', name: '신뢰', full: '시민 신뢰', color: 'var(--eth)',  soft: 'var(--eth-soft)',  grad: 'linear-gradient(90deg,#c4b5fd,#8b5cf6)' }
+        { k: 'tech', icon: '🔬', name: '기술', full: '기술 발전', who: '과학기술계', color: 'var(--tech)', soft: 'var(--tech-soft)', grad: 'linear-gradient(90deg,#60a5fa,#3b82f6)' },
+        { k: 'conv', icon: '🛒', name: '편의', full: '생활 편의', who: '시민 생활',  color: '#d97706',    soft: 'var(--conv-soft)', grad: 'linear-gradient(90deg,#fcd34d,#f59e0b)' },
+        { k: 'env',  icon: '🌿', name: '환경', full: '생태 환경', who: '생태 환경',  color: '#059669',    soft: 'var(--env-soft)',  grad: 'linear-gradient(90deg,#6ee7b7,#10b981)' },
+        { k: 'eth',  icon: '⚖️', name: '신뢰', full: '시민 신뢰', who: '시민 여론',  color: 'var(--eth)',  soft: 'var(--eth-soft)',  grad: 'linear-gradient(90deg,#c4b5fd,#8b5cf6)' }
     ];
-    const START_BUDGET = 3, MAX_BUDGET = 9, COMPROMISE_COST = 2, EXPERT_COST = 1;
-    const EVENT_CHANCE = 0.45, MAX_BONDS = 3;
+    // 분위기 표시: [~15], [16~35], [36~64], [65~84], [85~]
+    const MOOD_TEXT = {
+        tech: ['연구소 줄폐업 위기', '연구비가 말라 가요', '연구 현장 안정', '기술 과열 조짐', '통제 불능 직전'],
+        conv: ['생활 마비 직전', '불편 호소가 늘어요', '생활 무난', '과소비·기계 의존 조짐', '과잉 편의 폭주 직전'],
+        env:  ['생태계 붕괴 직전', '환경 악화 걱정', '생태계 안정', '개발 전면 중단 요구', '산업 정지 직전'],
+        eth:  ['신뢰 붕괴 직전', '불신이 커져요', '신뢰 무난', '규제 과잉 우려', '규제 만능 직전']
+    };
+    const MOOD_FACE = ['😱', '😟', '🙂', '😮', '😱'];
+    const CRISIS_LOW = 15, CRISIS_HIGH = 85;
+
+    const START_BUDGET = 3, MAX_BUDGET = 9;
+    const COST = { compromise: 2, expert: 1, poll: 1, relief: 2 };
+    const RELIEF_AMOUNT = 10;
+    const EVENT_CHANCE = 0.45, MAX_BONDS = 3, REPORT_EVERY = 3;
 
     let stats = { tech: 50, conv: 50, env: 50, eth: 50 };
     let deck = [], turnIndex = 0, redLineCount = 0, currentChoices = {};
-    let playerClass = "3", playerName = "익명장관", isSoundOn = true, isPractice = false;
-    let budget, compromiseCount, eventCount, crisisCount, quizCorrect, bondCount;
-    let expertUsed, lastChoice, streak, firedEvents, choiceTurn, timeline, eventFlags;
-    let pendingEvent = null, eventPhase = 'closed', selectedChoice = null;
+    let playerClass = "3", playerRaw = "", ministerName = "", isSoundOn = true, isPractice = false;
+    let isOpenMode = false;           // true: 수치를 항상 공개 / false: 분위기 모드
+    let originId = null;
+    let budget, compromiseCount, eventCount, crisisCount, quizCorrect, bondCount, reportCount;
+    let expertUsed, reliefUsed, revealedThisTurn, lastChoice, streak, firedEvents, choiceTurn, timeline, eventFlags;
+    let lastReportStats = null, lastDeltas = {};
+    let pendingEvent = null, eventPhase = 'closed', selectedChoice = null, overlayQueue = [];
 
     let cachedRuns = [], statsFilterClass = "all", statsSortMode = "default";
+
+    function costOf(tool) {
+        if (tool === 'expert' && originId === 'scientist') return 0;
+        if (tool === 'poll' && originId === 'statistic') return 0;
+        if (tool === 'compromise' && originId === 'civic') return 1;
+        return COST[tool];
+    }
+    function isRevealed() { return isOpenMode || revealedThisTurn; }
+
+    // 이름 처리: 학번 숫자는 빼고 "OOO 장관님" / 비어 있으면 학교 이름으로
+    function makeMinisterName(raw) {
+        const clean = (raw || '').replace(/[0-9]/g, '').replace(/\s+/g, ' ').trim();
+        return clean ? `${clean} 장관님` : '강릉제일고 출신 익명의 장관님';
+    }
 
     // ==========================================
     // 4. 효과음
@@ -1883,6 +2156,7 @@
             else if (type === 'alert') { tone(240, t, 0.25, 'sawtooth', 0.09); tone(160, t + 0.12, 0.25, 'sawtooth', 0.07); }
             else if (type === 'good') [523, 659, 784].forEach((f, i) => tone(f, t + i * 0.08, 0.22));
             else if (type === 'quiz') [660, 880].forEach((f, i) => tone(f, t + i * 0.1, 0.18, 'square', 0.05));
+            else if (type === 'report') [392, 523, 659, 784].forEach((f, i) => tone(f, t + i * 0.07, 0.2, 'sine', 0.08));
             else if (type === 'nobel') [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, t + i * 0.09, 0.32, 'triangle', 0.13));
         } catch (e) {}
     }
@@ -1892,7 +2166,7 @@
     }
 
     // ==========================================
-    // 5. 화면 전환 / 모드
+    // 5. 화면 전환 / 시작 화면 설정
     // ==========================================
     function switchView(v) {
         ['game', 'stats', 'dex'].forEach(k => {
@@ -1911,6 +2185,30 @@
         playSfx('click');
     }
 
+    function setDisplayMode(open) {
+        isOpenMode = open;
+        document.getElementById('disp-mood').classList.toggle('active', !open);
+        document.getElementById('disp-open').classList.toggle('active', open);
+        playSfx('click');
+    }
+
+    function buildOriginPicker() {
+        document.getElementById('origin-grid').innerHTML = ORIGINS.map(o => `
+            <button class="origin-card" id="origin-${o.id}" onclick="pickOrigin('${o.id}')">
+                <span class="origin-emo">${o.icon}</span>
+                <b>${o.name}</b>
+                <small>${o.perk}</small>
+            </button>`).join('');
+    }
+    function pickOrigin(id) {
+        originId = id;
+        ORIGINS.forEach(o => document.getElementById(`origin-${o.id}`).classList.toggle('active', o.id === id));
+        const btn = document.getElementById('btn-start');
+        btn.disabled = false;
+        btn.textContent = '🚀 10년 임기 시작하기';
+        playSfx('select');
+    }
+
     function shuffleArr(arr) {
         const a = [...arr];
         for (let i = a.length - 1; i > 0; i--) {
@@ -1920,21 +2218,28 @@
         return a;
     }
 
-    // 한 판 15장: 교과서 핵심 + 윤리 금지선 9장 전부 + 나머지 확장 안건 중 6장 무작위
+    // 한 판 15장: 윤리 금지선 4 + 교과서 쟁점 3 + 강릉 현안 5 + 기타 확장 쟁점 3 (DECK_RULE)
     function buildRunDeck() {
-        const coreCards = CARDS.filter(c => c.core);
-        const extra = shuffleArr(CARDS.filter(c => !c.core)).slice(0, MAX_TURNS - coreCards.length);
-        return shuffleArr([...coreCards, ...extra]);
+        const take = (arr, n) => shuffleArr(arr).slice(0, n);
+        const redline = take(CARDS.filter(c => c.core && c.redLine), DECK_RULE.redline);
+        const textbook = take(CARDS.filter(c => c.core && !c.redLine), DECK_RULE.textbook);
+        const local = take(CARDS.filter(c => c.local), DECK_RULE.gangneung);
+        const used = new Set([...redline, ...textbook, ...local].map(c => c.id));
+        const extra = take(CARDS.filter(c => !c.core && !c.local && !used.has(c.id)), MAX_TURNS - used.size);
+        return shuffleArr([...redline, ...textbook, ...local, ...extra]);
     }
 
     function buildGauges() {
-        const grid = document.getElementById('gauge-grid');
-        grid.innerHTML = STAT_META.map(m => `
+        document.getElementById('gauge-grid').innerHTML = STAT_META.map(m => `
             <div class="gauge-card" id="gcard-${m.k}">
                 <div class="gauge-top">
                     <span class="g-icon" style="background:${m.soft};">${m.icon}</span>
                     <span class="g-name">${m.full}</span>
                     <span class="g-val" id="val-${m.k}" style="color:${m.color};">50<small>%</small></span>
+                </div>
+                <div class="mood" id="mood-${m.k}">
+                    <span class="mood-face" id="moodface-${m.k}">🙂</span>
+                    <span class="mood-text" id="moodtext-${m.k}"></span>
                 </div>
                 <div class="bar-track">
                     <div class="bar-gold-zone" title="황금 균형 구간 (40~60%)"></div>
@@ -1949,24 +2254,38 @@
     }
 
     function startNewTerm() {
+        if (!originId) {
+            document.getElementById('origin-hint').classList.add('shake');
+            setTimeout(() => document.getElementById('origin-hint').classList.remove('shake'), 500);
+            return;
+        }
         playerClass = isPractice ? 'practice' : document.getElementById('sel-class').value;
-        playerName = document.getElementById('inp-player').value.trim() || "익명장관";
+        playerRaw = document.getElementById('inp-player').value.trim();
+        ministerName = makeMinisterName(playerRaw);
 
         stats = { tech: 50, conv: 50, env: 50, eth: 50 };
+        budget = START_BUDGET;
+        if (originId === 'activist') { stats.env = 60; stats.tech = 40; }
+        if (originId === 'ceo') { budget = 6; stats.eth = 40; }
+
         deck = buildRunDeck();
         turnIndex = 0; redLineCount = 0; currentChoices = {};
-        budget = START_BUDGET; compromiseCount = 0; eventCount = 0; crisisCount = 0; quizCorrect = 0; bondCount = 0;
-        expertUsed = false; lastChoice = null; streak = 0;
+        compromiseCount = 0; eventCount = 0; crisisCount = 0; quizCorrect = 0; bondCount = 0; reportCount = 0;
+        expertUsed = false; reliefUsed = false; revealedThisTurn = true; // 첫 안건은 시작 상태를 보여 줌
+        lastChoice = null; streak = 0;
         firedEvents = []; choiceTurn = {}; timeline = []; eventFlags = {};
-        pendingEvent = null; eventPhase = 'closed'; selectedChoice = null;
+        lastReportStats = { ...stats };
+        pendingEvent = null; eventPhase = 'closed'; selectedChoice = null; overlayQueue = [];
         document.getElementById('event-overlay').classList.remove('show');
 
         document.getElementById('screen-setup').style.display = 'none';
         document.getElementById('screen-ending').style.display = 'none';
         document.getElementById('screen-play').style.display = 'block';
         document.getElementById('hud-practice').style.display = isPractice ? 'inline-block' : 'none';
-        STAT_META.forEach(m => { document.getElementById(`delta-${m.k}`).textContent = ''; });
-        setNews(`📰 속보: ${playerName} 신임 과학기술부 장관이 취임했습니다. 첫 번째 안건을 결재해 주세요!`);
+        const o = ORIGINS.find(x => x.id === originId);
+        document.getElementById('hud-origin').textContent = `${o.icon} ${o.name}`;
+        lastDeltas = {};
+        setNews(`📰 속보: ${o.name} ${ministerName}이 과학기술부 장관으로 취임했습니다! 첫 번째 안건을 결재해 주세요.`);
 
         playSfx('click');
         renderPlayState();
@@ -1975,7 +2294,7 @@
 
     function abortToSetup() {
         document.getElementById('event-overlay').classList.remove('show');
-        pendingEvent = null; eventPhase = 'closed';
+        pendingEvent = null; eventPhase = 'closed'; overlayQueue = [];
         document.getElementById('screen-play').style.display = 'none';
         document.getElementById('screen-ending').style.display = 'none';
         document.getElementById('screen-setup').style.display = 'block';
@@ -1985,7 +2304,7 @@
     function setNews(t) { document.getElementById('news-bar').textContent = t; }
 
     // ==========================================
-    // 6. 영향 표시 · 미리보기
+    // 6. 영향 표시 · 분위기 · 미리보기
     // ==========================================
     function levelOf(v) {
         const m = Math.abs(v || 0);
@@ -1999,7 +2318,6 @@
         if (lv === 0) return '—';
         return (v > 0 ? '▲' : '▼').repeat(lv);
     }
-    // showNum=true 이면 화살표 아래 정확한 수치도 표시
     function impactGridHTML(eff, showNum) {
         let h = '<div class="impact-grid">';
         STAT_META.forEach(m => {
@@ -2019,7 +2337,15 @@
         return h;
     }
 
-    // 공론화 절충안: 승인·거절 효과의 평균(5 단위) + 시민 참여(신뢰 +5) + 예산 −2
+    function moodBand(v) {
+        if (v <= CRISIS_LOW) return 0;
+        if (v <= 35) return 1;
+        if (v <= 64) return 2;
+        if (v < CRISIS_HIGH) return 3;
+        return 4;
+    }
+
+    // 공론화 절충안: 승인·거절 효과의 평균(5 단위) + 시민 참여(신뢰 +5) + 예산 비용
     function getCompromiseEff(c) {
         const e = {};
         STAT_META.forEach(m => {
@@ -2028,16 +2354,16 @@
         });
         e.eth += 5;
         if (e.conv > 0) e.conv -= 5;
-        e.bud = -COMPROMISE_COST;
+        e.bud = -costOf('compromise');
         return e;
     }
+    // 출신 보너스까지 반영한 실제 효과
     function effFor(c, ch) {
-        if (ch === 'A') return c.approveEff;
-        if (ch === 'R') return c.rejectEff;
-        return getCompromiseEff(c);
+        let e = ch === 'A' ? c.approveEff : ch === 'R' ? c.rejectEff : getCompromiseEff(c);
+        if (originId === 'local' && c.local) e = { ...e, eth: (e.eth || 0) + 5 };
+        return e;
     }
 
-    // 효과를 적용하면 어떻게 될지 계산 (실제 적용 X)
     function computeOutcome(effIn) {
         const eff = { ...effIn };
         let nb = budget, bond = false;
@@ -2069,25 +2395,47 @@
         }
         STAT_META.forEach(m => {
             stats[m.k] = o.next[m.k];
-            const d = o.deltas[m.k];
-            const el = document.getElementById(`delta-${m.k}`);
-            if (d > 0) { el.style.color = 'var(--green)'; el.textContent = `▲ +${d}`; }
-            else if (d < 0) { el.style.color = '#e11d48'; el.textContent = `▼ ${d}`; }
-            else el.textContent = '';
+            lastDeltas[m.k] = o.deltas[m.k];
         });
         renderGauges();
         return extra;
     }
 
     function renderGauges() {
+        const revealed = isRevealed();
+        document.getElementById('gauge-grid').classList.toggle('revealed', revealed);
+        const crisis = [];
         STAT_META.forEach(m => {
             const v = stats[m.k];
+            const band = moodBand(v);
             document.getElementById(`val-${m.k}`).innerHTML = `${v}<small>%</small>`;
             document.getElementById(`bar-${m.k}`).style.width = `${v}%`;
+            document.getElementById(`moodface-${m.k}`).textContent = band === 0 || band === 4 ? '🚨' : MOOD_FACE[band];
+            document.getElementById(`moodtext-${m.k}`).textContent = MOOD_TEXT[m.k][band];
+            document.getElementById(`mood-${m.k}`).className = `mood band${band}`;
             const card = document.getElementById(`gcard-${m.k}`);
-            card.classList.toggle('danger', v <= 20 || v >= 80);
-            card.classList.toggle('golden', v >= 40 && v <= 60);
+            card.classList.toggle('danger', band === 0 || band === 4);
+            card.classList.toggle('golden', revealed && v >= 40 && v <= 60);
+            // 직전 변화량: 수치 공개 중이면 숫자, 아니면 화살표만
+            const d = lastDeltas[m.k] || 0;
+            const del = document.getElementById(`delta-${m.k}`);
+            if (d > 0) { del.style.color = 'var(--green)'; del.textContent = revealed ? `▲ +${d}` : arrowStr(d); }
+            else if (d < 0) { del.style.color = '#e11d48'; del.textContent = revealed ? `▼ ${d}` : arrowStr(d); }
+            else del.textContent = '';
+            if (band === 0) crisis.push(`${m.icon} ${m.full}이(가) 바닥나기 직전`);
+            if (band === 4) crisis.push(`${m.icon} ${m.full}이(가) 폭주하기 직전`);
         });
+        const cb = document.getElementById('crisis-banner');
+        if (crisis.length) {
+            cb.innerHTML = `🚨 <b>위기 경보!</b> ${crisis.join(' · ')} — 0% 또는 100%가 되면 임기가 즉시 끝나요!`;
+            cb.classList.add('show');
+        } else {
+            cb.classList.remove('show');
+        }
+        const rb = document.getElementById('reveal-badge');
+        if (isOpenMode) { rb.textContent = '📊 수치 공개 모드'; rb.style.display = 'inline-block'; }
+        else if (revealedThisTurn) { rb.textContent = '📋 이번 안건은 정확한 수치 공개 중'; rb.style.display = 'inline-block'; }
+        else { rb.style.display = 'none'; }
         document.getElementById('hud-budget').textContent = `💰 예산 ${budget}`;
     }
 
@@ -2100,9 +2448,11 @@
         });
     }
 
+    // 수치 공개 모드에서만 게이지 미리보기
     function previewSelection() {
         clearPreview();
-        if (!selectedChoice) { renderGauges(); return; }
+        renderGauges();
+        if (!selectedChoice || !isOpenMode) return;
         const c = deck[turnIndex];
         const o = computeOutcome(effFor(c, selectedChoice));
         STAT_META.forEach(m => {
@@ -2117,10 +2467,6 @@
             else if (nx <= 15 || nx >= 85) { p.className = 'g-preview warn'; p.textContent = `⚠️ ${arrowStr(o.deltas[m.k])} 위험`; }
             else { p.className = 'g-preview ' + (d > 0 ? 'up' : 'down'); p.textContent = arrowStr(o.deltas[m.k]); }
         });
-        const bEl = document.getElementById('hud-budget');
-        if (o.newBudget !== budget || o.bond) {
-            bEl.textContent = `💰 예산 ${budget} → ${o.newBudget}${o.bond ? ' (국채 발행!)' : ''}`;
-        }
     }
 
     // ==========================================
@@ -2132,8 +2478,10 @@
 
         document.getElementById('hud-turn').textContent = `안건 ${turnIndex + 1} / ${MAX_TURNS}`;
         const year = 2035 + Math.floor((turnIndex * 10) / MAX_TURNS);
-        document.getElementById('hud-year').textContent = `${year}년 ${turnIndex % 2 === 0 ? '상반기' : '하반기'} · ${playerName} 장관`;
+        document.getElementById('hud-year').textContent = `${year}년 ${turnIndex % 2 === 0 ? '상반기' : '하반기'} · ${ministerName}`;
         document.getElementById('hud-events').textContent = `⚡ 사건 ${eventCount}`;
+        const nextReport = REPORT_EVERY - (turnIndex % REPORT_EVERY);
+        document.getElementById('hud-report').textContent = isOpenMode ? '' : `📋 보고서까지 ${nextReport}안건`;
         const rl = document.getElementById('hud-redline');
         rl.className = 'pill ' + (redLineCount === 0 ? 'redline-ok' : 'redline-bad');
         rl.textContent = redLineCount === 0 ? '🛡️ 윤리 금지선 준수 중' : `🚨 금지선 위반 ${redLineCount}회`;
@@ -2141,10 +2489,12 @@
             (streak === 2 && (lastChoice === 'A' || lastChoice === 'R'))
                 ? `⚠️ ${lastChoice === 'A' ? '승인' : '거절'} 2연속! 한 번 더 하면 역풍` : '';
 
-        renderGauges();
         clearPreview();
+        renderGauges();
 
-        document.getElementById('dilemma-card').classList.toggle('redline', !!c.redLine);
+        const card = document.getElementById('dilemma-card');
+        card.classList.toggle('redline', !!c.redLine);
+        card.classList.toggle('local', !!c.local);
         const badge = document.getElementById('card-badge');
         badge.className = `cat-badge ${c.tagClass}`;
         badge.textContent = c.tag;
@@ -2153,33 +2503,36 @@
         document.getElementById('card-advisor').textContent = c.advisor;
         document.getElementById('card-title').textContent = c.title;
         document.getElementById('card-desc').textContent = c.desc;
+        document.getElementById('local-bonus').style.display = (originId === 'local' && c.local) ? 'block' : 'none';
 
         document.getElementById('txt-A').textContent = c.approveText;
         document.getElementById('txt-R').textContent = c.rejectText;
-        document.getElementById('imp-A').innerHTML = impactGridHTML(c.approveEff);
-        document.getElementById('imp-R').innerHTML = impactGridHTML(c.rejectEff);
+        document.getElementById('imp-A').innerHTML = impactGridHTML(effFor(c, 'A'));
+        document.getElementById('imp-R').innerHTML = impactGridHTML(effFor(c, 'R'));
 
+        const cc = costOf('compromise');
+        document.getElementById('tag-C').textContent = `🤝 절충안 · 💰${cc}`;
         const cBtn = document.getElementById('choice-C');
         if (c.redLine) {
             cBtn.disabled = true;
             document.getElementById('txt-C').textContent = '윤리 금지선은 타협의 대상이 아닙니다.';
             document.getElementById('imp-C').innerHTML = '<div class="lock-msg">🔒 이 안건은 절충할 수 없어요<br>승인 또는 거절로만 결정하세요</div>';
         } else {
-            cBtn.disabled = budget < COMPROMISE_COST;
-            document.getElementById('txt-C').textContent = budget < COMPROMISE_COST
-                ? '공론화위원회를 열 예산(💰2)이 부족해요.'
+            cBtn.disabled = budget < cc;
+            document.getElementById('txt-C').textContent = budget < cc
+                ? `공론화위원회를 열 예산(💰${cc})이 부족해요.`
                 : '시민·전문가·산업계가 함께하는 공론화위원회로 양쪽 의견을 절충한다.';
-            document.getElementById('imp-C').innerHTML = impactGridHTML(getCompromiseEff(c));
+            document.getElementById('imp-C').innerHTML = impactGridHTML(effFor(c, 'C'));
         }
 
-        renderExpert();
+        renderTools();
         updateSelectionUI();
     }
 
     function selectChoice(ch) {
         if (pendingEvent) return;
         const c = deck[turnIndex];
-        if (ch === 'C' && (c.redLine || budget < COMPROMISE_COST)) return;
+        if (ch === 'C' && (c.redLine || budget < costOf('compromise'))) return;
         selectedChoice = ch;
         playSfx('select');
         updateSelectionUI();
@@ -2204,28 +2557,96 @@
         makeDecision(selectedChoice);
     }
 
-    // 전문가 자문: 이 안건이 몇 년 뒤 부를 수 있는 나비효과를 미리 알려 줌
+    // ==========================================
+    // 7-B. 예산 도구: 전문가 자문 · 여론조사 · 긴급 지원
+    // ==========================================
+    function costLabel(tool) { const c = costOf(tool); return c === 0 ? '무료' : `💰${c}`; }
+
+    function renderTools() {
+        const ex = document.getElementById('btn-expert');
+        ex.disabled = expertUsed || budget < costOf('expert');
+        ex.innerHTML = expertUsed ? '🔍 자문 완료' : `🔍 전문가 자문 <small>(${costLabel('expert')})</small><span>몇 년 뒤 후폭풍 미리 보기</span>`;
+
+        const po = document.getElementById('btn-poll');
+        const pollDone = revealedThisTurn || isOpenMode;
+        po.disabled = pollDone || budget < costOf('poll');
+        po.innerHTML = pollDone ? '📊 지금 수치 공개 중' : `📊 여론조사 <small>(${costLabel('poll')})</small><span>현재 정확한 수치 확인</span>`;
+
+        const re = document.getElementById('btn-relief');
+        re.disabled = reliefUsed || budget < costOf('relief');
+        re.innerHTML = reliefUsed ? '🛟 긴급 지원 완료' : `🛟 긴급 지원 <small>(${costLabel('relief')})</small><span>지표 하나를 안정 쪽으로</span>`;
+        if (reliefUsed || budget < costOf('relief')) closeRelief();
+
+        renderExpert();
+    }
+
     function useExpert() {
-        if (expertUsed || budget < EXPERT_COST || pendingEvent) return;
-        budget -= EXPERT_COST;
+        if (expertUsed || budget < costOf('expert') || pendingEvent) return;
+        budget -= costOf('expert');
         expertUsed = true;
         playSfx('click');
+        afterToolUse();
+    }
+
+    function usePoll() {
+        if (revealedThisTurn || isOpenMode || budget < costOf('poll') || pendingEvent) return;
+        budget -= costOf('poll');
+        revealedThisTurn = true;
+        playSfx('report');
+        setNews(`📊 여론조사 결과 발표! ${STAT_META.map(m => `${m.icon} ${m.name} ${stats[m.k]}%`).join(' · ')}`);
+        afterToolUse();
+    }
+
+    function openRelief() {
+        if (reliefUsed || budget < costOf('relief') || pendingEvent) return;
+        const box = document.getElementById('relief-box');
+        box.innerHTML = `<div class="relief-title">🛟 어느 분야에 긴급 지원을 할까요? <small>선택한 지표가 안정(50%) 쪽으로 최대 ${RELIEF_AMOUNT}만큼 움직여요</small></div>
+            <div class="relief-grid">` + STAT_META.map(m => {
+                const band = moodBand(stats[m.k]);
+                return `<button class="relief-opt band${band}" onclick="applyRelief('${m.k}')">
+                    <span class="relief-emo">${m.icon}</span><b>${m.full}</b><small>${MOOD_FACE[band]} ${MOOD_TEXT[m.k][band]}</small></button>`;
+            }).join('') + `</div><button class="ghost-btn" style="margin-top:8px;" onclick="closeRelief()">취소</button>`;
+        box.classList.add('show');
+        playSfx('click');
+    }
+    function closeRelief() {
+        const box = document.getElementById('relief-box');
+        box.classList.remove('show');
+        box.innerHTML = '';
+    }
+    function applyRelief(k) {
+        if (reliefUsed || budget < costOf('relief')) return;
+        const v = stats[k];
+        const d = v < 50 ? Math.min(RELIEF_AMOUNT, 50 - v) : -Math.min(RELIEF_AMOUNT, v - 50);
+        budget -= costOf('relief');
+        reliefUsed = true;
+        const m = STAT_META.find(x => x.k === k);
+        const eff = {}; eff[k] = d;
+        applyEffects(eff);
+        closeRelief();
+        setNews(d === 0
+            ? `🛟 ${m.full} 분야에 긴급 지원을 했지만 이미 안정적이라 큰 변화는 없었습니다.`
+            : `🛟 ${ministerName}이 ${m.full} 분야에 긴급 지원을 결정했습니다! ${m.icon} ${d > 0 ? '회복' : '진정'} 효과가 나타났습니다.`);
+        playSfx('good');
+        afterToolUse();
+    }
+
+    function afterToolUse() {
         renderGauges();
-        renderExpert();
-        previewSelection();
-        // 절충안 버튼 활성 상태도 예산에 맞춰 갱신
+        renderTools();
+        // 예산이 줄어 절충안을 못 쓰게 되면 선택 해제
         const c = deck[turnIndex];
-        if (!c.redLine && budget < COMPROMISE_COST) {
-            document.getElementById('choice-C').disabled = true;
-            if (selectedChoice === 'C') { selectedChoice = null; updateSelectionUI(); previewSelection(); }
+        const cBtn = document.getElementById('choice-C');
+        if (!c.redLine) {
+            const cc = costOf('compromise');
+            cBtn.disabled = budget < cc;
+            if (budget < cc && selectedChoice === 'C') { selectedChoice = null; updateSelectionUI(); }
         }
+        previewSelection();
     }
 
     function renderExpert() {
-        const btn = document.getElementById('btn-expert');
         const box = document.getElementById('expert-box');
-        btn.disabled = expertUsed || budget < EXPERT_COST;
-        btn.textContent = expertUsed ? '🔍 자문 완료' : `🔍 전문가 자문 (💰${EXPERT_COST}) · 몇 년 뒤 후폭풍 미리 보기`;
         if (!expertUsed) { box.classList.remove('show'); box.innerHTML = ''; return; }
         const c = deck[turnIndex];
         const links = CHAIN_EVENTS.filter(e => e.card === c.id);
@@ -2244,30 +2665,30 @@
     }
 
     // ==========================================
-    // 8. 결재 처리
+    // 8. 결재 처리 → 보고서 → 이벤트 순서로 진행
     // ==========================================
     function makeDecision(choice) {
         if (pendingEvent) return;
         const c = deck[turnIndex];
-        if (choice === 'C' && (c.redLine || budget < COMPROMISE_COST)) return;
+        if (choice === 'C' && (c.redLine || budget < costOf('compromise'))) return;
 
-        let eff, news;
-        if (choice === 'A') { eff = c.approveEff; news = c.approveNews; }
-        else if (choice === 'R') { eff = c.rejectEff; news = c.rejectNews; }
+        const eff = effFor(c, choice);
+        let news;
+        if (choice === 'A') news = c.approveNews;
+        else if (choice === 'R') news = c.rejectNews;
         else {
-            eff = getCompromiseEff(c);
             news = `🤝 '${c.title}' 안건을 공론화위원회에 부쳐 절충안을 채택했습니다. 시민 참여로 신뢰가 올랐고, 양쪽의 효과가 조금씩 반영되었습니다.`;
             compromiseCount++;
         }
+        if (originId === 'local' && c.local) news += ' (🌊 강릉 토박이 장관의 현장 소통으로 신뢰 상승)';
 
         currentChoices[c.id] = choice;
         choiceTurn[c.id] = turnIndex;
-        timeline.push({ kind: 'decision', turn: turnIndex + 1, icon: c.avatar, title: c.title, choice, redLine: c.redLine });
+        timeline.push({ kind: 'decision', turn: turnIndex + 1, icon: c.avatar, title: c.title, choice, redLine: c.redLine, local: c.local });
 
         if (choice === 'A' && c.redLine) { redLineCount++; playSfx('alert'); }
         else playSfx('click');
 
-        // 연속 결재 추적 (윤리 금지선 안건 제외, 절충안은 흐름을 끊음)
         if (!c.redLine) {
             if (choice === 'C') { streak = 0; lastChoice = 'C'; }
             else if (choice === lastChoice) streak++;
@@ -2277,24 +2698,86 @@
         selectedChoice = null;
         clearPreview();
         const extra = applyEffects(eff);
-        let newsText = `📰 속보: ${news}${extra}`;
+        setNews(`📰 속보: ${news}${extra}`);
 
         const fail = checkInstantFail();
-        if (fail) { setNews(newsText); finishGame(fail, turnIndex + 1); return; }
+        if (fail) { finishGame(fail, turnIndex + 1); return; }
 
         turnIndex++;
-        expertUsed = false;
+        expertUsed = false; reliefUsed = false; revealedThisTurn = false;
+        closeRelief();
         if (turnIndex >= MAX_TURNS) { finishGame(evaluateSurvivalEnding(), MAX_TURNS); return; }
 
-        if (turnIndex % 3 === 0 && budget < MAX_BUDGET) {
-            budget++;
-            newsText += ' 💰 정기 예산 편성: 연구 예산 +1';
-        }
-        setNews(newsText);
-
+        overlayQueue = [];
+        if (turnIndex % REPORT_EVERY === 0) overlayQueue.push(() => showReport());
         const ev = pickEvent();
-        if (ev) { renderPlayState(); showEvent(ev); return; }
+        if (ev) overlayQueue.push(() => showEvent(ev));
+
         renderPlayState();
+        runOverlays();
+    }
+
+    function runOverlays() {
+        const next = overlayQueue.shift();
+        if (next) next();
+    }
+
+    // 오버레이(보고서·이벤트) 하나가 닫힐 때
+    function afterOverlay() {
+        const fail = checkInstantFail();
+        if (fail) { overlayQueue = []; finishGame(fail, turnIndex); return; }
+        renderPlayState();
+        runOverlays();
+    }
+
+    // ==========================================
+    // 8-B. 분기 정책 보고서 (3안건마다 정확한 수치 공개)
+    // ==========================================
+    function showReport() {
+        reportCount++;
+        budget = Math.min(MAX_BUDGET, budget + 1);
+        revealedThisTurn = true;
+        pendingEvent = { kind: 'report', title: '정책 보고서' };
+        eventPhase = 'done';
+
+        const year = 2035 + Math.floor((turnIndex * 10) / MAX_TURNS);
+        document.getElementById('event-box').className = 'event-box report';
+        document.getElementById('ev-tag').textContent = `📋 제${reportCount}차 정책 보고서`;
+        document.getElementById('ev-title').textContent = `${year}년 국정 상황 보고`;
+        document.getElementById('ev-icon').textContent = '📋';
+        document.getElementById('ev-desc').innerHTML = `${ministerName}, 지난 3개 안건의 결과를 정리한 보고서입니다. <b>정확한 수치는 지금과 다음 안건에서만</b> 볼 수 있어요!`;
+        document.getElementById('ev-chain').textContent = '';
+
+        let golden = 0;
+        const rows = STAT_META.map(m => {
+            const v = stats[m.k], d = v - lastReportStats[m.k];
+            if (v >= 40 && v <= 60) golden++;
+            const band = moodBand(v);
+            const warn = band === 0 || band === 4 ? ' <b style="color:#e11d48;">🚨 위험</b>' : '';
+            return `<div class="rep-row">
+                <span class="rep-name">${m.icon} ${m.full}</span>
+                <div class="rep-bar"><div class="bar-gold-zone"></div><div class="rep-fill" style="width:${v}%; background:${m.grad};"></div></div>
+                <span class="rep-val" style="color:${m.color};">${v}%</span>
+                <span class="rep-delta ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲' + d : d < 0 ? '▼' + Math.abs(d) : '−'}</span>
+            </div>${warn ? `<div class="rep-warn">${warn} ${m.full}이(가) 위험 구간이에요!</div>` : ''}`;
+        }).join('');
+        lastReportStats = { ...stats };
+
+        document.getElementById('ev-content').innerHTML = `
+            <div class="report-box">${rows}</div>
+            <div class="report-foot">
+                <span>⚖️ 황금 균형(40~60%) 지표: <b>${golden} / 4</b></span>
+                <span>💰 분기 예산 +1 → 현재 <b>${budget}</b></span>
+                ${redLineCount === 0 ? '<span>🛡️ 윤리 금지선 위반 없음</span>' : `<span>🚨 금지선 위반 ${redLineCount}회</span>`}
+            </div>`;
+        document.getElementById('ev-result').className = 'ev-result';
+        const cont = document.getElementById('ev-continue');
+        cont.style.display = 'block';
+        cont.textContent = '보고서 확인 완료 ▶';
+
+        document.getElementById('event-overlay').classList.add('show');
+        renderGauges();
+        playSfx('report');
     }
 
     // ==========================================
@@ -2344,7 +2827,7 @@
         document.getElementById('ev-icon').textContent = ev.kind === 'quiz' ? '🎓' : ev.icon;
         document.getElementById('ev-title').textContent = ev.kind === 'quiz' ? '국회의원의 날카로운 질문!' : ev.title;
         document.getElementById('ev-desc').innerHTML = ev.kind === 'quiz'
-            ? '국정감사장에서 장관의 과학 지식을 시험합니다! <b>정답이면 💰+1 · 신뢰 +5</b>, 오답이면 신뢰 −5.'
+            ? `국정감사장에서 ${ministerName}의 과학 지식을 시험합니다! <b>정답이면 💰+1 · 신뢰 +5</b>, 오답이면 신뢰 −5.`
             : ev.desc;
 
         let chainTxt = '';
@@ -2359,6 +2842,7 @@
         const result = document.getElementById('ev-result');
         const cont = document.getElementById('ev-continue');
         result.className = 'ev-result'; result.innerHTML = '';
+        cont.textContent = '확인하고 다음 안건으로 ▶';
 
         if (ev.kind === 'choice') {
             content.innerHTML = '<div class="ev-opts">' + ev.options.map((o, i) => `
@@ -2372,7 +2856,7 @@
                 `<button class="quiz-opt" id="qopt-${i}" onclick="answerQuiz(${i})">${'①②③④'[i]} ${o}</button>`).join('');
             cont.style.display = 'none';
         } else {
-            content.innerHTML = impactGridHTML(ev.eff, true);
+            content.innerHTML = impactGridHTML(ev.eff, isRevealed());
             cont.style.display = 'block';
         }
 
@@ -2421,9 +2905,17 @@
         playSfx(correct ? 'good' : 'alert');
     }
 
+    // 팝업의 '확인' 버튼
     function resolveEvent() {
         const ev = pendingEvent;
         if (!ev) return;
+        if (ev.kind === 'report') {
+            pendingEvent = null; eventPhase = 'closed';
+            document.getElementById('event-overlay').classList.remove('show');
+            playSfx('click');
+            afterOverlay();
+            return;
+        }
         if (eventPhase === 'open' && (ev.kind === 'choice' || ev.kind === 'quiz')) return;
         let extra = '';
         if (eventPhase === 'open') extra = applyEffects(ev.eff);
@@ -2434,21 +2926,14 @@
 
         eventCount++;
         if (ev.type === 'bad') crisisCount++;
-        const evTitle = ev.kind === 'quiz' ? `과학 퀴즈 국정감사` : ev.title;
+        const evTitle = ev.kind === 'quiz' ? '과학 퀴즈 국정감사' : ev.title;
         timeline.push({ kind: 'event', icon: ev.kind === 'quiz' ? '🎓' : ev.icon, title: evTitle, note: ev._label || '' });
 
         const bar = document.getElementById('news-bar');
         bar.textContent = `⚡ ${evTitle}${ev._label ? ' → ' + ev._label : ''}${extra}  |  ${bar.textContent}`;
-
-        const fail = checkInstantFail();
-        if (fail) { finishGame(fail, turnIndex); return; }
         playSfx('click');
-        renderPlayState();
+        afterOverlay();
     }
-
-    // ==========================================
-    // 10. 엔딩 판정
-    // ==========================================
     function checkInstantFail() {
         if (bondCount >= MAX_BONDS) return 'debt_fail';
         if (stats.eth <= 0) return 'eth_0';
@@ -2508,7 +2993,7 @@
         document.getElementById('end-title').textContent = e.title;
         document.getElementById('end-icon').textContent = e.icon;
         document.getElementById('end-info').textContent =
-            `결재 ${survivedTurns}/${MAX_TURNS} · 금지선 위반 ${redLineCount}회 · 절충 ${compromiseCount}회 · 사건 ${eventCount}회 · 퀴즈 정답 ${quizCorrect}개 · 남은 예산 💰${budget}`
+            `${ministerName} (${ORIGINS.find(o => o.id === originId).icon} ${ORIGINS.find(o => o.id === originId).name}) · 결재 ${survivedTurns}/${MAX_TURNS} · 금지선 위반 ${redLineCount}회 · 절충 ${compromiseCount}회 · 사건 ${eventCount}회 · 퀴즈 정답 ${quizCorrect}개 · 남은 예산 💰${budget}`
             + (isPractice ? ' · 🧪 연습 모드' : '');
         document.getElementById('end-desc').textContent = e.desc;
         document.getElementById('end-lesson').innerHTML = `<b>📘 통합과학 핵심 정리</b><br>${e.lesson}`;
@@ -2519,7 +3004,7 @@
         document.getElementById('end-timeline').innerHTML = timeline.map(t => {
             if (t.kind === 'event') return `<div class="tl-item event">⚡ ${t.icon} ${t.title}${t.note ? ` <span style="opacity:0.75;">(${t.note})</span>` : ''}</div>`;
             const [txt, col] = lbl[t.choice];
-            return `<div class="tl-item"><span class="tl-turn">${t.turn}</span><span>${t.icon} ${t.title}</span><span class="tl-choice" style="color:${col};">${txt}${t.redLine && t.choice === 'A' ? ' 🚨' : ''}</span></div>`;
+            return `<div class="tl-item"><span class="tl-turn">${t.turn}</span><span>${t.local ? '🏔️ ' : ''}${t.icon} ${t.title}</span><span class="tl-choice" style="color:${col};">${txt}${t.redLine && t.choice === 'A' ? ' 🚨' : ''}</span></div>`;
         }).join('') || '<span style="color:var(--sub);">기록 없음</span>';
 
         const sync = document.getElementById('end-sync');
@@ -2536,8 +3021,9 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        classNum: playerClass, player: playerName, endingId, turns: survivedTurns,
-                        redLineCount, compromiseCount, eventCount, quizCorrect,
+                        classNum: playerClass, player: playerRaw, displayName: ministerName, origin: originId,
+                        endingId, turns: survivedTurns,
+                        redLineCount, compromiseCount, eventCount, quizCorrect, reportCount,
                         choices: currentChoices, timestamp: Date.now()
                     })
                 });
@@ -2555,7 +3041,7 @@
                 await fetch(`${FB_BASE}/nobel_hall.json`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ classNum: playerClass, player: playerName, stats: { ...stats }, timestamp: Date.now() })
+                    body: JSON.stringify({ classNum: playerClass, player: playerRaw, displayName: ministerName, stats: { ...stats }, timestamp: Date.now() })
                 });
                 safeSetStorage('ssi_2035_nobel_pushed', 'yes');
                 sync.textContent = '🏆 축하합니다! [노벨 평화상 명예의 전당]에 이름이 등재되었습니다!';
@@ -2707,7 +3193,7 @@
                 const chip = document.createElement('span');
                 chip.className = 'hall-chip';
                 const cls = item.classNum === 'etc' ? '' : `[1-${item.classNum}] `;
-                chip.textContent = `🏅 ${idx + 1}호 ${cls}${item.player || '익명'}`;
+                chip.textContent = `🏅 ${idx + 1}호 ${cls}${item.displayName || item.player || '익명의 장관님'}`;
                 box.appendChild(chip);
             });
         } catch (e) {
@@ -2717,6 +3203,7 @@
 
     window.onload = () => {
         buildGauges();
+        buildOriginPicker();
         document.getElementById('pool-count').textContent = CARDS.length;
         document.getElementById('dex-total-mini').textContent = DEX_ORDER.length;
         document.getElementById('dex-progress-mini').textContent = getUnlockedDex().length;
