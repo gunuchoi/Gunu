@@ -965,7 +965,7 @@
                 </div>
                 <div class="rule-pill" style="background:#f1f5f9;">
                     <b class="rt">🛠️ 장관 도구 (예산 사용)</b>
-                    🔍 <b>전문가 자문</b>(후폭풍 미리 보기) · 📊 <b>여론조사</b>(지금 수치) · 🛟 <b>긴급 지원</b>(위기 지표 안정화) · 🤝 <b>절충안</b>(금지선 안건 불가)
+                    🔍 <b>전문가 자문</b>(후폭풍 미리 보기) · 📊 <b>여론조사</b>(지금 수치) · 🛟 <b>긴급 지원</b>(💰4 · 위기 지표를 크게 안정화) · 🤝 <b>절충안</b>(금지선 안건 불가)
                 </div>
             </div>
 
@@ -3503,7 +3503,7 @@
         // 특수 엔딩 문턱
         factRight: 7, factAppr: 85, pledgeOkReports: 4, pledgeAppr: 82, localAppr: 93,
         compromise: 4, compromiseAppr: 62, quiz: 3, apprStar: 88,
-        slowpoke: 2, bonds: 1, relief: 3, info: 5, roller: 4, crisisN: 4, frugal: 9, unpopular: 15,
+        slowpoke: 2, bonds: 1, relief: 2, reliefAppr: 65, info: 5, roller: 4, crisisN: 4, frugal: 9, unpopular: 15,
         // 성향 격자
         balancedSpread: 24, apprHigh: 65, apprLow: 45,
         topBias: { tech: -9, conv: 15, env: 6, eth: -9 },
@@ -3642,7 +3642,7 @@
         },
         first_aid: {
             rank: 'B+', color: '#ef4444', icon: '🛟', title: '응급처치 전문가',
-            condHint: '완주 + 긴급 지원을 3번 이상 사용',
+            condHint: '완주 + 긴급 지원 2번 이상 사용 + 지지율 65% 이상',
             desc: '위기가 생길 때마다 재빨리 긴급 지원을 투입해 불을 껐습니다. 다만 근본적인 해결은 다음 장관의 몫으로 남았습니다.',
             lesson: '급한 불을 끄는 대응도 필요하지만, 문제가 반복된다면 근본 원인을 찾아 해결해야 합니다.'
         },
@@ -3711,7 +3711,7 @@
         if (approval >= R.apprStar) return 'approval_star';
         if (timeoutCount >= R.slowpoke) return 'slowpoke';
         if (bondCount >= R.bonds) return 'debt_survivor';
-        if (reliefCount >= R.relief) return 'first_aid';
+        if (reliefCount >= R.relief && approval >= R.reliefAppr) return 'first_aid';
         if (expertCount + pollCount >= R.info) return 'info_hunter';
         if (crisisTouches >= R.roller) return 'rollercoaster';
         if (crisisCount >= R.crisisN && keys.every(k => stats[k] >= 30 && stats[k] <= 70)) return 'crisis_manager';
@@ -4144,8 +4144,8 @@
     const CRISIS_LOW = 15, CRISIS_HIGH = 85;
 
     const START_BUDGET = 3, MAX_BUDGET = 9;
-    const COST = { compromise: 2, expert: 1, poll: 1, relief: 2 };
-    const RELIEF_AMOUNT = 10;
+    const COST = { compromise: 2, expert: 1, poll: 1, relief: 4 };
+    const RELIEF_AMOUNT = 15;
     const EVENT_CHANCE = 0.45, MAX_BONDS = 3, REPORT_EVERY = 3;
 
     let stats = { tech: 50, conv: 50, env: 50, eth: 50 };
