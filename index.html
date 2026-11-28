@@ -258,7 +258,7 @@
             overflow: hidden;
         }
         .bar-gold-zone {
-            position: absolute; left: 38%; width: 24%; top: 0; bottom: 0;
+            position: absolute; left: 36%; width: 27%; top: 0; bottom: 0;
             background: rgba(245, 180, 0, 0.18);
             border-left: 2px dashed rgba(245, 180, 0, 0.8);
             border-right: 2px dashed rgba(245, 180, 0, 0.8);
@@ -820,6 +820,32 @@
         .pledge-chip.ok { background: #dcfce7; color: #166534; }
         .pledge-chip.bad { background: #ffe4e6; color: #be123c; }
         .end-extra { text-align: left; background: #f8fafc; border-radius: 16px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.9em; display: flex; flex-direction: column; gap: 6px; }
+
+        /* ===== v8: 일관성 현황 · 예산 잠금 · 베스트 댓글 판단 ===== */
+        .sector-panel { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #fff; border-radius: 16px; padding: 9px 12px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(15,23,42,0.05); font-size: 0.86em; }
+        .sp-title { font-weight: 900; margin-right: 4px; }
+        .sp-chip { background: #f1f5f9; border-radius: 999px; padding: 3px 10px; font-weight: 800; color: #334155; }
+        .sp-chip.done { background: linear-gradient(90deg,#fef3c7,#fde68a); color: #78350f; }
+        .sp-empty { color: var(--sub); font-weight: 700; }
+        .cons-tag { font-size: 0.8em; font-weight: 900; border-radius: 8px; padding: 3px 8px; align-self: flex-start; }
+        .cons-tag.step { background: #eef2ff; color: #3730a3; }
+        .cons-tag.badge { background: linear-gradient(90deg,#fef3c7,#fde68a); color: #78350f; }
+        .cons-tag.flip { background: #ffe4e6; color: #be123c; }
+        .cons-tag.none { display: none; }
+        .budget-lock { display: none; border-radius: 10px; padding: 6px 10px; font-size: 0.82em; font-weight: 900; background: #fee2e2; color: #b91c1c; text-align: center; }
+        .budget-lock.show { display: block; }
+        .budget-lock.warn { background: #ffedd5; color: #c2410c; }
+        .choice:disabled .budget-lock { opacity: 1; }
+        .best-like { color: #e11d48; font-weight: 800; font-size: 0.85em; margin-left: 6px; }
+        .best-result.right { color: #166534; }
+        .best-result.wrong { color: #b91c1c; }
+        .best-tip { margin-top: 6px; color: #334155; font-weight: 700; font-size: 0.9em; background: #fff; border-radius: 10px; padding: 6px 10px; }
+
+        /* ===== v9: 전설 엔딩 ===== */
+        .legend-hall { background: linear-gradient(120deg, #fde68a, #fbcfe8); }
+        .hall-chip.first { background: linear-gradient(90deg,#f59e0b,#ec4899); color: #fff; }
+        .celebrate.prize { background: radial-gradient(circle at center, rgba(253,230,138,0.97), rgba(236,72,153,0.9)); }
+        .dex-card.gold.unlocked, .dex-card.legend.unlocked { background: linear-gradient(160deg, #fef3c7, #fce7f3); }
     </style>
 </head>
 <body>
@@ -839,7 +865,7 @@
     <div class="nav-tabs">
         <div class="nav-tab active" id="ntab-game" onclick="switchView('game')">🎮 장관 집무실</div>
         <div class="nav-tab" id="ntab-stats" onclick="switchView('stats')">📊 학급 딜레마 통계</div>
-        <div class="nav-tab" id="ntab-dex" onclick="switchView('dex')">🏆 엔딩 도감 (<span id="dex-progress-mini">0</span>/<span id="dex-total-mini">20</span>)</div>
+        <div class="nav-tab" id="ntab-dex" onclick="switchView('dex')">🏆 엔딩 도감 (<span id="dex-progress-mini">0</span>/<span id="dex-total-mini">45</span>)</div>
     </div>
 
     <!-- ========== VIEW 1: 게임 ========== -->
@@ -855,11 +881,11 @@
             <div class="rule-grid">
                 <div class="rule-pill" style="background:#ffe4e6;">
                     <b class="rt">💀 임기가 끝나는 경우</b>
-                    지표가 <b>0%</b>가 되거나, <b>90% 이상 과열</b>된 채로 결재를 2번 마치거나, <b>지지율 0%</b>, <b>국채 3번</b> 발행!
+                    지표가 <b>0%</b>가 되거나, <b>90% 이상 과열</b>된 채로 결재를 2번 마치거나, <b>지지율 0%</b>, <b>국채 3번</b>, <b>윤리 금지선 3번 위반</b>!
                 </div>
                 <div class="rule-pill" style="background:#fef3c7;">
                     <b class="rt">🏆 히든 엔딩: 노벨 평화상</b>
-                    15안건 완주 + 4개 지표 모두 <b>38~62%</b> + <b>금지선 위반 0회</b> + <b>지지율 50% 이상</b>. 아주 어려워요!
+                    15안건 완주 + 4개 지표 모두 <b>36~63%</b> + <b>금지선 위반 0회</b> + <b>지지율 50% 이상</b>. 그리고 그보다 더 어려운 <b>🌟 전설의 히든 엔딩</b>도 있어요. <b>반에서 처음 달성하면 🎁 상품!</b> (엔딩 총 45종)
                 </div>
                 <div class="rule-pill" style="background:#e0e7ff;">
                     <b class="rt">🙂 숫자 대신 '분위기'</b>
@@ -867,15 +893,15 @@
                 </div>
                 <div class="rule-pill" style="background:#fce7f3;">
                     <b class="rt">💬 댓글 = 여론 = 🗳️ 지지율</b>
-                    결정마다 <b>🌡️여론 온도</b>가 지지율을 움직여요. <b>🔥베스트 댓글</b>엔 답글을 달 수 있어요(사과·해명·반박·무시). 지지율은 예산과 엔딩을 좌우해요!
+                    결정마다 <b>🌡️여론 온도</b>가 지지율을 움직여요. <b>🔥베스트 댓글</b>은 정당한 비판·오해·가짜뉴스·악플 중 무엇인지 <b>판단해서</b> 대응해야 해요. 틀리면 지지율 폭락!
                 </div>
                 <div class="rule-pill" style="background:#ccfbf1;">
                     <b class="rt">💰 나라 살림</b>
-                    큰 사업은 <b>사업비</b>, 대형 사업은 보고서마다 <b>유지비</b>가 나가고, 산업을 키우면 <b>세금</b>이 들어와요. 모자라면 국채 → 3번이면 파산!
+                    큰 사업은 <b>사업비</b>, 대형 사업은 보고서마다 <b>유지비</b>, 산업을 키우면 <b>세금</b>. <b>예산이 모자라면 그 선택지는 잠겨요!</b> 절충안은 쓸수록 비싸져요.
                 </div>
                 <div class="rule-pill" style="background:#ede9fe;">
                     <b class="rt">⭐ 분야 일관성 & 📜 공약</b>
-                    같은 분야에서 같은 방향(🏗️개발 / 🛡️보호)으로 <b>3번</b> 결정하면 보너스, 오락가락하면 벌점! 고른 <b>공약 2개</b>는 보고서마다 점검돼요.
+                    같은 분야에서 같은 방향(🏗️개발 / 🛡️보호)으로 <b>3번</b> 결정하면 지지율 +10·신뢰 +2·💰+1! 오락가락하면 지지율 −8~−12. 카드에 미리 표시돼요. <b>공약 2개</b>는 보고서마다 점검!
                 </div>
                 <div class="rule-pill" style="background:#e0f2fe;">
                     <b class="rt">⚡ 이벤트 & ⏰ 긴급 안건</b>
@@ -950,6 +976,7 @@
                 <span class="reveal-badge" id="reveal-badge"></span>
             </div>
             <div class="gauge-grid" id="gauge-grid"></div>
+            <div class="sector-panel" id="sector-panel"></div>
 
             <div class="sns-panel" id="sns-panel">
                 <div class="sns-head">💬 방금 결정에 대한 시민 반응 <span id="sns-topic"></span></div>
@@ -992,14 +1019,18 @@
                 <button class="choice choice-a" id="choice-A" onclick="selectChoice('A')">
                     <div class="choice-head"><span class="choice-tag">✅ 승인한다</span><span class="choice-check">✓</span></div>
                     <div class="dir-tag" id="dir-A"></div>
+                    <div class="cons-tag" id="cons-A"></div>
                     <div class="choice-text" id="txt-A"></div>
                     <div id="imp-A"></div>
+                    <div class="budget-lock" id="lock-A"></div>
                 </button>
                 <button class="choice choice-r" id="choice-R" onclick="selectChoice('R')">
                     <div class="choice-head"><span class="choice-tag">❌ 거절한다</span><span class="choice-check">✓</span></div>
                     <div class="dir-tag" id="dir-R"></div>
+                    <div class="cons-tag" id="cons-R"></div>
                     <div class="choice-text" id="txt-R"></div>
                     <div id="imp-R"></div>
+                    <div class="budget-lock" id="lock-R"></div>
                 </button>
                 <button class="choice choice-c" id="choice-C" onclick="selectChoice('C')">
                     <div class="choice-head"><span class="choice-tag" id="tag-C">🤝 절충안 · 💰2</span><span class="choice-check">✓</span></div>
@@ -1074,11 +1105,21 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <div>
                     <div style="font-weight:900; font-size:1.15em;">🏆 노벨 평화상 명예의 전당</div>
-                    <div style="font-size:0.84em;">15안건 완주 + 4개 지표 모두 38~62% + 윤리 금지선 위반 0회 + 지지율 50% 이상</div>
+                    <div style="font-size:0.84em;">15안건 완주 + 4개 지표 모두 36~63% + 윤리 금지선 위반 0회 + 지지율 50% 이상</div>
                 </div>
                 <button class="filter-btn" style="background:#fff; color:#92400e;" onclick="fetchNobelHall()">🔄 명단 갱신</button>
             </div>
             <div id="nobel-hall-list" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">불러오는 중...</div>
+        </div>
+        <div class="hall-of-fame legend-hall">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                    <div style="font-weight:900; font-size:1.15em;">🌟 전설의 장관 (히든 엔딩)</div>
+                    <div style="font-size:0.84em;">🎁 반별로 가장 먼저 달성한 학생은 과학 선생님께 상품을 받아요!</div>
+                </div>
+                <button class="filter-btn" style="background:#fff; color:#92400e;" onclick="fetchLegendHall()">🔄 명단 갱신</button>
+            </div>
+            <div id="legend-hall-list" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">불러오는 중...</div>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
             <div style="font-weight:900; font-size:1.05em;">📚 내 엔딩 도감 (<span id="dex-count" style="color:var(--indigo);">0 / 20</span>)</div>
@@ -1092,7 +1133,7 @@
 <div class="celebrate" id="celebrate">
     <div class="cel-confetti" id="cel-confetti"></div>
     <div class="cel-box">
-        <div class="cel-medal">🏆</div>
+        <div class="cel-medal" id="cel-medal">🏆</div>
         <div class="cel-title" id="cel-title">노벨 평화상 수상!</div>
         <div class="cel-sub" id="cel-sub"></div>
         <button class="start-btn" onclick="closeCelebration()">🎓 엔딩 확인하기</button>
@@ -1132,7 +1173,7 @@
     //  - OVERHEAT_LINE / OVERHEAT_TURNS: 과열로 보는 수치 / 과열 상태로 몇 번 결재하면 끝나는지
     //  - HIGH_DAMP_FROM: 이 수치 이상인 지표는 오르는 양이 절반
     // ==========================================
-    const DIFF = { GOLD_MIN: 38, GOLD_MAX: 62, NOBEL_APPROVAL: 50, OVERHEAT_LINE: 90, OVERHEAT_TURNS: 2, HIGH_DAMP_FROM: 70 };
+    const DIFF = { GOLD_MIN: 36, GOLD_MAX: 63, NOBEL_APPROVAL: 50, OVERHEAT_LINE: 90, OVERHEAT_TURNS: 2, HIGH_DAMP_FROM: 70 };
 
     // 안전한 localStorage 래퍼 (구글 사이트 iframe 제한 환경에서도 오류 방지)
     function safeGetStorage(key, fallback) {
@@ -1680,15 +1721,15 @@
         nobel: {
             id: "nobel", rank: "S+ HIDDEN", color: "#fbbf24", icon: "🏆",
             title: "노벨 평화상: 황금 균형의 설계자",
-            condHint: "15턴 완주 + 4대 지표 모두 38~62% + 윤리 금지선 위반 0회",
-            desc: "놀라운 통찰력입니다! 기술 혁신, 시민 편의, 생태 보전, 과학 윤리의 4대 가치를 완벽한 황금 균형(38~62%) 속에 지켜냈으며 단 하나의 윤리 금지선도 어기지 않았습니다. 인류 공존의 모델을 제시한 공로로 노벨 평화상을 수상했습니다!",
+            condHint: "15턴 완주 + 4대 지표 모두 36~63% + 윤리 금지선 위반 0회",
+            desc: "놀라운 통찰력입니다! 기술 혁신, 시민 편의, 생태 보전, 과학 윤리의 4대 가치를 완벽한 황금 균형(36~63%) 속에 지켜냈으며 단 하나의 윤리 금지선도 어기지 않았습니다. 인류 공존의 모델을 제시한 공로로 노벨 평화상을 수상했습니다!",
             lesson: "개인적·사회적·윤리적 관점을 모두 균형 있게 고려하고 과학 윤리를 끝까지 지켜낸 최고의 의사결정입니다."
         },
         shadow_hero: {
             id: "shadow_hero", rank: "A- TWIST", color: "#a78bfa", icon: "🎭",
             title: "가면 쓴 영웅: 윤리의 그림자",
-            condHint: "15턴 완주 + 4대 지표 모두 38~62%, 단 윤리 금지선 1회 이상 위반",
-            desc: "겉보기에는 4대 지표를 38~62% 황금 균형으로 맞춘 완벽한 임기였습니다! 노벨 평화상 후보에 올랐지만, 퇴임 직전 '비밀리에 승인했던 비윤리적 안건'의 기밀 문서가 폭로되어 수상이 취소되었습니다.",
+            condHint: "15턴 완주 + 4대 지표 모두 36~63%, 단 윤리 금지선 1회 이상 위반",
+            desc: "겉보기에는 4대 지표를 36~63% 황금 균형으로 맞춘 완벽한 임기였습니다! 노벨 평화상 후보에 올랐지만, 퇴임 직전 '비밀리에 승인했던 비윤리적 안건'의 기밀 문서가 폭로되어 수상이 취소되었습니다.",
             lesson: "결과 수치만 좋아 보인다고 과정의 과학 윤리 위반이 정당화될 수는 없습니다. 금지선을 지키며 다시 노벨상에 도전해 보세요!"
         },
         tech_king: {
@@ -1723,13 +1764,13 @@
             id: "realist", rank: "B", color: "#94a3b8", icon: "🏛️",
             title: "무난한 현실주의 행정가",
             condHint: "15턴 완주 (특수 조건 외 일반 완주)",
-            desc: "큰 파국 없이 10년 임기를 안정적으로 완주하며 노련한 타협 능력을 보여주었습니다. 아쉽게도 4대 지표 황금 균형(38~62%)에는 조금 못 미쳐 노벨 평화상은 다음 기회에 노려야 합니다.",
-            lesson: "다양한 입장이 충돌하는 과학 사회적 쟁점(SSI)을 안정적으로 조율했습니다. 38~62% 황금 구간을 노려보세요!"
+            desc: "큰 파국 없이 10년 임기를 안정적으로 완주하며 노련한 타협 능력을 보여주었습니다. 아쉽게도 4대 지표 황금 균형(36~63%)에는 조금 못 미쳐 노벨 평화상은 다음 기회에 노려야 합니다.",
+            lesson: "다양한 입장이 충돌하는 과학 사회적 쟁점(SSI)을 안정적으로 조율했습니다. 36~63% 황금 구간을 노려보세요!"
         },
         compromise_master: {
             id: "compromise_master", rank: "A+", color: "#2dd4bf", icon: "🤝",
             title: "공론화의 달인: 숙의 민주주의 장관",
-            condHint: "15턴 완주 + 공론화 절충안 4회 이상 + 금지선 위반 0회",
+            condHint: "15턴 완주 + 공론화 절충안 4회 이상 + 금지선 위반 0회 + 지지율 55% 이상",
             desc: "중요한 쟁점마다 시민·전문가·산업계가 함께하는 공론화위원회를 열어 합의를 이끌어 냈습니다. 결정은 조금 느렸지만, 모두가 납득하는 정책을 만든 장관으로 기억됩니다.",
             lesson: "SSI에는 정답이 하나만 있지 않습니다. 다양한 이해관계자의 의견을 듣고 근거를 바탕으로 합의를 만드는 숙의 과정이 과학 시민성의 핵심입니다. 단, 윤리 금지선은 타협의 대상이 아닙니다!"
         },
@@ -2049,7 +2090,7 @@
         quiz_master: {
             id: "quiz_master", rank: "A", color: "#0ea5e9", icon: "🎤",
             title: "국정감사 스타: 과학 소통왕",
-            condHint: "15안건 완주 + 과학 퀴즈 국정감사 2개 이상 정답",
+            condHint: "15안건 완주 + 과학 퀴즈 국정감사 3개 이상 정답",
             desc: "국정감사장에서 날카로운 질문마다 정확한 과학 지식으로 답하며 '과학 소통왕'으로 불렸습니다. 근거를 갖춘 설명이 시민들의 신뢰를 이끌어 냈습니다.",
             lesson: "SSI에 대한 합리적 의사결정은 정확한 과학 지식에서 출발합니다. 지식과 가치 판단을 함께 갖춘 사람이 과학 시민입니다."
         },
@@ -2062,7 +2103,7 @@
         }
     });
     ENDINGS.crisis_manager.condHint = "15안건 완주 + 위기 사건(악재) 4회 이상 + 모든 지표 30~70%";
-    ENDINGS.realist.desc = "큰 파국 없이 10년 임기를 안정적으로 완주하며 노련한 타협 능력을 보여주었습니다. 아쉽게도 4대 지표 황금 균형(38~62%)에는 조금 못 미쳐 노벨 평화상은 다음 기회에 노려야 합니다.";
+    ENDINGS.realist.desc = "큰 파국 없이 10년 임기를 안정적으로 완주하며 노련한 타협 능력을 보여주었습니다. 아쉽게도 4대 지표 황금 균형(36~63%)에는 조금 못 미쳐 노벨 평화상은 다음 기회에 노려야 합니다.";
 
     // 도감 표시 순서
     const DEX_ORDER = [
@@ -2070,6 +2111,8 @@
         'tech_king', 'eco_guardian', 'ethics_wall', 'crisis_manager', 'populist', 'realist',
         'tech_0', 'tech_100', 'conv_0', 'conv_100', 'env_0', 'env_100', 'eth_0', 'eth_100', 'debt_fail'
     ];
+
+
 
 
 
@@ -2999,6 +3042,60 @@
     };
 
     // ==========================================
+    // 1-M. 🔥 베스트 댓글 (유형을 읽고 알맞게 대응해야 함)
+    //   critic = 정당한 비판 / misread = 오해 / fake = 가짜뉴스 / troll = 악플·조롱
+    //   {안건} = 방금 결정한 안건 제목, {장관} = 장관 이름
+    // ==========================================
+    const BEST_POOL = {
+        critic: [
+            "🏘️|현장주민_대표|'{안건}' 결정하면서 정작 영향받는 주민 의견은 한 번도 안 물어봤잖아요. 공청회라도 했어야죠.",
+            "📊|예산감시_시민|'{안건}' 결정에 필요한 비용이랑 효과 분석 자료는 왜 공개 안 하나요? 근거를 보여 주세요.",
+            "🧑‍🔬|현직_연구원|'{안건}'은 전문가들 사이에서도 의견이 갈리는 문제인데, 반대쪽 전문가 의견은 들어 보셨나요?",
+            "⚖️|청소년_토론부|'{안건}' 때문에 피해 보는 사람들에 대한 대책은 결정문 어디에도 없던데요?",
+            "📉|소상공인_연합|{장관} 이번 결정으로 우리 업종 매출이 바로 줄었어요. 지원 대책도 같이 내놨어야죠.",
+            "🌱|미래세대_대표|'{안건}' 결정의 장기적인 환경 영향 평가는 왜 생략됐나요?"
+        ],
+        misread: [
+            "🤔|궁금한_시민|'{안건}' 때문에 내년부터 세금이 두 배로 오른다던데 진짜예요?",
+            "😨|걱정많은_엄마|'{안건}' 결정으로 우리 동네 학교가 문 닫는다고 들었어요. 맞나요?",
+            "📱|뉴스요약_봇_구독자|'{안건}' 이거 결국 전면 금지라는 거죠? 기사 제목만 봤는데 그렇게 써 있던데",
+            "🧓|동네_어르신|'{안건}' 되면 이제 병원비도 오른다면서? 다들 그러던데",
+            "🙋|고1_학생|'{안건}' 때문에 수능 과목이 바뀐다던데 사실인가요?? 단톡방 난리남",
+            "🚗|출퇴근러|'{안건}' 때문에 다음 달부터 자가용 운행 금지라던데 실화예요?"
+        ],
+        fake: [
+            "📢|진실을_알림|[충격] '{안건}' 뒤에 외국 기업이 장관한테 돈 준 거래 있다는 문서 돌던데 ㄷㄷ (출처: 단톡방)",
+            "🕵️|음모론_탐정|'{안건}'은 사실 정부가 국민 감시하려고 만든 거라는 내부 고발 영상 봤음. 곧 삭제될 듯",
+            "☢️|건강정보_공유|'{안건}' 관련 시설 근처에 살면 암 걸린다는 연구 결과 나왔대요!! 다들 공유해 주세요",
+            "📰|속보_퍼나름|[단독] '{안건}' 결정한 장관, 사실 해외로 이민 준비 중이라는 제보 (출처 미상)",
+            "🧪|자연치유_카페|'{안건}' 결정 후 전국에 이상한 화학물질이 퍼지고 있다고 해요. 창문 닫으세요!",
+            "🤫|익명_관계자|'{안건}' 통계 다 조작된 거래요. 아는 사람한테 들었는데 확실함"
+        ],
+        troll: [
+            "🤡|키보드_장관|{장관} 그냥 사퇴하세요 ㅋㅋㅋ 할 줄 아는 게 뭐임",
+            "🙄|불만왕|{장관} 얼굴 보기 싫어서 뉴스 끔 ㅋㅋ",
+            "😂|드립장인|이번 결정 보니까 우리 집 강아지가 장관 해도 될 듯 ㅋㅋㅋ",
+            "💤|관심없음|{장관} 이름도 모르겠고 그냥 다 마음에 안 듦",
+            "🍿|팝콘각|ㅋㅋㅋ 또 시작이네 장관님 오늘도 열일하시네~ (비꼼)",
+            "👎|아무튼_반대|이유는 없고 그냥 반대함 ㅋ"
+        ]
+    };
+    const BEST_TYPE_INFO = {
+        critic:  { name: '정당한 비판', icon: '⚖️', best: 'sorry',   tip: '근거 있는 지적은 인정하고 개선을 약속하는 게 신뢰를 지켜요. 반박하면 "잘못을 모르는 장관"이 돼요.' },
+        misread: { name: '오해',       icon: '🤔', best: 'explain', tip: '사실을 잘못 알고 있는 댓글에는 정확한 정보로 친절히 설명하는 게 좋아요. 사과하면 소문이 사실인 것처럼 보여요.' },
+        fake:    { name: '가짜뉴스',    icon: '🚫', best: 'rebut',   tip: '출처가 불분명한 허위 주장은 근거를 들어 분명히 바로잡아야 해요. 사과하면 가짜뉴스를 인정하는 셈이에요.' },
+        troll:   { name: '악플·조롱',   icon: '🙈', best: 'ignore',  tip: '근거 없는 비난이나 조롱에 일일이 맞서면 싸움만 커져요. 차분히 넘기는 게 나을 때도 있어요.' }
+    };
+    // [지지율 변화, 신뢰 변화] — 유형별로 알맞은 대응이 달라요
+    const BEST_MATRIX = {
+        critic:  { sorry: [6, 2],  explain: [1, 0],  rebut: [-10, -3], ignore: [-6, -2] },
+        misread: { sorry: [-3, 0], explain: [8, 2],  rebut: [-4, 0],   ignore: [-4, 0] },
+        fake:    { sorry: [-8, -3], explain: [3, 0], rebut: [8, 3],    ignore: [-5, -2] },
+        troll:   { sorry: [-2, 0], explain: [0, 0],  rebut: [-8, -2],  ignore: [2, 0] }
+    };
+    const BEST_BTN = { sorry: '🙇 사과·개선 약속', explain: '📢 사실 설명하기', rebut: '🔍 근거로 바로잡기', ignore: '🙈 대응하지 않기' };
+
+    // ==========================================
     // 17. v7 확장 시스템: 지지율 · 분야 일관성 · 취임 공약 · 예산 경제 · 과열 · 정책 시차
     // ==========================================
 
@@ -3038,6 +3135,7 @@
     CARDS.forEach(c => {
         c.lag = LAG_CARDS.includes(c.id);
         const a = c.approveEff;
+        if (c.redLine && a.bud === undefined) a.bud = 2;   // 금지선의 '검은 유혹': 승인하면 돈이 들어옴
         if (a.bud === undefined && dirOf(c, 'A') === 'develop' && (a.tech || 0) >= 10) a.bud = -1;   // 사업비
         c.industry = dirOf(c, 'A') === 'develop' && ((a.conv || 0) >= 10 || (a.tech || 0) >= 15);    // 나중에 세수
         c.bigProject = (a.bud || 0) <= -2;                                                            // 유지비 발생
@@ -3066,13 +3164,14 @@
         sectorHist = {}; sectorBadges = {}; pledgeLog = [];
         pledges = [...pickedPledges];
         upkeep = 0; industry = 0; projectNames = []; lagQueue = [];
-        bestPending = null; noConfidenceFired = false;
+        bestPending = null; noConfidenceFired = false; bestRight = 0; bestWrong = 0; ignoredBestNote = ''; pledgeOkReports = 0;
         document.getElementById('best-box').classList.remove('show');
     }
 
     // ---------- 지지율 ----------
     function changeApproval(d) {
         if (!d) return;
+        if (d > 0 && approval >= 70) d = Math.ceil(d / 2);   // 지지율도 높을수록 더 오르기 어려움
         approval = Math.max(0, Math.min(100, approval + d));
         lastApprDelta += d;
     }
@@ -3092,36 +3191,64 @@
     }
 
     // ---------- 분야 일관성 ----------
+    const CONS = { badge: 10, keep: 3, flip: -8, flipBreak: -12 };
+    // 이 선택을 하면 일관성에 어떤 일이 생기는지 (실제로 바꾸지 않고 계산만)
+    function sectorPreview(c, ch) {
+        const dir = dirOf(c, ch);
+        if (!dir) return { cls: 'none', text: '🤝 분야 일관성에 영향 없음' };
+        const s = sectorOf(c), S = SECTORS[s];
+        const hist = sectorHist[s] || [];
+        const prev = hist[hist.length - 1];
+        if (prev && prev !== dir) {
+            const twoSame = hist.length >= 2 && hist[hist.length - 1] === hist[hist.length - 2];
+            return { cls: 'flip', text: `🔄 ${S.name} 오락가락! 지지율 ${twoSame ? CONS.flipBreak : CONS.flip}${sectorBadges[s] ? ' · ⭐배지 잃음' : ''}` };
+        }
+        let run = 1;
+        for (let i = hist.length - 1; i >= 0 && hist[i] === dir; i--) run++;
+        if (run === 3) return { cls: 'badge', text: `⭐ ${S.name} 일관성 달성! 지지율 +${CONS.badge} · 신뢰 +2 · 💰+1` };
+        if (run > 3) return { cls: 'badge', text: `⭐ 일관성 유지 · 지지율 +${CONS.keep}` };
+        return { cls: 'step', text: `${S.icon} ${S.name} ${DIR_LABEL[dir]} ${run}/3` };
+    }
     function applySector(c, ch) {
         const dir = dirOf(c, ch);
         if (!dir) return null;
         const s = sectorOf(c);
         const hist = sectorHist[s] || (sectorHist[s] = []);
         const prev = hist[hist.length - 1];
+        const twoSame = hist.length >= 2 && hist[hist.length - 1] === hist[hist.length - 2];
         hist.push(dir);
         const S = SECTORS[s];
         if (prev && prev !== dir) {
-            const twoSame = hist.length >= 3 && hist[hist.length - 2] === hist[hist.length - 3];
-            const pen = twoSame ? -8 : -5;
+            const pen = twoSame ? CONS.flipBreak : CONS.flip;
             changeApproval(pen);
+            const lost = sectorBadges[s] ? ' ⭐배지도 잃었어요.' : '';
             if (sectorBadges[s]) delete sectorBadges[s];
-            return { cls: 'flip', text: `🔄 ${S.icon} ${S.name} 정책이 오락가락! "지난번이랑 말이 다르잖아요?" 지지율 ${pen}` };
+            return { cls: 'flip', text: `🔄 ${S.icon} ${S.name} 정책이 오락가락! "지난번이랑 말이 다르잖아요?" 지지율 ${pen}.${lost}` };
         }
         let run = 0;
         for (let i = hist.length - 1; i >= 0 && hist[i] === dir; i--) run++;
         if (run === 3) {
             sectorBadges[s] = dir;
-            changeApproval(8);
-            const eff = { eth: 5 };
-            applyEffects(eff);
-            return { cls: 'badge', text: `⭐ ${S.icon} ${S.name} 정책 일관성 달성! (${DIR_LABEL[dir]}) 지지율 +8 · 신뢰 +5` };
+            changeApproval(CONS.badge);
+            applyEffects({ eth: 2, bud: 1 });
+            return { cls: 'badge', text: `⭐ ${S.icon} ${S.name} 정책 일관성 달성! (${DIR_LABEL[dir]}) 지지율 +${CONS.badge} · 신뢰 +2 · 💰+1` };
         }
         if (run > 3) {
-            changeApproval(3);
-            return { cls: 'badge', text: `⭐ ${S.icon} ${S.name} 일관성 유지 중 · 지지율 +3` };
+            changeApproval(CONS.keep);
+            return { cls: 'badge', text: `⭐ ${S.icon} ${S.name} 일관성 유지 중 · 지지율 +${CONS.keep}` };
         }
-        if (run === 2) return { cls: 'hint', text: `${S.icon} ${S.name} 분야 ${DIR_LABEL[dir]} 2연속 — 한 번 더면 ⭐ 일관성 보너스!` };
+        if (run === 2) return { cls: 'hint', text: `${S.icon} ${S.name} 분야 ${DIR_LABEL[dir]} 2연속 — 같은 분야가 다시 나오면 같은 방향으로 ⭐ 일관성 보너스!` };
         return null;
+    }
+    function renderSectorPanel() {
+        const used = Object.keys(SECTORS).filter(s => (sectorHist[s] || []).length);
+        const el = document.getElementById('sector-panel');
+        el.innerHTML = `<span class="sp-title">⭐ 분야 일관성</span>` + (used.length ? used.map(s => {
+            const h = sectorHist[s], last = h[h.length - 1];
+            let run = 0; for (let i = h.length - 1; i >= 0 && h[i] === last; i--) run++;
+            const badge = sectorBadges[s];
+            return `<span class="sp-chip ${badge ? 'done' : ''}">${SECTORS[s].icon} ${SECTORS[s].name} ${h.slice(-4).map(x => x === 'develop' ? '🏗️' : '🛡️').join('')} ${badge ? '⭐' : `${Math.min(run, 3)}/3`}</span>`;
+        }).join('') : '<span class="sp-empty">같은 분야에서 같은 방향(🏗️개발 / 🛡️보호)으로 3번 결정하면 ⭐ 보너스! 방향을 바꾸면 벌점이에요.</span>');
     }
 
     function sectorChipHTML(c) {
@@ -3169,50 +3296,75 @@
 
     // ---------- 공약 평가 (보고서마다) ----------
     function evaluatePledges() {
-        return pledges.map(id => {
+        const res = pledges.map(id => {
             const p = PLEDGES.find(x => x.id === id);
             const ok = p.check();
             changeApproval(ok ? 3 : -5);
             return { p, ok };
         });
+        if (res.every(x => x.ok)) pledgeOkReports++;
+        return res;
     }
+    let pledgeOkReports = 0;
 
-    // ---------- 🔥 베스트 댓글 대응 ----------
-    const BEST_REPLY = {
-        sorry:   { label: '🙇 정중히 사과하기', run: () => { changeApproval(4); applyEffects({ eth: 2 }); return '진심 어린 사과에 "그래도 사과는 하네" 반응이 늘었어요. 지지율 +4 · 신뢰 +2'; } },
-        explain: { label: '📢 근거를 들어 해명하기', run: () => { const good = stats.eth >= 50; changeApproval(good ? 6 : 2); return good ? '차분한 과학적 해명에 공감 댓글이 쏟아졌어요! 지지율 +6' : '해명은 했지만 신뢰가 낮아 반응이 미지근해요. 지지율 +2'; } },
-        rebut:   { label: '😤 정면으로 반박하기', run: () => { const win = Math.random() < 0.5; changeApproval(win ? 10 : -10); return win ? '🔥 "사이다 반박" 영상이 화제가 됐어요! 지지율 +10' : '💥 역풍! "국민과 싸우는 장관"이라는 비판이 쏟아졌어요. 지지율 −10'; } },
-        ignore:  { label: '🙈 무시하기', run: () => { changeApproval(-3); return '"읽씹 장관" 소리를 들었어요. 지지율 −3'; } }
-    };
-    function maybeBestComment(items) {
-        const critics = items.filter(it => it.kind === 'critic' || it.kind === 'card');
-        if (!critics.length || Math.random() > 0.35) return;
-        const it = critics[Math.floor(Math.random() * critics.length)];
-        const [icon, nick, raw] = it.s.split('|');
-        bestPending = { icon, nick, text: raw.replace(/\{장관\}/g, ministerName) };
+    // ---------- 🔥 베스트 댓글: 유형을 판단해 대응 ----------
+    const BEST_CHANCE = 0.45;
+    function applyBestResult(type, k) {
+        const [ap, et] = BEST_MATRIX[type][k];
+        changeApproval(ap);
+        if (et) applyEffects({ eth: et });
+        return [ap, et];
+    }
+    function maybeBestComment(c) {
+        if (Math.random() > BEST_CHANCE) return;
+        // 신뢰·지지율이 낮을수록 가짜뉴스·악플이 잘 붙음
+        const low = (stats.eth + approval) / 2 < 45;
+        const weights = low ? { critic: 3, misread: 2, fake: 3, troll: 3 } : { critic: 3, misread: 3, fake: 2, troll: 2 };
+        let r = Math.random() * Object.values(weights).reduce((a, b) => a + b, 0), type = 'critic';
+        for (const [t, w] of Object.entries(weights)) { r -= w; if (r <= 0) { type = t; break; } }
+        const raw = BEST_POOL[type][Math.floor(Math.random() * BEST_POOL[type].length)];
+        const [icon, nick, txt] = raw.split('|');
+        const text = txt.replace(/\{장관\}/g, ministerName).replace(/\{안건\}/g, c.title);
+        bestPending = { type, icon, nick, text };
         const box = document.getElementById('best-box');
-        box.innerHTML = `<div class="best-head">🔥 베스트 댓글에 등극! 답글을 다시겠어요? <small>(답하지 않고 결재하면 '무시'로 처리돼요)</small></div>
-            <div class="best-quote">${icon} <b>${nick}</b> · ${bestPending.text}</div>
-            <div class="best-btns">${Object.entries(BEST_REPLY).map(([k, v]) => `<button class="best-btn" onclick="answerBest('${k}')">${v.label}</button>`).join('')}</div>`;
+        box.innerHTML = `<div class="best-head">🔥 베스트 댓글! 어떻게 대응할까요? <small>댓글이 어떤 종류인지 잘 읽고 고르세요. 틀리면 지지율이 크게 떨어져요! (답하지 않고 결재하면 '대응하지 않기')</small></div>
+            <div class="best-quote">${icon} <b>${nick}</b> · ${text} <span class="best-like">♥ ${Math.floor(Math.random() * 900) + 300}</span></div>
+            <div class="best-btns">${Object.entries(BEST_BTN).map(([k, v]) => `<button class="best-btn" onclick="answerBest('${k}')">${v}</button>`).join('')}</div>`;
         box.classList.add('show');
+    }
+    function bestResultHTML(type, k, ap, et, auto) {
+        const info = BEST_TYPE_INFO[type];
+        const right = info.best === k;
+        return `<div class="best-result ${right ? 'right' : 'wrong'}">
+            ${auto ? '⏭️ 답하지 않고 넘어갔어요. ' : ''}${right ? '⭕ 적절한 대응!' : '❌ 아쉬운 대응!'}
+            이 댓글은 <b>${info.icon} ${info.name}</b>이었어요. 지지율 ${ap > 0 ? '+' : ''}${ap}${et ? ` · 신뢰 ${et > 0 ? '+' : ''}${et}` : ''}
+            <div class="best-tip">💡 ${info.tip}${right ? '' : ` (알맞은 대응: ${BEST_BTN[info.best]})`}</div></div>`;
     }
     function answerBest(k) {
         if (!bestPending) return;
         lastApprDelta = 0;
-        const msg = BEST_REPLY[k].run();
+        const type = bestPending.type;
+        const [ap, et] = applyBestResult(type, k);
         bestPending = null;
-        const box = document.getElementById('best-box');
-        box.innerHTML = `<div class="best-result">${msg}</div>`;
-        playSfx(k === 'ignore' ? 'click' : 'select');
+        if (BEST_TYPE_INFO[type].best === k) bestRight++; else bestWrong++;
+        document.getElementById('best-box').innerHTML = bestResultHTML(type, k, ap, et, false);
+        playSfx(BEST_TYPE_INFO[type].best === k ? 'good' : 'alert');
         renderGauges();
         renderApproval();
         const fail = checkInstantFail();
         if (fail) finishGame(fail, turnIndex);
     }
     function resolveBestOnDecide() {
-        if (bestPending) { BEST_REPLY.ignore.run(); bestPending = null; }
+        if (bestPending) {
+            const type = bestPending.type;
+            const [ap, et] = applyBestResult(type, 'ignore');
+            if (BEST_TYPE_INFO[type].best === 'ignore') bestRight++; else bestWrong++;
+            bestPending = null;
+            ignoredBestNote = bestResultHTML(type, 'ignore', ap, et, true);
+        }
         document.getElementById('best-box').classList.remove('show');
     }
+    let bestRight = 0, bestWrong = 0, ignoredBestNote = '';
 
     // ---------- 불신임안 이벤트 ----------
     const NO_CONFIDENCE_EVENT = {
@@ -3240,6 +3392,310 @@
     ENDINGS.conv_100.condHint = `생활 편의 ${DIFF.OVERHEAT_LINE}% 이상 과열 상태로 결재 ${DIFF.OVERHEAT_TURNS}회`;
     ENDINGS.env_100.condHint = `생태 환경 ${DIFF.OVERHEAT_LINE}% 이상 과열 상태로 결재 ${DIFF.OVERHEAT_TURNS}회`;
     ENDINGS.eth_100.condHint = `시민 신뢰 ${DIFF.OVERHEAT_LINE}% 이상 과열 상태로 결재 ${DIFF.OVERHEAT_TURNS}회`;
+
+    // ==========================================
+    // 18. 엔딩 45종 (완주 34 + 해임 11)
+    // ==========================================
+    // 엔딩 판정 기준값 — 확률 조정용
+    const END_RULE = {
+        // 🌟 히든(전설) — 목표 1% 미만
+        legendRight: 5, legendBadges: 2, legendAppr: 80,
+        // 특수 엔딩 문턱
+        factRight: 7, pledgeOkReports: 4, pledgeAppr: 82, localAppr: 93,
+        compromise: 4, compromiseAppr: 62, quiz: 3, apprStar: 88,
+        slowpoke: 2, bonds: 1, relief: 3, info: 5, roller: 4, crisisN: 4, frugal: 9, unpopular: 15,
+        // 성향 격자
+        balancedSpread: 24, apprHigh: 65, apprLow: 45,
+        topBias: { tech: -9, conv: 15, env: 6, eth: -9 },
+        dev: { tech: [0.45, 0.5], conv: [0.45, 0.5], env: [0.35, 0.41], eth: [0.35, 0.405] }
+    };
+
+    const NEW_ENDINGS = {
+        // ---- 히든 ----
+        legend: {
+            rank: 'LEGEND', color: '#f59e0b', icon: '🌟', secret: true,
+            title: '강릉제일고의 전설: 완벽한 과학 시민',
+            condHint: '??? 완벽한 장관만이 도달하는 전설 (힌트: 금지선·공약·댓글·일관성·지지율 모두 최고 수준)',
+            lockedHint: '??? 장관의 모든 역량을 완벽하게 보여 준 자만이 볼 수 있다는 전설의 엔딩',
+            desc: '윤리 원칙을 끝까지 지켰고, 시민에게 한 약속을 모두 이행했으며, 가짜뉴스와 정당한 비판을 정확히 구분했고, 분야마다 일관된 가치로 정책을 이끌었습니다. 시민들은 당신을 "강릉제일고가 낳은 전설의 장관"이라 부릅니다!',
+            lesson: '과학 관련 사회적 쟁점(SSI)을 다루는 최고의 시민은 과학 지식, 윤리적 판단, 소통 능력, 일관된 가치관을 모두 갖춘 사람입니다. 당신이 바로 그 시민입니다.'
+        },
+        // ---- 기술이 가장 높은 완주 ----
+        tech_lab: {
+            rank: 'A', color: '#3b82f6', icon: '🔬', title: '연구실 출신 장관: 실험은 계속된다',
+            condHint: '완주 + 기술 발전이 가장 높음 + 개발·보호 결정이 골고루',
+            desc: '기술 발전을 이끌면서도 때로는 멈춰 설 줄 알았습니다. 연구 현장에서는 "현장을 아는 장관"이라는 평가를 받았습니다.',
+            lesson: '기술 발전은 무조건 속도를 내는 것이 아니라, 필요할 때 점검하고 조율하는 과정이 함께할 때 지속 가능합니다.'
+        },
+        tech_brake: {
+            rank: 'A', color: '#3b82f6', icon: '🧠', title: '신중한 혁신가: 브레이크 달린 로켓',
+            condHint: '완주 + 기술 발전이 가장 높음 + 보호·신중 결정이 많음',
+            desc: '신중한 결정을 많이 내렸는데도 기술 발전이 가장 앞섰습니다. 안전장치를 갖춘 혁신이 가능하다는 걸 보여 주었습니다.',
+            lesson: '규제와 혁신은 반대말이 아닙니다. 신뢰할 수 있는 안전 기준은 오히려 기술이 사회에 받아들여지는 속도를 높이기도 합니다.'
+        },
+        // ---- 신뢰가 가장 높은 완주 ----
+        eth_guard: {
+            rank: 'A', color: '#8b5cf6', icon: '🕊️', title: '시민의 수호자',
+            condHint: '완주 + 시민 신뢰가 가장 높음 + 개발·보호 결정이 골고루',
+            desc: '때로는 과감하게, 때로는 신중하게 결정하면서도 시민의 신뢰를 가장 소중히 지켰습니다.',
+            lesson: '시민의 신뢰는 한 번의 결정이 아니라 일관되고 투명한 과정이 쌓여 만들어집니다.'
+        },
+        eth_pioneer: {
+            rank: 'A', color: '#8b5cf6', icon: '🧭', title: '원칙 있는 개척자',
+            condHint: '완주 + 시민 신뢰가 가장 높음 + 개발·혁신 결정이 많음',
+            desc: '새로운 기술을 과감히 받아들이면서도 시민의 신뢰를 잃지 않았습니다. 원칙을 지킨 혁신은 사람들의 지지를 얻습니다.',
+            lesson: '혁신을 추진할 때 투명하게 설명하고 윤리 원칙을 지키면 사회적 신뢰와 기술 발전을 함께 얻을 수 있습니다.'
+        },
+        // ---- 환경이 가장 높은 완주 ----
+        env_balance: {
+            rank: 'A', color: '#10b981', icon: '🌿', title: '초록 균형 설계자',
+            condHint: '완주 + 생태 환경이 가장 높음 + 개발·보호 결정이 골고루',
+            desc: '개발과 보전 사이에서 균형을 잡으며 생태계를 가장 건강하게 지켜냈습니다.',
+            lesson: '지속 가능한 발전이란 개발을 멈추는 것이 아니라, 생태계가 회복할 수 있는 범위 안에서 발전하는 것입니다.'
+        },
+        env_green_ceo: {
+            rank: 'A', color: '#10b981', icon: '♻️', title: '녹색 성장 CEO',
+            condHint: '완주 + 생태 환경이 가장 높음 + 개발·혁신 결정이 많음',
+            desc: '과감한 개발 결정을 내리면서도 환경 지표는 가장 높게 지켜냈습니다. 친환경 기술로 성장과 보전을 함께 이뤘습니다.',
+            lesson: '재생에너지, 자원 순환 같은 녹색 기술은 경제 성장과 환경 보전을 함께 이룰 수 있는 열쇠가 될 수 있습니다.'
+        },
+        // ---- 편의가 가장 높은 완주 ----
+        conv_life: {
+            rank: 'B+', color: '#f59e0b', icon: '🏠', title: '생활밀착형 장관',
+            condHint: '완주 + 생활 편의가 가장 높음 + 개발·보호 결정이 골고루',
+            desc: '거창한 구호보다 시민들의 하루하루가 편안한지를 먼저 살폈습니다. "우리 동네가 살기 좋아졌다"는 말을 가장 많이 들은 장관입니다.',
+            lesson: '과학기술 정책의 효과는 결국 시민의 일상에서 체감됩니다. 다만 당장의 편리함 뒤에 숨은 장기적 비용도 함께 따져 봐야 합니다.'
+        },
+        conv_welfare: {
+            rank: 'B+', color: '#f59e0b', icon: '🤲', title: '따뜻한 복지 장관',
+            condHint: '완주 + 생활 편의가 가장 높음 + 보호·신중 결정이 많음',
+            desc: '신중한 결정을 내리면서도 시민 생활이 무너지지 않도록 꼼꼼히 챙겼습니다. 약자의 삶을 먼저 생각한 장관으로 기억됩니다.',
+            lesson: 'SSI 의사결정에서는 그 결정으로 가장 큰 영향을 받는 사람들이 누구인지 살펴보는 것이 중요합니다.'
+        },
+        // ---- 네 지표가 비슷한 균형형 완주 ----
+        realist_star: {
+            rank: 'A', color: '#64748b', icon: '🌤️', title: '모두의 장관: 무난함의 품격',
+            condHint: '완주 + 네 지표가 고르게 비슷함 + 지지율 높음',
+            desc: '어느 한쪽에 치우치지 않는 균형 잡힌 국정으로 시민들의 꾸준한 지지를 받았습니다. 노벨상까지는 조금 모자랐지만 모두가 인정하는 장관입니다.',
+            lesson: '균형 잡힌 판단은 화려하지 않지만 갈등이 많은 사회에서 가장 많은 사람의 동의를 얻는 힘이 됩니다.'
+        },
+        realist_quiet: {
+            rank: 'B', color: '#64748b', icon: '📎', title: '묵묵한 실무형 장관',
+            condHint: '완주 + 네 지표가 고르게 비슷함 + 지지율 낮음',
+            desc: '나라 살림은 균형 있게 꾸렸지만 시민들과의 소통은 부족했습니다. "일은 잘하는데 무슨 생각인지 모르겠다"는 평가를 받았습니다.',
+            lesson: '좋은 정책도 시민과 소통하지 않으면 지지를 얻기 어렵습니다. 결정의 이유를 설명하는 것도 정책의 일부입니다.'
+        },
+        // ---- 특수 완주 엔딩 ----
+        consistency_master: {
+            rank: 'A', color: '#eab308', icon: '⭐', title: '일관성 장인: 흔들리지 않는 장관',
+            condHint: '완주 + 분야 일관성 배지 3개 이상',
+            desc: '분야마다 분명한 가치 기준을 세우고 끝까지 지켰습니다. 시민들은 "이 장관은 다음에 어떻게 결정할지 예측할 수 있어서 믿음이 간다"고 말합니다.',
+            lesson: '가치에 근거한 일관된 판단은 SSI 의사결정의 핵심입니다. 상황마다 말이 바뀌면 신뢰를 얻기 어렵습니다.'
+        },
+        pledge_keeper: {
+            rank: 'A', color: '#ec4899', icon: '📜', title: '약속을 지킨 장관',
+            condHint: '완주 + 정기 보고 4번 모두 공약 지킴 + 마지막까지 이행 + 지지율 82% 이상',
+            desc: '취임할 때 한 약속을 임기 끝까지 지켜냈습니다. "말한 대로 한 장관"이라는 평가만큼 값진 것은 없습니다.',
+            lesson: '목표를 세우고 그에 맞게 일관된 결정을 내리는 능력은 정책뿐 아니라 우리 삶에서도 중요합니다.'
+        },
+        factcheck: {
+            rank: 'A', color: '#0ea5e9', icon: '🔍', title: '팩트체크 장관',
+            condHint: '완주 + 베스트 댓글 적절한 대응 7회 이상 + 오답 0회',
+            desc: '정당한 비판에는 고개를 숙이고, 오해에는 친절히 설명하고, 가짜뉴스는 근거로 바로잡았습니다. 정보의 홍수 속에서 길을 잃지 않은 장관입니다.',
+            lesson: '주장의 출처와 근거를 확인하고 정보의 종류를 구분하는 미디어 리터러시는 과학 시민의 필수 역량입니다.'
+        },
+        local_hero: {
+            rank: 'A', color: '#0ea5e9', icon: '🏔️', title: '강릉 시민이 사랑한 장관',
+            condHint: '완주 + 강릉 분야 일관성 배지 + 지지율 93% 이상',
+            desc: '강릉의 현안마다 분명한 방향을 가지고 일관되게 결정했습니다. 경포 해변에서 주문진 어시장까지, 강릉 시민들이 가장 사랑한 장관입니다.',
+            lesson: '과학기술 정책은 결국 우리 동네의 삶을 바꿉니다. 지역의 문제를 내 문제로 바라보는 시선이 중요합니다.'
+        },
+        frugal: {
+            rank: 'B+', color: '#16a34a', icon: '💰', title: '알뜰 살림꾼 장관',
+            condHint: '완주 + 남은 예산 9 이상 + 국채 0회',
+            desc: '한정된 예산을 아끼고 또 아껴 나라 곳간을 든든히 채운 채 임기를 마쳤습니다. 다음 장관이 가장 고마워하는 장관입니다.',
+            lesson: '정책에는 언제나 비용이 듭니다. 한정된 자원을 어디에 쓸지 고르는 것도 중요한 의사결정입니다.'
+        },
+        debt_survivor: {
+            rank: 'B', color: '#dc2626', icon: '😅', title: '빚더미 생존자',
+            condHint: '완주 + 국채를 1회 이상 발행하고도 버팀',
+            desc: '국채를 두 번이나 발행하며 파산 직전까지 갔지만 어떻게든 임기를 마쳤습니다. 후임 장관에게 큰 숙제를 남겼습니다.',
+            lesson: '지금 쓰는 돈은 미래 세대가 갚아야 할 수도 있습니다. 정책의 비용은 시간을 넘어 이어집니다.'
+        },
+        approval_star: {
+            rank: 'A', color: '#ec4899', icon: '🥰', title: '국민 장관',
+            condHint: '완주 + 지지율 88% 이상',
+            desc: '시민들의 목소리에 귀 기울이고 소통한 결과, 역대 최고 지지율로 임기를 마쳤습니다. 퇴임식에 시민들이 꽃다발을 들고 찾아왔습니다.',
+            lesson: '시민과의 소통은 정책을 실행하는 힘이 됩니다. 다만 인기만 좇다 보면 꼭 필요한 결정을 놓칠 수도 있다는 점도 기억하세요.'
+        },
+        unpopular: {
+            rank: 'B', color: '#475569', icon: '😶', title: '인기 없는 원칙주의자',
+            condHint: '완주 + 지지율 15% 이하',
+            desc: '여론의 비판을 무릅쓰고 자신이 옳다고 믿는 길을 갔습니다. 임기 내내 인기는 없었지만 끝까지 버텼습니다. 역사는 어떻게 평가할까요?',
+            lesson: '여론과 옳은 결정이 항상 같지는 않습니다. 하지만 시민을 설득하려는 노력이 없다면 좋은 정책도 실행되기 어렵습니다.'
+        },
+        rollercoaster: {
+            rank: 'B', color: '#f97316', icon: '🎢', title: '롤러코스터 장관',
+            condHint: '완주 + 위기 경보 상황을 4번 이상 겪고도 회복',
+            desc: '위기 경보가 몇 번이나 울렸지만 그때마다 기적처럼 살아났습니다. 국민들은 장관의 임기를 롤러코스터에 비유합니다.',
+            lesson: '위기를 버텨내는 능력도 중요하지만, 위기가 오기 전에 미리 대비하는 것이 더 큰 지혜입니다.'
+        },
+        first_aid: {
+            rank: 'B+', color: '#ef4444', icon: '🛟', title: '응급처치 전문가',
+            condHint: '완주 + 긴급 지원을 3번 이상 사용',
+            desc: '위기가 생길 때마다 재빨리 긴급 지원을 투입해 불을 껐습니다. 다만 근본적인 해결은 다음 장관의 몫으로 남았습니다.',
+            lesson: '급한 불을 끄는 대응도 필요하지만, 문제가 반복된다면 근본 원인을 찾아 해결해야 합니다.'
+        },
+        info_hunter: {
+            rank: 'B+', color: '#0284c7', icon: '🧑‍🔬', title: '정보통 장관',
+            condHint: '완주 + 전문가 자문과 여론조사를 합쳐 5번 이상 사용',
+            desc: '결정을 내리기 전에 언제나 전문가와 여론의 목소리를 먼저 들었습니다. "근거 없이는 도장을 찍지 않는 장관"으로 유명했습니다.',
+            lesson: '좋은 결정은 충분한 정보와 근거에서 시작됩니다. 결정 전에 다양한 정보를 모으는 습관이 중요합니다.'
+        },
+        slowpoke: {
+            rank: 'C', color: '#94a3b8', icon: '🐢', title: '느긋한 결재왕',
+            condHint: '완주 + 긴급 안건 결재 지연 2회',
+            desc: '긴급 안건이 올라올 때마다 고민하다 시간을 놓쳤습니다. 신중함도 좋지만, 때로는 빠른 결단이 필요합니다.',
+            lesson: '재난이나 감염병 같은 상황에서는 불확실한 정보 속에서도 빠르게 결정해야 할 때가 있습니다.'
+        },
+        // ---- 해임 추가 ----
+        redline_out: {
+            rank: 'FAIL', color: '#ef4444', icon: '🚨', title: '윤리 청문회 해임',
+            condHint: '윤리 금지선 3회 위반',
+            desc: '윤리 금지선을 세 번이나 넘은 사실이 드러나 국회 윤리 청문회가 열렸고, 결국 장관직에서 해임되었습니다.',
+            lesson: '과학 윤리의 금지선은 어떤 이익과도 바꿀 수 없는 최소한의 약속입니다. 한 번의 타협이 다음 타협을 쉽게 만듭니다.'
+        }
+    };
+    Object.entries(NEW_ENDINGS).forEach(([id, e]) => { ENDINGS[id] = { id, ...e }; });
+    // 기존 엔딩 이름 다듬기 (격자 분류에 맞춤)
+    ENDINGS.tech_king.condHint = '완주 + 기술 발전이 가장 높음 + 개발·혁신 결정이 많음';
+    ENDINGS.ethics_wall.condHint = '완주 + 시민 신뢰가 가장 높음 + 보호·신중 결정이 많음';
+    ENDINGS.eco_guardian.condHint = '완주 + 생태 환경이 가장 높음 + 보호·신중 결정이 많음';
+    ENDINGS.populist.condHint = '완주 + 생활 편의가 가장 높음 + 개발·혁신 결정이 많음';
+    ENDINGS.realist.condHint = '완주 + 네 지표가 고르게 비슷함 + 지지율 보통';
+    ENDINGS.compromise_master.condHint = '완주 + 공론화 절충안 4회 이상 + 금지선 위반 0회 + 지지율 62% 이상';
+    ENDINGS.crisis_manager.condHint = '완주 + 위기 사건(악재) 4회 이상 + 모든 지표 30~70%';
+
+    DEX_ORDER.length = 0;
+    DEX_ORDER.push(
+        'legend', 'nobel', 'first_contact', 'shadow_hero',
+        'consistency_master', 'pledge_keeper', 'factcheck', 'local_hero', 'compromise_master', 'quiz_master',
+        'approval_star', 'crisis_manager', 'rollercoaster', 'first_aid', 'info_hunter', 'frugal', 'debt_survivor', 'unpopular', 'slowpoke',
+        'tech_king', 'tech_lab', 'tech_brake', 'ethics_wall', 'eth_guard', 'eth_pioneer',
+        'eco_guardian', 'env_balance', 'env_green_ceo', 'populist', 'conv_life', 'conv_welfare',
+        'realist_star', 'realist', 'realist_quiet',
+        'tech_0', 'tech_100', 'conv_0', 'conv_100', 'env_0', 'env_100', 'eth_0', 'eth_100', 'debt_fail', 'approval_0', 'redline_out'
+    );
+
+    // 완주 엔딩 판정 (위에서부터 우선)
+    function evaluateSurvivalEnding() {
+        const keys = ['tech', 'conv', 'env', 'eth'];
+        const vals = keys.map(k => stats[k]);
+        const golden = keys.every(k => stats[k] >= DIFF.GOLD_MIN && stats[k] <= DIFF.GOLD_MAX);
+        const pledgesKept = pledges.every(id => PLEDGES.find(p => p.id === id).check());
+        const nBadges = Object.keys(sectorBadges).length;
+
+        const R = END_RULE;
+        if (redLineCount === 0 && pledgesKept && bestWrong === 0 && bestRight >= R.legendRight && nBadges >= R.legendBadges && approval >= R.legendAppr) return 'legend';
+        if (golden && redLineCount > 0) return 'shadow_hero';
+        if (golden && approval >= DIFF.NOBEL_APPROVAL) return 'nobel';
+        if (eventFlags.dec_alien === 0 && stats.eth >= 55 && redLineCount === 0 && approval >= 55) return 'first_contact';
+
+        // 특수 엔딩 (각자 다른 플레이 방식을 보상)
+        if (nBadges >= 3) return 'consistency_master';
+        if (bestRight >= R.factRight && bestWrong === 0) return 'factcheck';
+        if (pledgeOkReports >= R.pledgeOkReports && pledgesKept && approval >= R.pledgeAppr) return 'pledge_keeper';
+        if (sectorBadges.local && approval >= R.localAppr) return 'local_hero';
+        if (compromiseCount >= R.compromise && redLineCount === 0 && approval >= R.compromiseAppr) return 'compromise_master';
+        if (quizCorrect >= R.quiz) return 'quiz_master';
+        if (approval >= R.apprStar) return 'approval_star';
+        if (timeoutCount >= R.slowpoke) return 'slowpoke';
+        if (bondCount >= R.bonds) return 'debt_survivor';
+        if (reliefCount >= R.relief) return 'first_aid';
+        if (expertCount + pollCount >= R.info) return 'info_hunter';
+        if (crisisTouches >= R.roller) return 'rollercoaster';
+        if (crisisCount >= R.crisisN && keys.every(k => stats[k] >= 30 && stats[k] <= 70)) return 'crisis_manager';
+        if (budget >= R.frugal && bondCount === 0) return 'frugal';
+        if (approval <= R.unpopular) return 'unpopular';
+
+        // 성향 격자: (보정한) 가장 높은 지표 × 결정 방향
+        const spread = Math.max(...vals) - Math.min(...vals);
+        if (spread <= R.balancedSpread) {
+            return approval >= R.apprHigh ? 'realist_star' : approval < R.apprLow ? 'realist_quiet' : 'realist';
+        }
+        const biased = keys.map(k => stats[k] + (R.topBias[k] || 0));
+        const top = keys[biased.indexOf(Math.max(...biased))];
+        const devShare = (devCount + proCount) ? devCount / (devCount + proCount) : 0.5;
+        const [lo, hi] = R.dev[top];
+        const tend = devShare >= hi ? 'dev' : devShare < lo ? 'pro' : 'mid';
+        const GRID = {
+            tech: { dev: 'tech_king', mid: 'tech_lab', pro: 'tech_brake' },
+            eth:  { dev: 'eth_pioneer', mid: 'eth_guard', pro: 'ethics_wall' },
+            env:  { dev: 'env_green_ceo', mid: 'env_balance', pro: 'eco_guardian' },
+            conv: { dev: 'populist', mid: 'conv_life', pro: 'conv_welfare' }
+        };
+        return GRID[top][tend];
+    }
+
+    // ---------- 플레이 기록용 카운터 ----------
+    let devCount = 0, proCount = 0, timeoutCount = 0, reliefCount = 0, expertCount = 0, pollCount = 0, crisisTouches = 0, inCrisis = false;
+    function resetEndCounters() {
+        devCount = 0; proCount = 0; timeoutCount = 0; reliefCount = 0; expertCount = 0; pollCount = 0; crisisTouches = 0; inCrisis = false;
+    }
+    function trackCrisis() {
+        const now = STAT_META.some(m => { const b = moodBand(stats[m.k]); return b === 0 || b === 4; });
+        if (now && !inCrisis) crisisTouches++;
+        inCrisis = now;
+    }
+
+    // ==========================================
+    // 19. 🌟 히든 엔딩 상품 (반별 최초 달성자만)
+    // ==========================================
+    async function handleLegendPrize() {
+        const clsLabel = playerClass === 'etc' ? '자유 참가' : `1학년 ${playerClass}반`;
+        if (isPractice) {
+            showCelebration(`🌟 전설의 엔딩 달성!`, '연습 모드라서 상품 대상은 아니에요. 수업 모드에서 우리 반 최초 달성에 도전하세요!');
+            return;
+        }
+        try {
+            const res = await fetch(`${FB_BASE}/legend_hall.json?t=${Date.now()}`, { cache: 'no-store' });
+            const data = await res.json();
+            const before = validRuns(data ? Object.values(data) : []).filter(r => String(r.classNum) === String(playerClass));
+            await fetch(`${FB_BASE}/legend_hall.json`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ classNum: playerClass, player: playerRaw, displayName: ministerName, timestamp: Date.now() })
+            });
+            if (before.length === 0) {
+                showCelebration(`🎁 ${clsLabel} 최초! 전설의 엔딩 달성!`,
+                    `${ministerName}, 축하합니다! 지금 이 화면을 들고 과학 선생님께 상품을 받으러 가세요! 🏃 (${new Date().toLocaleTimeString('ko-KR')} 달성)`, true);
+            } else {
+                showCelebration(`🌟 전설의 엔딩 달성! (${clsLabel} ${before.length + 1}번째)`,
+                    `대단해요! 다만 상품은 우리 반에서 가장 먼저 달성한 '${before[0].displayName || '선배 장관님'}'에게 돌아갔어요. 그래도 전설은 전설!`);
+            }
+        } catch (e) {
+            showCelebration('🌟 전설의 엔딩 달성!', '서버 연결이 불안정해 최초 달성 여부를 확인하지 못했어요. 이 화면을 선생님께 보여 주세요!', true);
+        }
+    }
+
+    async function fetchLegendHall() {
+        const box = document.getElementById('legend-hall-list');
+        try {
+            const res = await fetch(`${FB_BASE}/legend_hall.json?t=${Date.now()}`, { cache: 'no-store' });
+            const data = await res.json();
+            const arr = validRuns(data ? Object.values(data) : []).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+            box.innerHTML = '';
+            if (!arr.length) { box.innerHTML = '<span>아직 전설의 장관이 없습니다. 우리 반 최초 달성자는 상품을 받아요!</span>'; return; }
+            const seen = {};
+            arr.forEach(item => {
+                const first = !seen[item.classNum]; seen[item.classNum] = true;
+                const chip = document.createElement('span');
+                chip.className = 'hall-chip' + (first ? ' first' : '');
+                const cls = item.classNum === 'etc' ? '' : `[1-${item.classNum}] `;
+                chip.textContent = `${first ? '🎁 최초 ' : '🌟 '}${cls}${item.displayName || item.player || '익명의 장관님'}`;
+                box.appendChild(chip);
+            });
+        } catch (e) { box.textContent = '전설의 전당을 불러오지 못했습니다.'; }
+    }
 
     // ==========================================
     // 3. 게임 상태 변수
@@ -3272,7 +3728,7 @@
     let originId = null;
     let budget, compromiseCount, eventCount, crisisCount, quizCorrect, bondCount, reportCount;
     let expertUsed, reliefUsed, revealedThisTurn, lastChoice, streak, firedEvents, choiceTurn, timeline, eventFlags;
-    let lastReportStats = null, lastDeltas = {};
+    let lastReportStats = null, lastDeltas = {}, lockedChoices = {};
     let pendingEvent = null, eventPhase = 'closed', selectedChoice = null, overlayQueue = [];
 
     let cachedRuns = [], statsFilterClass = "all", statsSortMode = "default";
@@ -3280,7 +3736,7 @@
     function costOf(tool) {
         if (tool === 'expert' && originId === 'scientist') return 0;
         if (tool === 'poll' && originId === 'statistic') return 0;
-        if (tool === 'compromise' && originId === 'civic') return 1;
+        if (tool === 'compromise') return (originId === 'civic' ? 1 : COST.compromise) + Math.floor(compromiseCount / 2);   // 위원회 피로: 쓸수록 비싸짐
         return COST[tool];
     }
     function isRevealed() { return isOpenMode || revealedThisTurn; }
@@ -3333,7 +3789,7 @@
             document.getElementById(`ntab-${k}`).classList.toggle('active', k === v);
         });
         if (v === 'stats') fetchClassStats();
-        if (v === 'dex') { renderDexGrid(); fetchNobelHall(); }
+        if (v === 'dex') { renderDexGrid(); fetchNobelHall(); fetchLegendHall(); }
     }
 
     function setMode(practice) {
@@ -3420,7 +3876,7 @@
                     <span class="mood-text" id="moodtext-${m.k}"></span>
                 </div>
                 <div class="bar-track">
-                    <div class="bar-gold-zone" title="황금 균형 구간 (38~62%)"></div>
+                    <div class="bar-gold-zone" title="황금 균형 구간 (36~63%)"></div>
                     <div class="bar-fill" id="bar-${m.k}" style="background:${m.grad};"></div>
                     <div class="bar-ghost" id="ghost-${m.k}"></div>
                 </div>
@@ -3459,6 +3915,7 @@
         stopUrgentTimer();
         pickUrgentTurns();
         resetV7();
+        resetEndCounters();
         document.getElementById('sns-panel').classList.remove('show');
 
         document.getElementById('screen-setup').style.display = 'none';
@@ -3622,6 +4079,7 @@
                 ? `🔥 ${m.full} 과열! (${overheat[m.k] || 0}/${DIFF.OVERHEAT_TURNS}) 과열 상태로 결재를 ${DIFF.OVERHEAT_TURNS}번 마치면 임기 종료`
                 : `${m.icon} ${m.full}이(가) 폭주하기 직전`);
         });
+        trackCrisis();
         const cb = document.getElementById('crisis-banner');
         if (crisis.length) {
             cb.innerHTML = `🚨 <b>위기 경보!</b> ${crisis.join(' · ')} — 0%가 되면 즉시, 과열(${DIFF.OVERHEAT_LINE}%↑)이 이어지면 임기가 끝나요!`;
@@ -3708,6 +4166,13 @@
         document.getElementById('imp-A').innerHTML = impactGridHTML(displayEff(c, 'A'));
         document.getElementById('imp-R').innerHTML = impactGridHTML(displayEff(c, 'R'));
         document.getElementById('sector-chip').textContent = sectorChipHTML(c);
+        ['A', 'R'].forEach(k => {
+            const p = sectorPreview(c, k);
+            const el = document.getElementById(`cons-${k}`);
+            el.className = `cons-tag ${p.cls}`; el.textContent = p.text;
+        });
+        refreshLocks(c);
+        renderSectorPanel();
         document.getElementById('dir-A').textContent = DIR_LABEL[dirOf(c, 'A')];
         document.getElementById('dir-R').textContent = DIR_LABEL[dirOf(c, 'R')];
         document.getElementById('lag-note').style.display = c.lag ? 'block' : 'none';
@@ -3734,8 +4199,27 @@
         maybeStartUrgent();
     }
 
+    function refreshLocks(c) {
+            // 💸 예산 잠금: 비용을 감당할 수 없는 선택지는 고를 수 없음 (둘 다 못 하면 국채로 강행 허용)
+            const needA = Math.max(0, -(effFor(c, 'A').bud || 0)), needR = Math.max(0, -(effFor(c, 'R').bud || 0));
+            lockedChoices = {};
+            if (needA > budget) lockedChoices.A = true;
+            if (needR > budget) lockedChoices.R = true;
+            if (lockedChoices.A && lockedChoices.R) { if (needA <= needR) delete lockedChoices.A; else delete lockedChoices.R; }
+            ['A', 'R'].forEach(k => {
+                const btn = document.getElementById(`choice-${k}`);
+                const lk = document.getElementById(`lock-${k}`);
+                const need = k === 'A' ? needA : needR;
+                btn.disabled = !!lockedChoices[k];
+                if (lockedChoices[k]) { lk.className = 'budget-lock show'; lk.textContent = `🔒 예산 부족 (필요 💰${need} / 보유 💰${budget}) — 고를 수 없어요`; }
+                else if (need > budget) { lk.className = 'budget-lock show warn'; lk.textContent = `💸 예산 부족! 고르면 국채 발행 (${bondCount + 1}/${MAX_BONDS})`; }
+                else lk.className = 'budget-lock';
+            });
+    }
+
     function selectChoice(ch) {
         if (pendingEvent) return;
+        if (lockedChoices[ch]) return;
         const c = deck[turnIndex];
         if (ch === 'C' && (c.redLine || budget < costOf('compromise'))) return;
         selectedChoice = ch;
@@ -3789,6 +4273,7 @@
         if (expertUsed || budget < costOf('expert') || pendingEvent) return;
         budget -= costOf('expert');
         expertUsed = true;
+        expertCount++;
         playSfx('click');
         afterToolUse();
     }
@@ -3797,6 +4282,7 @@
         if (revealedThisTurn || isOpenMode || budget < costOf('poll') || pendingEvent) return;
         budget -= costOf('poll');
         revealedThisTurn = true;
+        pollCount++;
         playSfx('report');
         setNews(`📊 여론조사 결과 발표! ${STAT_META.map(m => `${m.icon} ${m.name} ${stats[m.k]}%`).join(' · ')}`);
         afterToolUse();
@@ -3825,6 +4311,7 @@
         const d = v < 50 ? Math.min(RELIEF_AMOUNT, 50 - v) : -Math.min(RELIEF_AMOUNT, v - 50);
         budget -= costOf('relief');
         reliefUsed = true;
+        reliefCount++;
         const m = STAT_META.find(x => x.k === k);
         const eff = {}; eff[k] = d;
         applyEffects(eff);
@@ -3839,6 +4326,8 @@
     function afterToolUse() {
         renderGauges();
         renderTools();
+        refreshLocks(deck[turnIndex]);
+        if (selectedChoice && lockedChoices[selectedChoice]) { selectedChoice = null; updateSelectionUI(); }
         // 예산이 줄어 절충안을 못 쓰게 되면 선택 해제
         const c = deck[turnIndex];
         const cBtn = document.getElementById('choice-C');
@@ -3876,6 +4365,7 @@
         if (pendingEvent) return;
         const c = deck[turnIndex];
         if (choice === 'C' && (c.redLine || budget < costOf('compromise'))) return;
+        if ((choice === 'A' || choice === 'R') && lockedChoices[choice]) return;
         stopUrgentTimer();
         urgentDone[turnIndex] = true;
         lastApprDelta = 0;
@@ -3904,6 +4394,9 @@
         if (choice === 'A' && c.redLine) { redLineCount++; playSfx('alert'); }
         else playSfx('click');
 
+        if (choice === 'T') timeoutCount++;
+        const dirNow = dirOf(c, choice);
+        if (dirNow === 'develop') devCount++; else if (dirNow === 'protect') proCount++;
         if (choice === 'T') { streak = 0; lastChoice = null; }
         else if (!c.redLine) {
             if (choice === 'C') { streak = 0; lastChoice = 'C'; }
@@ -3925,7 +4418,7 @@
             lastDeltas.eth = (lastDeltas.eth || 0) + op.nudge;
         }
         changeApproval(op.appr);
-        if (choice !== 'T') maybeBestComment(op.items);
+        if (choice !== 'T') maybeBestComment(c);
         updateOverheat();
         renderGauges();
 
@@ -4193,7 +4686,7 @@
     function opinionScore(c, ch, ethDelta) {
         let s = ethDelta > 0 ? 1 : ethDelta < 0 ? -1 : 0;
         if (ch === 'A' && c.redLine) s -= 2;
-        if (ch === 'C') s += 1;
+        if (ch === 'C' && compromiseCount <= 2) s += 1;   // 절충도 반복되면 감흥이 없음
         if (ch === 'T') s -= 1;
         if (streak >= 2 && (lastChoice === 'A' || lastChoice === 'R')) s -= 1;
         return Math.max(-3, Math.min(3, s));
@@ -4279,7 +4772,8 @@
 
         const label = { A: '✅ 승인', R: '❌ 거절', C: '🤝 절충', T: '⏰ 결재 지연' }[ch];
         document.getElementById('sns-topic').textContent = `${c.avatar} ${c.title} → ${label}`;
-        const sysLine = sectorMsg ? `<div class="sns-sys ${sectorMsg.cls}">${sectorMsg.text}</div>` : '';
+        const sysLine = (ignoredBestNote ? `<div class="sns-sys flip">${ignoredBestNote}</div>` : '') + (sectorMsg ? `<div class="sns-sys ${sectorMsg.cls}">${sectorMsg.text}</div>` : '');
+        ignoredBestNote = '';
         document.getElementById('sns-list').innerHTML = sysLine + items.map((it, i) => {
             const [icon, nick, raw] = it.s.split('|');
             const text = raw.replace(/\{장관\}/g, ministerName);
@@ -4348,8 +4842,10 @@
         return ['', '첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n] ? `${['', '첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n]} 번째` : `${n}번째`;
     }
 
-    function showCelebration(title, sub) {
+    function showCelebration(title, sub, prize) {
         const box = document.getElementById('celebrate');
+        document.getElementById('cel-medal').textContent = prize ? '🎁' : '🏆';
+        box.classList.toggle('prize', !!prize);
         document.getElementById('cel-title').textContent = title;
         document.getElementById('cel-sub').textContent = sub;
         const conf = document.getElementById('cel-confetti');
@@ -4395,28 +4891,13 @@
         if (stats.conv <= 0) return 'conv_0';
         if (stats.tech <= 0) return 'tech_0';
         if (approval <= 0) return 'approval_0';
+        if (redLineCount >= 3) return 'redline_out';
         // 과열: 즉사 대신, 과열 상태로 결재를 연속으로 마치면 종료
         if ((overheat.tech || 0) >= DIFF.OVERHEAT_TURNS) return 'tech_100';
         if ((overheat.conv || 0) >= DIFF.OVERHEAT_TURNS) return 'conv_100';
         if ((overheat.env || 0) >= DIFF.OVERHEAT_TURNS) return 'env_100';
         if ((overheat.eth || 0) >= DIFF.OVERHEAT_TURNS) return 'eth_100';
         return null;
-    }
-
-    function evaluateSurvivalEnding() {
-        const keys = ['tech', 'conv', 'env', 'eth'];
-        const golden = keys.every(k => stats[k] >= DIFF.GOLD_MIN && stats[k] <= DIFF.GOLD_MAX);
-        if (golden && redLineCount > 0) return 'shadow_hero';
-        if (golden && approval >= DIFF.NOBEL_APPROVAL) return 'nobel';
-        if (eventFlags.dec_alien === 0 && stats.eth >= 50 && redLineCount === 0) return 'first_contact';
-        if (compromiseCount >= 4 && redLineCount === 0) return 'compromise_master';
-        if (quizCorrect >= 2) return 'quiz_master';
-        if (crisisCount >= 4 && keys.every(k => stats[k] >= 30 && stats[k] <= 70)) return 'crisis_manager';
-        const top = [
-            { v: stats.tech, end: 'tech_king' }, { v: stats.env, end: 'eco_guardian' },
-            { v: stats.conv, end: 'populist' }, { v: stats.eth, end: 'ethics_wall' }
-        ].sort((a, b) => b.v - a.v)[0];
-        return top.v >= 70 ? top.end : 'realist';
     }
 
     // ==========================================
@@ -4438,7 +4919,7 @@
         const e = ENDINGS[endingId];
         stopUrgentTimer();
         unlockEndingInDex(endingId);
-        if (endingId === 'nobel' || endingId === 'first_contact') playSfx('nobel');
+        if (endingId === 'nobel' || endingId === 'first_contact' || endingId === 'legend') playSfx('nobel');
         else if (e.rank === 'FAIL') playSfx('alert');
         else playSfx('good');
 
@@ -4457,6 +4938,7 @@
         const plRes = pledges.map(id => { const p = PLEDGES.find(x => x.id === id); return { p, ok: p.check() }; });
         document.getElementById('end-extra').innerHTML =
             `<div><b>📜 공약 이행 ${plRes.filter(x => x.ok).length}/${plRes.length}</b> ${plRes.map(x => `<span class="pledge-chip ${x.ok ? 'ok' : 'bad'}">${x.p.icon} ${x.p.name} ${x.ok ? '✅' : '❌'}</span>`).join(' ')}</div>` +
+            `<div><b>🔥 베스트 댓글 대응</b> 적절 ${bestRight}회 · 아쉬움 ${bestWrong}회</div>` +
             `<div><b>⭐ 분야 일관성</b> ${Object.keys(sectorBadges).length ? Object.entries(sectorBadges).map(([s, d]) => `<span class="pledge-chip ok">${SECTORS[s].icon} ${SECTORS[s].name} · ${DIR_LABEL[d]}</span>`).join(' ') : '<span style="color:var(--sub);">없음 — 한 분야에서 같은 방향으로 3번 결정하면 받아요</span>'}</div>`;
         document.getElementById('end-desc').textContent = e.desc;
         document.getElementById('end-lesson').innerHTML = `<b>📘 통합과학 핵심 정리</b><br>${e.lesson}`;
@@ -4471,6 +4953,7 @@
         }).join('') || '<span style="color:var(--sub);">기록 없음</span>';
 
         const sync = document.getElementById('end-sync');
+        if (endingId === 'legend') handleLegendPrize();
         if (isPractice) {
             sync.textContent = '🧪 연습 모드라서 학급 통계와 명예의 전당에는 기록되지 않았어요. (엔딩 도감은 이 기기에 저장돼요)';
             if (endingId === 'nobel') celebrateNobel(false);
@@ -4487,8 +4970,8 @@
                     body: JSON.stringify({
                         classNum: playerClass, player: playerRaw, displayName: ministerName, origin: originId,
                         endingId, turns: survivedTurns,
-                        redLineCount, compromiseCount, eventCount, quizCorrect, reportCount,
-                        approval, pledges, pledgesKept: plRes.filter(x => x.ok).map(x => x.p.id), sectorBadges, finalStats: { ...stats },
+                        redLineCount, compromiseCount, eventCount, quizCorrect, reportCount, bestRight, bestWrong,
+                        approval, pledges, devCount, proCount, timeoutCount, reliefCount, expertCount, pollCount, crisisTouches, pledgesKept: plRes.filter(x => x.ok).map(x => x.p.id), sectorBadges, finalStats: { ...stats },
                         choices: currentChoices, timestamp: Date.now()
                     })
                 });
