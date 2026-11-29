@@ -920,6 +920,17 @@
         .fame-banner b { color: #fde047; font-size: 1.05em; }
         .fame-banner span { font-size: 0.92em; font-weight: 700; line-height: 1.45; }
         .fame-banner.show { transform: translateX(-50%) translateY(0); }
+        /* ===== v12: 지지율 게이지 ===== */
+        .gauge-grid { grid-template-columns: repeat(5, 1fr); }
+        @media (max-width: 980px) { .gauge-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 760px) { .gauge-grid { grid-template-columns: repeat(2, 1fr); } .appr-card { grid-column: 1 / -1; } }
+        .appr-card { border-color: #f9a8d4; background: linear-gradient(180deg, #fff, #fdf2f8); }
+        .appr-val { margin-left: auto; font-weight: 900; font-size: 1.5em; color: #db2777; }
+        .appr-val small { font-size: 0.55em; }
+        .appr-track { position: relative; height: 12px; background: #fce7f3; border-radius: 999px; margin-top: 8px; overflow: visible; }
+        .appr-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f9a8d4, #db2777); transition: width 0.5s ease; }
+        .appr-tick { position: absolute; top: -4px; bottom: -4px; width: 3px; background: #a16207; border-radius: 2px; }
+        .appr-note { font-size: 0.7em; color: var(--sub); font-weight: 700; }
     </style>
 </head>
 <body>
@@ -3301,6 +3312,18 @@
         const d = lastApprDelta;
         el.className = 'pill appr ' + (approval <= 25 ? 'low' : approval >= 65 ? 'high' : '');
         el.innerHTML = `🗳️ 지지율 <b>${approval}%</b> ${face} ${txt}${d ? ` <span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' + d : '▼' + Math.abs(d)}</span>` : ''}`;
+        const gv = document.getElementById('val-appr');
+        if (!gv) return;
+        gv.innerHTML = `${approval}<small>%</small>`;
+        gv.style.color = approval <= 25 ? '#e11d48' : approval >= 65 ? '#be185d' : '#db2777';
+        document.getElementById('bar-appr').style.width = `${approval}%`;
+        document.getElementById('appr-tick').style.left = `${DIFF.NOBEL_APPROVAL}%`;
+        document.getElementById('moodface-appr').textContent = approval <= 15 ? '🚨' : face;
+        document.getElementById('moodtext-appr').textContent = txt;
+        document.getElementById('gcard-appr').classList.toggle('danger', approval <= 15);
+        const del = document.getElementById('delta-appr');
+        del.style.color = d > 0 ? 'var(--green)' : '#e11d48';
+        del.textContent = d > 0 ? `▲ +${d}` : d < 0 ? `▼ ${d}` : '';
     }
 
     // ---------- 분야 일관성 ----------
@@ -4113,6 +4136,54 @@
     })();
 
     // ==========================================
+    // 26. v12 — 💸 예산 압박: 연쇄 악재 · 재정 공백
+    // ==========================================
+    // 숫자만 바꾸면 난이도 조정 가능
+    //  chainLine : 이 값 미만인 지표는 '취약 상태'
+    //  chainTurns: 취약 상태로 결재를 이만큼 연속 마치면 연쇄 악재 발생
+    //  chainHit  : 연쇄 악재로 추가로 깎이는 양
+    //  brokeAppr / brokeEth: 보고서 정산 후 예산이 0이면 지지율·신뢰 하락
+    const PRESSURE = { chainLine: 25, chainTurns: 2, chainHit: 5, brokeAppr: -6, brokeEth: -3 };
+    let lowRun = { tech: 0, conv: 0, env: 0, eth: 0 };
+    function resetPressure() { lowRun = { tech: 0, conv: 0, env: 0, eth: 0 }; }
+
+    const CHAIN_TEXT = {
+        tech: '연구 인력이 해외로 대거 이탈',
+        conv: '물가·교통 대란이 번짐',
+        env: '이상기후 피해가 겹침',
+        eth: '정부 불신 시위가 확산'
+    };
+    function applyCrisisChain() {
+        const hits = [];
+        STAT_META.forEach(m => {
+            if (stats[m.k] < PRESSURE.chainLine) {
+                lowRun[m.k]++;
+                if (lowRun[m.k] >= PRESSURE.chainTurns) {
+                    stats[m.k] = Math.max(0, stats[m.k] - PRESSURE.chainHit);
+                    lastDeltas[m.k] = (lastDeltas[m.k] || 0) - PRESSURE.chainHit;
+                    lowRun[m.k] = 0;
+                    hits.push(`${m.icon} ${CHAIN_TEXT[m.k]}`);
+                    timeline.push({ kind: 'event', icon: '⛓️', title: `연쇄 악재: ${m.full}`, note: CHAIN_TEXT[m.k] });
+                }
+            } else lowRun[m.k] = 0;
+        });
+        if (!hits.length) return '';
+        toast(`⛓️ 연쇄 악재! ${hits.join(' · ')}`);
+        return ` ⛓️ 연쇄 악재: ${hits.join(', ')} (취약 지표를 방치함)`;
+    }
+    function chainWarning(k) {
+        if (stats[k] >= PRESSURE.chainLine) return '';
+        return ` ⛓️ 연쇄 악재 ${lowRun[k]}/${PRESSURE.chainTurns}`;
+    }
+    // 보고서 정산 후 예산 0이면 '재정 공백'
+    function applyBrokePenalty() {
+        if (budget > 0) return '';
+        changeApproval(PRESSURE.brokeAppr);
+        stats.eth = Math.max(0, stats.eth + PRESSURE.brokeEth);
+        return `🕳️ 재정 공백! 예산 0으로 분기를 마감해 지지율 ${PRESSURE.brokeAppr} · 신뢰 ${PRESSURE.brokeEth}`;
+    }
+
+    // ==========================================
     // 20. v10 — 토스트 알림
     // ==========================================
     let toastTimer = null;
@@ -4266,6 +4337,23 @@
         });
         return out;
     }
+    // 띄어쓰기 단위 줄바꿈 (긴 단어만 글자 단위로 자름)
+    function wrapWords(ctx, text, maxW) {
+        const out = [];
+        String(text || '').split('\n').forEach(p => {
+            let line = '';
+            p.split(' ').forEach(w => {
+                const t = line ? line + ' ' + w : w;
+                if (ctx.measureText(t).width <= maxW) { line = t; return; }
+                if (line) out.push(line);
+                if (ctx.measureText(w).width > maxW) {
+                    const parts = wrapLines(ctx, w, maxW); line = parts.pop(); out.push(...parts);
+                } else line = w;
+            });
+            if (line) out.push(line);
+        });
+        return out;
+    }
     function roundRect(ctx, x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -4283,149 +4371,248 @@
         return ['“완주는 했지만 마음은 떠났어요.” — 시민 K씨', '“소통이 조금만 더 있었더라면…” — 대학생 L씨'];
     }
 
+    // ---------- 기사 문장 만들기 ----------
+    const FAIL_BASE = { o_sci_fall: 'tech_0', o_stat_fall: 'approval_0', o_act_fall: 'env_0', o_ceo_fall: 'debt_fail',
+                        o_civic_fall: 'eth_0', o_local_fall: 'conv_0', o_celeb_fall: 'approval_0', o_doc_fall: 'redline_out' };
+    const CAUSE = {
+        tech_0: { k: 'tech', head: "'연구 기반 붕괴'", lead: '국가 연구소가 잇따라 문을 닫고 과학 인재가 해외로 빠져나가는 사태가 이어지자',
+                  expert: '기초 연구는 한번 무너지면 되살리는 데 10년이 넘게 걸린다. 당장의 반대 여론만 보고 연구 투자를 끊은 것이 패착이었다' },
+        conv_0: { k: 'conv', head: "'생활 인프라 마비'", lead: '물가 폭등과 교통·통신 마비로 시민 생활이 한계에 이르자',
+                  expert: '첨단 기술도 시민의 하루를 지켜 주지 못하면 의미가 없다. 생활 편의 지표가 위험 신호를 보낼 때 예산을 투입했어야 했다' },
+        env_0: { k: 'env', head: "'생태계 붕괴'", lead: '하천 오염과 이상기후 피해가 전국으로 번지며 생태계가 회복 불능 상태에 빠지자',
+                 expert: '환경 피해는 늦게 나타나지만 한꺼번에 터진다. 누적 영향을 계산하지 않은 개발 위주 결정이 화를 불렀다' },
+        eth_0: { k: 'eth', head: "'정부 신뢰 추락'", lead: '과학기술 정책에 대한 불신이 시위로 번지며 정부 신뢰도가 바닥으로 떨어지자',
+                 expert: '과학기술 정책은 결국 시민의 신뢰 위에서만 작동한다. 결정 과정의 투명성과 일관성이 부족했다' },
+        approval_0: { k: null, head: '지지율 0%', lead: '국민 지지율이 사상 처음으로 0%까지 떨어지고 국회가 불신임안을 가결하자',
+                      expert: '정책의 옳고 그름을 떠나 국민을 설득하는 데 실패했다. 소통 없는 결정은 결국 신뢰를 잃는다' },
+        debt_fail: { k: null, head: "'국가 재정 파탄'", lead: '세 번째 국채 발행으로 나라 곳간이 사실상 바닥나자',
+                     expert: '예산은 무한하지 않다. 대형 사업을 벌여 놓고 유지비를 감당하지 못한 것이 결정적이었다' },
+        redline_out: { k: 'eth', head: "'생명윤리 금지선 위반'", lead: '생명윤리의 금지선을 거듭 넘었다는 비판이 국내외에서 쏟아지자',
+                       expert: '과학이 할 수 있는 일과 해도 되는 일은 다르다. 금지선은 협상의 대상이 아니다' },
+        tech_100: { k: 'tech', head: "'기술 폭주 통제 실패'", lead: '통제되지 않은 기술 개발이 사회 곳곳에서 사고로 이어지자',
+                    expert: '혁신의 속도만큼 안전장치를 함께 세웠어야 했다' },
+        conv_100: { k: 'conv', head: "'편의 과잉·자원 고갈'", lead: '편리함만 좇은 정책이 자원 고갈과 부작용을 낳자',
+                    expert: '편의도 지나치면 다른 가치를 갉아먹는다. 균형이 무너진 결과다' },
+        env_100: { k: 'env', head: "'규제 일변도 경제 마비'", lead: '지나친 규제로 산업과 생활이 멈춰 서자',
+                   expert: '보전만 강조하고 사람들의 삶을 고려하지 않으면 정책은 지속될 수 없다' },
+        eth_100: { k: 'eth', head: "'과잉 규제로 혁신 정지'", lead: '모든 신기술에 제동을 거는 정책이 이어지며 혁신이 멈추자',
+                   expert: '신중함은 미덕이지만 지나치면 아무것도 할 수 없게 된다' }
+    };
+    const STAT_NAME = { tech: '기술 발전', conv: '생활 편의', env: '생태 환경', eth: '시민 신뢰' };
+    const VERB = { A: '승인', R: '거절', C: '공론화로 절충', T: '결정하지 못하고 지연' };
+    const turnYear = t => 2035 + Math.floor(((t || 1) - 1) * 10 / MAX_TURNS);
+
+    function pickDecision(k, worst) {
+        const decs = timeline.filter(t => t.kind === 'decision' && t.d);
+        if (!decs.length) return null;
+        const score = t => k ? (t.d[k] || 0) : ['tech', 'conv', 'env', 'eth'].reduce((s, x) => s + (t.d[x] || 0), 0);
+        return decs.slice().sort((a, b) => worst ? score(a) - score(b) : score(b) - score(a))[0];
+    }
+
+    function buildArticle(e) {
+        const id = lastEndInfo.id, survived = lastEndInfo.survived;
+        const rawName = ministerName.replace(/ 장관님$/, '');
+        const anon = rawName.includes('익명');
+        const name = anon ? '익명' : rawName;
+        const o = ORIGINS.find(x => x.id === originId) || { icon: '🏛️', name: '장관' };
+        const yrs = Math.max(1, Math.round(survived * 10 / MAX_TURNS));
+        const endYear = 2035 + Math.round(survived * 10 / MAX_TURNS);
+        const mon = (survived * 5) % 12 + 1, day = (survived * 7) % 27 + 1;
+        const wd = '일월화수목금토'[new Date(endYear, mon - 1, day).getDay()];
+        const dateStr = `${endYear}년 ${mon}월 ${day}일`;
+        const statLine = `임기 마지막 국정 지표는 기술 발전 ${stats.tech}%, 생활 편의 ${stats.conv}%, 생태 환경 ${stats.env}%, 시민 신뢰 ${stats.eth}%로 집계됐다. 국민 지지율은 ${approval}%였다.`;
+        const quotes = citizenQuotes(e);
+        const art = { dateStr: `${dateStr} ${wd}요일`, endYear, paras: [], quotes };
+
+        if (e.rank === 'FAIL') {
+            const base = FAIL_BASE[id] || id;
+            const C = CAUSE[base] || CAUSE.approval_0;
+            const bad = pickDecision(C.k, true);
+            art.kicker = '[속보] 과학기술부 장관 경질';
+            art.headline = base === 'approval_0'
+                ? `지지율 0%… ${name} 과기부 장관, 국회 불신임으로 물러나`
+                : base === 'redline_out'
+                    ? `생명윤리 금지선 ${redLineCount}차례 넘어… ${name} 과기부 장관 전격 해임`
+                    : `${C.head} 책임… ${name} 과기부 장관, 취임 ${yrs}년 만에 경질`;
+            art.deck = `${o.name} 장관, 결재 ${survived}건 만에 낙마 · 엔딩 '${e.title}'`;
+            art.paras.push(`[세종=과학기술일보] ${anon ? '강릉제일고 출신의 익명' : name} 과학기술부 장관이 ${dateStr} 전격 경질됐다. ${C.lead} 정부는 이날 오전 "국정에 대한 국민의 신뢰를 회복하기 위한 불가피한 결정"이라며 장관 교체를 발표했다.`);
+            if (bad) art.paras.push(`정부 안팎에서는 ${turnYear(bad.turn)}년 '${bad.title}' 안건을 ${VERB[bad.choice]}한 결정이 분수령이었다는 분석이 나온다. ${C.k ? `이 결정 이후 ${STAT_NAME[C.k]} 지표가 크게 흔들렸고, 끝내 회복하지 못했다.` : '이 결정을 계기로 여론이 급격히 돌아섰다는 것이다.'}`);
+            if (id.startsWith('o_')) art.paras.push(`${o.name}으로 취임 당시 큰 기대를 모았던 만큼 충격은 더 컸다. 한때 장관을 지지했던 이들 사이에서도 "출신에 걸맞은 모습을 보여 주지 못했다"는 실망의 목소리가 나왔다.`);
+            if (fameUsed) art.paras.push(`${name} 장관은 앞서 한 차례 위기를 넘긴 바 있다. 그러나 그 뒤에도 근본적인 정책 방향을 바꾸지 못해 결국 같은 위기를 다시 맞았다.`);
+            art.paras.push(statLine + (redLineCount ? ` 재임 중 윤리 금지선을 ${redLineCount}차례 넘은 점도 비판을 키웠다.` : '') + (bondCount ? ` 국채도 ${bondCount}차례 발행했다.` : ''));
+            art.paras.push(`한 과학기술정책 전문가는 "${C.expert}"라고 지적했다.`);
+            art.photo = `▲ ${dateStr} 세종청사를 떠나는 ${name} 장관`;
+        } else if (id === 'nobel' || id === 'legend') {
+            const best = pickDecision(null, false);
+            art.kicker = id === 'nobel' ? '[단독] 한국 과학기술 장관 첫 노벨 평화상' : '[특집] 전설이 된 장관';
+            art.headline = id === 'nobel'
+                ? `${name} 전 과기부 장관, 노벨 평화상 수상… "기술·환경·신뢰의 균형 이뤘다"`
+                : `"이런 장관은 없었다"… ${name} 장관, 강릉제일고의 전설로`;
+            art.deck = `${o.name} · 10년 임기 동안 결재 ${survived}건 · 윤리 금지선 위반 0회`;
+            art.paras.push(id === 'nobel'
+                ? `[오슬로=과학기술일보] 노벨위원회는 ${dateStr} 올해 노벨 평화상 수상자로 ${name} 전 과학기술부 장관을 선정했다고 발표했다. 위원회는 "기술 발전과 시민의 삶, 생태 환경, 사회적 신뢰 가운데 어느 하나도 희생시키지 않은 보기 드문 정책 리더십"이라고 선정 이유를 밝혔다.`
+                : `[세종=과학기술일보] ${anon ? '강릉제일고 출신의 익명' : name} 과학기술부 장관이 ${dateStr} 10년 임기를 마쳤다. 공약 이행, 정책 일관성, 시민과의 소통, 윤리 원칙까지 모든 평가 항목에서 최고 점수를 받은 장관은 정부 수립 이후 처음이다.`);
+            if (best) art.paras.push(`대표적인 성과로는 ${turnYear(best.turn)}년 '${best.title}' 안건을 ${VERB[best.choice]}한 결정이 꼽힌다. 당시에도 찬반이 팽팽했지만, 결과적으로 여러 가치를 함께 지켜 낸 선택이었다는 평가다.`);
+            art.paras.push(statLine + ' 네 지표가 모두 황금 균형 구간 안에 들어온 것은 매우 드문 일이다.');
+            art.paras.push(`한 과학기술정책 전문가는 "과학기술 정책은 결국 무엇을 얻고 무엇을 지킬지 선택하는 일이다. 그 선택의 균형을 끝까지 지켜 낸 사례로 교과서에 남을 것"이라고 말했다.`);
+            art.photo = `▲ ${dateStr} 수상 소식을 전해 들은 ${name} 장관`;
+        } else {
+            const best = pickDecision(null, false);
+            const short = id.startsWith('o_') ? (e.title.split(':')[1] || e.title).trim() : e.title.split(':')[0];
+            const good = approval >= 60;
+            art.kicker = '[특집] 과학기술부 장관 10년 임기 결산';
+            art.headline = id.startsWith('o_')
+                ? `'${short}'… ${o.name} ${name} 장관, 10년 임기 마치고 퇴임`
+                : `${name} 과기부 장관 10년 임기 마무리… "${short}"`;
+            art.deck = `${o.name} · 결재 ${survived}건 · 지지율 ${approval}% · 엔딩 '${e.title}'`;
+            art.paras.push(`[세종=과학기술일보] ${anon ? '강릉제일고 출신의 익명' : name} 과학기술부 장관이 ${dateStr} 10년 임기를 마치고 퇴임했다. ${good ? '퇴임식장에는 시민과 공무원들의 박수가 이어졌다.' : '퇴임식은 비교적 조용하게 치러졌다.'} 재임 기간 동안 과학기술의 사회적 쟁점 ${survived}건을 결재한 ${name} 장관의 10년은 '${e.title}'로 요약된다.`);
+            if (best) art.paras.push(`가장 큰 성과로는 ${turnYear(best.turn)}년 '${best.title}' 안건을 ${VERB[best.choice]}한 결정이 꼽힌다.${bondCount ? ` 다만 국채를 ${bondCount}차례 발행해 재정 부담을 남겼다는 지적도 있다.` : ''}`);
+            art.paras.push(statLine + (redLineCount ? ` 재임 중 윤리 금지선을 ${redLineCount}차례 넘은 점은 오점으로 남았다.` : ' 재임 기간 윤리 금지선을 한 번도 넘지 않았다.'));
+            art.paras.push(`한 과학기술정책 전문가는 "${good ? '어려운 쟁점마다 근거를 설명하려 노력한 점이 높은 지지로 이어졌다' : '성과도 있었지만 국민을 설득하는 과정이 아쉬웠다. 정책은 옳은 것만큼 이해받는 것도 중요하다'}"라고 평가했다.`);
+            art.photo = `▲ ${dateStr} 퇴임식에서 인사하는 ${name} 장관`;
+        }
+        return art;
+    }
+
     async function openNewspaper() {
         if (!lastEndInfo || !ENDINGS[lastEndInfo.id]) return;
         try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (err) { /* 무시 */ }
         const e = ENDINGS[lastEndInfo.id];
         const fail = e.rank === 'FAIL';
-        const survived = lastEndInfo.survived;
-        const endYear = 2035 + Math.round(survived / MAX_TURNS * 10);
-        const o = ORIGINS.find(x => x.id === originId) || { icon: '🏛️', name: '장관' };
+        const art = buildArticle(e);
         const cv = document.getElementById('news-canvas');
         const ctx = cv.getContext('2d');
-        const W = 960, pad = 48, cw = W - pad * 2;
+        const W = 1000, pad = 46, cw = W - pad * 2;
         const F = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        const SERIF = '"Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif';
+        const leftW = 590, gap = 26, rightX = pad + leftW + gap, rightW = cw - leftW - gap;
 
-        // --- 미리 줄 수 계산 ---
-        const kicker = fail ? `[속보] ${endYear}년, 임기 도중 전격 퇴진` : `[특보] ${endYear}년, 10년 임기 완주`;
-        const headline = `${ministerName}, '${endingTitle(lastEndInfo.id)}'`;
+        // --- 줄 수 계산 ---
         const stampOn = isPractice || lastEndInfo.id === 'legend' || lastEndInfo.id === 'nobel';
-        ctx.font = `900 36px ${F}`; const headLines = wrapLines(ctx, headline, cw - (stampOn ? 130 : 0));
-        ctx.font = `600 18px ${F}`; const descLines = wrapLines(ctx, e.desc, cw - 230);
-        ctx.font = `600 16px ${F}`; const lessonLines = wrapLines(ctx, e.lesson, cw - 40);
-        const quotes = citizenQuotes(e);
-        const decs = timeline.filter(t => t.kind !== 'event');
+        ctx.font = `900 40px ${SERIF}`; const headLines = wrapWords(ctx, art.headline, cw - (stampOn ? 120 : 0));
+        ctx.font = `700 19px ${F}`; const deckLines = wrapWords(ctx, art.deck, cw);
+        ctx.font = `500 17.5px ${F}`;
+        const bodyLines = [];
+        art.paras.forEach((p, i) => { if (i) bodyLines.push(''); bodyLines.push(...wrapWords(ctx, '  ' + p, leftW)); });
+        ctx.font = `600 15.5px ${F}`;
+        const quoteLines = []; art.quotes.forEach(q => quoteLines.push(...wrapWords(ctx, q, leftW - 30)));
+        ctx.font = `600 15px ${F}`; const lessonLines = wrapWords(ctx, e.lesson, cw - 40);
+        const decs = timeline.filter(t => t.kind === 'decision');
         const notable = [...decs.filter(t => t.redLine && t.choice === 'A'), ...decs.filter(t => t.local), ...decs]
-            .filter((v, i, a) => a.indexOf(v) === i).slice(0, 3);
+            .filter((v, i, a) => a.indexOf(v) === i).slice(0, 4).sort((a, b) => a.turn - b.turn);
 
-        const headH = 150 + headLines.length * 46 + 40;
-        const heroH = Math.max(200, 70 + descLines.length * 29 + 24);
-        const statsH = 160, extraH = 112, quoteH = 54 + quotes.length * 30 + 12;
-        const decH = 56 + Math.max(1, notable.length) * 32 + 14;
-        const lessonH = 52 + lessonLines.length * 26 + 18;
-        const H = headH + heroH + statsH + extraH + quoteH + decH + lessonH + 20 * 6 + 70;
+        const topH = 128 + 30 + headLines.length * 50 + deckLines.length * 27 + 46;
+        const bodyH = bodyLines.length * 29 + 30 + 46 + quoteLines.length * 25 + 20;
+        const sideH = 210 + 30 + 250 + 30 + 46 + notable.length * 46 + 10;
+        const lessonH = 50 + lessonLines.length * 24 + 16;
+        const H = topH + Math.max(bodyH, sideH) + 24 + lessonH + 70;
         cv.width = W; cv.height = H;
 
-        // --- 종이 & 테두리 ---
-        ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4; ctx.strokeRect(20, 20, W - 40, H - 40);
-        ctx.lineWidth = 1.5; ctx.strokeRect(28, 28, W - 56, H - 56);
+        // --- 종이 ---
+        ctx.fillStyle = '#f8f5ec'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.strokeRect(18, 18, W - 36, H - 36);
 
         // --- 제호 ---
-        ctx.fillStyle = '#b91c1c'; roundRect(ctx, pad, 46, 98, 42, 8); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = `900 22px ${F}`; ctx.fillText('호 외', pad + 24, 74);
-        ctx.fillStyle = '#0f172a'; ctx.font = `900 38px ${F}`; ctx.fillText('과학기술일보', pad + 118, 80);
-        ctx.fillStyle = '#475569'; ctx.font = `700 15px ${F}`;
-        const ds = `${endYear}년 발행 · 제1면 · 강릉제일고 지국`;
-        ctx.fillText(ds, W - pad - ctx.measureText(ds).width, 76);
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(pad, 102, cw, 4); ctx.fillRect(pad, 110, cw, 1.5);
+        ctx.fillStyle = '#b91c1c'; roundRect(ctx, pad, 40, 86, 54, 6); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = `900 26px ${SERIF}`; ctx.textAlign = 'center'; ctx.fillText('號外', pad + 43, 77);
+        ctx.fillStyle = '#0f172a'; ctx.font = `900 46px ${SERIF}`; ctx.fillText('과학기술일보', W / 2, 84); ctx.textAlign = 'left';
+        ctx.font = `700 13.5px ${F}`; ctx.fillStyle = '#475569';
+        const meta = `${art.dateStr} · 호외 · 강릉제일고 지국`;
+        ctx.textAlign = 'right'; ctx.fillText(meta, W - pad, 62); ctx.fillText('THE SCIENCE & TECH DAILY', W - pad, 82); ctx.textAlign = 'left';
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(pad, 106, cw, 3.5); ctx.fillRect(pad, 113, cw, 1);
 
         // --- 머리기사 ---
-        let y = 146;
-        ctx.fillStyle = fail ? '#b91c1c' : '#1d4ed8'; ctx.font = `900 18px ${F}`; ctx.fillText(kicker, pad, y);
-        ctx.fillStyle = '#0f172a'; ctx.font = `900 36px ${F}`;
-        headLines.forEach((ln, i) => ctx.fillText(ln, pad, y + 46 + i * 46));
-        y += 46 + (headLines.length - 1) * 46 + 32;
-        ctx.fillStyle = '#475569'; ctx.font = `700 16px ${F}`;
-        ctx.fillText(`${o.icon} ${o.name} · 결재 ${survived}/${MAX_TURNS}안건 · 🗳️ 최종 지지율 ${approval}% · 윤리 금지선 위반 ${redLineCount}회`, pad, y);
-        y = headH;
+        let y = 148;
+        ctx.fillStyle = fail ? '#b91c1c' : '#1d4ed8'; ctx.font = `900 18px ${F}`; ctx.fillText(art.kicker, pad, y);
+        y += 46;
+        ctx.fillStyle = '#0b1220'; ctx.font = `900 40px ${SERIF}`;
+        headLines.forEach((ln, i) => ctx.fillText(ln, pad, y + i * 50));
+        y += (headLines.length - 1) * 50 + 36;
+        ctx.fillStyle = '#334155'; ctx.font = `700 19px ${F}`;
+        deckLines.forEach((ln, i) => ctx.fillText(ln, pad, y + i * 27));
+        y = topH - 16;
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(pad, y, cw, 1);
 
-        // --- 본문 박스 ---
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
-        roundRect(ctx, pad, y, cw, heroH, 14); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = e.color || '#6366f1'; roundRect(ctx, pad + 18, y + 18, 170, heroH - 36, 12); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-        ctx.font = `900 15px ${F}`; ctx.fillText(`ENDING · ${e.rank}`, pad + 103, y + 52);
-        ctx.font = `70px ${F}`; ctx.fillText(e.icon, pad + 103, y + 135);
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#0f172a'; ctx.font = `900 20px ${F}`; ctx.fillText('▶ 임기 결산 기사', pad + 210, y + 46);
-        ctx.fillStyle = '#334155'; ctx.font = `600 18px ${F}`;
-        descLines.forEach((ln, i) => ctx.fillText(ln, pad + 210, y + 82 + i * 29));
-        y += heroH + 20;
-
-        // --- 공식 도장 (노벨·전설) / 연습 표시 ---
-        const stamp = (txt1, txt2, col, bg) => {
-            ctx.save(); ctx.translate(W - pad - 58, 178); ctx.rotate(-0.16);
-            ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 50, 0, Math.PI * 2);
+        // 도장
+        const stamp = (t1, t2, col, bg) => {
+            ctx.save(); ctx.translate(W - pad - 52, 196); ctx.rotate(-0.16);
+            ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2);
             ctx.fillStyle = bg; ctx.fill(); ctx.stroke();
             ctx.fillStyle = col; ctx.font = `900 15px ${F}`; ctx.textAlign = 'center';
-            ctx.fillText(txt1, 0, -2); ctx.fillText(txt2, 0, 20); ctx.restore(); ctx.textAlign = 'left';
+            ctx.fillText(t1, 0, -2); ctx.fillText(t2, 0, 20); ctx.restore(); ctx.textAlign = 'left';
         };
-        if (isPractice) stamp('🧪 연습', '모드 기록', '#64748b', 'rgba(241,245,249,0.9)');
-        else if (lastEndInfo.id === 'legend') stamp('★ 전설 ★', '공식 인증', '#b45309', 'rgba(254,243,199,0.9)');
-        else if (lastEndInfo.id === 'nobel') stamp('★ 노벨상 ★', '공식 인증', '#b45309', 'rgba(254,243,199,0.9)');
+        if (isPractice) stamp('🧪 연습', '모드 기록', '#64748b', 'rgba(241,245,249,0.92)');
+        else if (lastEndInfo.id === 'legend') stamp('★ 전설 ★', '공식 인증', '#b45309', 'rgba(254,243,199,0.92)');
+        else if (lastEndInfo.id === 'nobel') stamp('★ 노벨상 ★', '공식 인증', '#b45309', 'rgba(254,243,199,0.92)');
 
-        // --- 4대 지표 ---
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1';
-        roundRect(ctx, pad, y, cw, statsH, 14); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.font = `900 18px ${F}`;
-        ctx.fillText(`📊 최종 4대 국정 지표 (노란 띠: 노벨상 황금 균형 ${DIFF.GOLD_MIN}~${DIFF.GOLD_MAX}%)`, pad + 20, y + 34);
-        const colW = (cw - 60) / 2;
+        // --- 본문 (왼쪽) ---
+        const top = topH + 8;
+        let by = top + 8;
+        ctx.fillStyle = '#1f2937'; ctx.font = `500 17.5px ${F}`;
+        bodyLines.forEach(ln => { if (ln) ctx.fillText(ln, pad, by + 18); by += 29; });
+        by += 16;
+        // 시민 인터뷰
+        ctx.fillStyle = '#fff7ed'; roundRect(ctx, pad, by, leftW, 46 + quoteLines.length * 25, 10); ctx.fill();
+        ctx.fillStyle = '#9a3412'; ctx.font = `900 16px ${F}`; ctx.fillText('🎤 거리의 목소리', pad + 15, by + 28);
+        ctx.fillStyle = '#431407'; ctx.font = `600 15.5px ${F}`;
+        quoteLines.forEach((ln, i) => ctx.fillText(ln, pad + 15, by + 56 + i * 25));
+
+        // 세로 구분선
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(rightX - gap / 2, top, 1, Math.max(bodyH, sideH));
+
+        // --- 사이드 (오른쪽) ---
+        let sy = top + 4;
+        // 사진 자리
+        ctx.fillStyle = e.color || '#6366f1'; roundRect(ctx, rightX, sy, rightW, 170, 10); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.16)'; roundRect(ctx, rightX + 10, sy + 10, rightW - 20, 150, 8); ctx.fill();
+        ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `84px ${F}`; ctx.fillText(e.icon, rightX + rightW / 2, sy + 118);
+        ctx.font = `900 13px ${F}`; ctx.fillText(`ENDING · ${e.rank}`, rightX + rightW / 2, sy + 150); ctx.textAlign = 'left';
+        ctx.fillStyle = '#475569'; ctx.font = `600 13px ${F}`;
+        wrapWords(ctx, art.photo, rightW).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, rightX, sy + 192 + i * 18));
+        sy += 240;
+        // 성적표
+        ctx.fillStyle = '#0f172a'; ctx.font = `900 17px ${F}`; ctx.fillText('📊 임기 성적표', rightX, sy);
+        ctx.font = `600 12px ${F}`; ctx.fillStyle = '#92400e'; ctx.fillText(`노란 띠 = 노벨상 황금 균형 ${DIFF.GOLD_MIN}~${DIFF.GOLD_MAX}%`, rightX, sy + 20);
         const NEWS_COL = { tech: '#3b82f6', conv: '#d97706', env: '#059669', eth: '#8b5cf6' };
-        STAT_META.forEach((m, i) => {
-            const bx = pad + 20 + (i % 2) * (colW + 20), by = y + 56 + Math.floor(i / 2) * 50, v = stats[m.k];
-            ctx.fillStyle = '#334155'; ctx.font = `800 16px ${F}`; ctx.fillText(`${m.icon} ${m.full || m.name}`, bx, by + 14);
-            ctx.fillStyle = NEWS_COL[m.k]; ctx.textAlign = 'right'; ctx.fillText(`${v}%`, bx + colW, by + 14); ctx.textAlign = 'left';
-            ctx.fillStyle = '#e2e8f0'; roundRect(ctx, bx, by + 22, colW, 14, 7); ctx.fill();
-            ctx.fillStyle = 'rgba(245,180,0,0.35)'; ctx.fillRect(bx + colW * DIFF.GOLD_MIN / 100, by + 22, colW * (DIFF.GOLD_MAX - DIFF.GOLD_MIN) / 100, 14);
-            ctx.fillStyle = NEWS_COL[m.k]; roundRect(ctx, bx, by + 22, Math.max(8, colW * v / 100), 14, 7); ctx.fill();
+        const rowsS = [...STAT_META.map(m => ({ label: `${m.icon} ${m.full || m.name}`, v: stats[m.k], col: NEWS_COL[m.k], gold: true })),
+                       { label: '🗳️ 국민 지지율', v: approval, col: '#db2777', gold: false }];
+        rowsS.forEach((r, i) => {
+            const ry = sy + 46 + i * 40;
+            ctx.fillStyle = '#334155'; ctx.font = `800 14px ${F}`; ctx.fillText(r.label, rightX, ry);
+            ctx.fillStyle = r.col; ctx.textAlign = 'right'; ctx.fillText(`${r.v}%`, rightX + rightW, ry); ctx.textAlign = 'left';
+            ctx.fillStyle = '#e2e8f0'; roundRect(ctx, rightX, ry + 8, rightW, 11, 5.5); ctx.fill();
+            if (r.gold) { ctx.fillStyle = 'rgba(245,180,0,0.4)'; ctx.fillRect(rightX + rightW * DIFF.GOLD_MIN / 100, ry + 8, rightW * (DIFF.GOLD_MAX - DIFF.GOLD_MIN) / 100, 11); }
+            ctx.fillStyle = r.col; roundRect(ctx, rightX, ry + 8, Math.max(6, rightW * r.v / 100), 11, 5.5); ctx.fill();
         });
-        y += statsH + 20;
-
-        // --- 공약·댓글·일관성 ---
-        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1';
-        roundRect(ctx, pad, y, cw, extraH, 14); ctx.fill(); ctx.stroke();
-        const pl = pledges.map(id => { const p = PLEDGES.find(x => x.id === id); return `${p.icon}${p.name}(${p.check() ? '이행' : '실패'})`; }).join(' · ');
-        const bd = Object.keys(sectorBadges).length ? Object.keys(sectorBadges).map(s => `${SECTORS[s].icon}${SECTORS[s].name}`).join(', ') : '없음';
-        ctx.fillStyle = '#0f172a'; ctx.font = `700 16px ${F}`;
-        ctx.fillText(`📜 공약 점검: ${pl}`, pad + 20, y + 34);
-        ctx.fillText(`🔥 베스트 댓글 대응: 적절 ${bestRight}회 / 아쉬움 ${bestWrong}회   |   🎓 퀴즈 정답 ${quizCorrect}개`, pad + 20, y + 64);
-        ctx.fillText(`⭐ 일관성 배지: ${bd}   |   🤝 절충 ${compromiseCount}회   |   💰 남은 예산 ${budget}`, pad + 20, y + 94);
-        y += extraH + 20;
-
-        // --- 시민 반응 ---
-        ctx.fillStyle = '#fff7ed'; ctx.strokeStyle = '#fdba74';
-        roundRect(ctx, pad, y, cw, quoteH, 14); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#9a3412'; ctx.font = `900 18px ${F}`; ctx.fillText('🎤 거리의 시민 반응', pad + 20, y + 34);
-        ctx.fillStyle = '#431407'; ctx.font = `600 16px ${F}`;
-        quotes.forEach((q, i) => ctx.fillText(q, pad + 24, y + 66 + i * 30));
-        y += quoteH + 20;
-
-        // --- 주요 결정 ---
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1';
-        roundRect(ctx, pad, y, cw, decH, 14); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#0f172a'; ctx.font = `900 18px ${F}`; ctx.fillText('🗂️ 임기 주요 결정', pad + 20, y + 34);
+        sy += 46 + rowsS.length * 40 + 6;
+        // 타임라인
+        ctx.fillStyle = '#0f172a'; ctx.font = `900 17px ${F}`; ctx.fillText('🗂️ 임기 주요 결정', rightX, sy + 22);
+        sy += 40;
         const chMap = { A: '✅ 승인', R: '❌ 거절', C: '🤝 절충', T: '⏰ 지연' };
-        ctx.fillStyle = '#334155'; ctx.font = `600 16px ${F}`;
-        if (!notable.length) ctx.fillText('기록된 결정이 없어요.', pad + 24, y + 66);
+        if (!notable.length) { ctx.fillStyle = '#64748b'; ctx.font = `600 14px ${F}`; ctx.fillText('기록된 결정이 없어요.', rightX, sy + 16); }
         notable.forEach((t, i) => {
-            let line = `• [안건 ${t.turn}] ${t.local ? '🏔️ ' : ''}${t.icon} ${t.title}  ➔  ${chMap[t.choice] || ''}${t.redLine && t.choice === 'A' ? ' 🚨' : ''}`;
-            while (ctx.measureText(line).width > cw - 40 && line.length > 10) line = line.slice(0, -2);
-            ctx.fillText(line, pad + 24, y + 66 + i * 32);
+            const ty = sy + i * 46;
+            ctx.fillStyle = '#b91c1c'; ctx.font = `900 13px ${F}`; ctx.fillText(`${turnYear(t.turn)}년`, rightX, ty + 14);
+            ctx.fillStyle = '#334155'; ctx.font = `700 14px ${F}`;
+            let line = `${t.local ? '🏔️' : t.icon} ${t.title}`;
+            while (ctx.measureText(line).width > rightW - 60 && line.length > 6) line = line.slice(0, -2);
+            if (line !== `${t.local ? '🏔️' : t.icon} ${t.title}`) line += '…';
+            ctx.fillText(line, rightX + 52, ty + 14);
+            ctx.fillStyle = '#64748b'; ctx.font = `700 13px ${F}`;
+            ctx.fillText(`${chMap[t.choice] || ''}${t.redLine && t.choice === 'A' ? ' 🚨금지선' : ''}`, rightX + 52, ty + 33);
         });
-        y += decH + 20;
 
-        // --- 핵심 정리 ---
-        ctx.fillStyle = '#eff6ff'; ctx.strokeStyle = '#93c5fd';
-        roundRect(ctx, pad, y, cw, lessonH, 14); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1e3a8a'; ctx.font = `900 17px ${F}`; ctx.fillText('📘 통합과학 핵심 정리', pad + 20, y + 32);
-        ctx.font = `600 16px ${F}`;
-        lessonLines.forEach((ln, i) => ctx.fillText(ln, pad + 20, y + 60 + i * 26));
+        // --- 통합과학 핵심 정리 ---
+        let ly = top + Math.max(bodyH, sideH) + 20;
+        ctx.fillStyle = '#eff6ff'; ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 1.5;
+        roundRect(ctx, pad, ly, cw, lessonH, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1e3a8a'; ctx.font = `900 16px ${F}`; ctx.fillText('📘 통합과학 핵심 정리', pad + 18, ly + 30);
+        ctx.font = `600 15px ${F}`;
+        lessonLines.forEach((ln, i) => ctx.fillText(ln, pad + 18, ly + 56 + i * 24));
 
-        ctx.fillStyle = '#64748b'; ctx.font = `700 14px ${F}`;
-        ctx.fillText('2035 과학기술부 장관 시뮬레이터 · 강릉제일고 통합과학 (SSI & 과학 윤리)', pad, H - 40);
+        ctx.fillStyle = '#64748b'; ctx.font = `700 13px ${F}`;
+        ctx.fillText('※ 이 기사는 「2035 과학기술부 장관 시뮬레이터」 플레이 결과로 만들어진 가상 기사입니다. · 강릉제일고 통합과학', pad, H - 34);
 
-        // --- 미리보기 창 ---
         cv.toBlob(blob => {
             if (newsUrl) URL.revokeObjectURL(newsUrl);
             newsUrl = URL.createObjectURL(blob);
@@ -4437,6 +4624,7 @@
             playSfx('good');
         }, 'image/png');
     }
+
     function closeNewspaper() { document.getElementById('news-overlay').classList.remove('show'); }
 
     // ==========================================
@@ -4637,7 +4825,26 @@
                     <span class="gauge-delta" id="delta-${m.k}"></span>
                     <span class="g-preview" id="prev-${m.k}"></span>
                 </div>
-            </div>`).join('');
+            </div>`).join('') + `
+            <div class="gauge-card appr-card" id="gcard-appr">
+                <div class="gauge-top">
+                    <span class="g-icon" style="background:#fce7f3;">🗳️</span>
+                    <span class="g-name">국민 지지율</span>
+                    <span class="appr-val" id="val-appr">50<small>%</small></span>
+                </div>
+                <div class="mood" id="mood-appr">
+                    <span class="mood-face" id="moodface-appr">😐</span>
+                    <span class="mood-text" id="moodtext-appr">보통</span>
+                </div>
+                <div class="appr-track">
+                    <div class="appr-fill" id="bar-appr"></div>
+                    <div class="appr-tick" id="appr-tick" title="노벨상 기준"></div>
+                </div>
+                <div class="gauge-foot">
+                    <span class="gauge-delta" id="delta-appr"></span>
+                    <span class="appr-note">0%면 불신임 · ┃노벨 기준</span>
+                </div>
+            </div>`;
     }
 
     function startNewTerm() {
@@ -4668,6 +4875,7 @@
         resetV7();
         resetEndCounters();
         applyOriginStart();
+        resetPressure();
         document.getElementById('sns-panel').classList.remove('show');
 
         document.getElementById('screen-setup').style.display = 'none';
@@ -4828,7 +5036,8 @@
             if (d > 0) { del.style.color = 'var(--green)'; del.textContent = revealed ? `▲ +${d}` : arrowStr(d); }
             else if (d < 0) { del.style.color = '#e11d48'; del.textContent = revealed ? `▼ ${d}` : arrowStr(d); }
             else del.textContent = '';
-            if (band === 0) crisis.push(`${m.icon} ${m.full}이(가) 바닥나기 직전`);
+            if (band === 0) crisis.push(`${m.icon} ${m.full}이(가) 바닥나기 직전${chainWarning(m.k)}`);
+            else if (v < PRESSURE.chainLine && lowRun[m.k] > 0) crisis.push(`${m.icon} ${m.full} 취약${chainWarning(m.k)} — 한 번 더 방치하면 추가 악재!`);
             if (band === 4) crisis.push(v >= DIFF.OVERHEAT_LINE
                 ? `🔥 ${m.full} 과열! (${overheat[m.k] || 0}/${DIFF.OVERHEAT_TURNS}) 과열 상태로 결재를 ${DIFF.OVERHEAT_TURNS}번 마치면 임기 종료`
                 : `${m.icon} ${m.full}이(가) 폭주하기 직전`);
@@ -5161,6 +5370,7 @@
         selectedChoice = null;
         clearPreview();
         const extra = applyEffects(eff);
+        { const tl = timeline[timeline.length - 1]; if (tl && tl.kind === 'decision') { tl.d = { ...lastDeltas }; tl.id = c.id; } }
         const originNote = originDecisionBonus(c, choice, dirNow);
         registerProject(c, choice);
         const sectorMsg = applySector(c, choice);
@@ -5174,6 +5384,8 @@
         }
         changeApproval(op.appr);
         if (choice !== 'T') maybeBestComment(c);
+        const chainMsg = applyCrisisChain();
+        if (chainMsg) document.getElementById('news-bar').textContent += chainMsg;
         updateOverheat();
         renderGauges();
 
@@ -5224,6 +5436,7 @@
         // 💰 분기 예산 정산: 기본 + 지지율 + 세수 − 유지비 (모자라면 국채)
         const inc = reportIncome();
         const bondMsg = applyEffects({ bud: inc.total });
+        const brokeMsg = applyBrokePenalty();
         // 📜 공약 점검
         const pl = evaluatePledges();
 
@@ -5260,7 +5473,7 @@
             </div>
             <div class="report-sub">💰 예산 정산 <b>${sign(inc.total)}</b> → 현재 <b>${budget}</b>
                 <small>기본 +1 · 지지율 ${sign(inc.apprBonus)} · 세수 ${sign(inc.tax)} · 유지비 −${inc.upkeep}${inc.upkeep ? ` (${projectNames.slice(-3).join(', ')})` : ''}</small>
-                ${bondMsg ? `<div class="rep-warn">${bondMsg}</div>` : ''}</div>
+                ${bondMsg ? `<div class="rep-warn">${bondMsg}</div>` : ''}${brokeMsg ? `<div class="rep-warn">${brokeMsg}</div>` : ''}</div>
             <div class="report-sub">📜 공약 점검 ${pl.map(x => `<span class="pledge-chip ${x.ok ? 'ok' : 'bad'}">${x.p.icon} ${x.p.name} ${x.ok ? '✅ 이행 중 (지지율 +3)' : '⚠️ 위태 (지지율 −5)'}</span>`).join(' ')}</div>
             <div class="report-foot">
                 <span>⚖️ 황금 균형(${DIFF.GOLD_MIN}~${DIFF.GOLD_MAX}%) 지표: <b>${golden} / 4</b></span>
