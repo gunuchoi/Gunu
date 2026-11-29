@@ -258,7 +258,7 @@
             overflow: hidden;
         }
         .bar-gold-zone {
-            position: absolute; left: 36%; width: 27%; top: 0; bottom: 0;
+            position: absolute; left: 37%; width: 25%; top: 0; bottom: 0;
             background: rgba(245, 180, 0, 0.18);
             border-left: 2px dashed rgba(245, 180, 0, 0.8);
             border-right: 2px dashed rgba(245, 180, 0, 0.8);
@@ -902,6 +902,24 @@
         .news-box img { width: 100%; border-radius: 10px; display: block; border: 1px solid #e2e8f0; }
         .news-actions { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
         .news-tip { font-size: 0.82em; color: var(--sub); font-weight: 700; }
+        /* ===== v11: 출신 카드 · 명성 방패 ===== */
+        #origin-grid { grid-template-columns: repeat(4, 1fr); }
+        @media (max-width: 760px) { #origin-grid { grid-template-columns: 1fr 1fr; } }
+        .origin-card.ocard { text-align: left; align-items: flex-start; gap: 3px; }
+        .origin-card.ocard .origin-emo { align-self: center; }
+        .origin-card.ocard b { align-self: center; margin-bottom: 2px; }
+        .origin-card.ocard small { display: block; font-size: 0.72em; line-height: 1.38; }
+        .origin-card.ocard .o-good { color: #15803d; }
+        .origin-card.ocard .o-bad { color: #b45309; }
+        .origin-card.ocard .o-fame { color: #4338ca; font-weight: 800; }
+        .fame-banner { position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-140%);
+            width: min(560px, 92vw); background: linear-gradient(110deg, #312e81, #6d28d9); color: #fff;
+            border: 3px solid #fde047; border-radius: 20px; padding: 14px 18px; z-index: 260;
+            box-shadow: 0 16px 40px rgba(49,46,129,0.45); transition: transform 0.45s cubic-bezier(.2,1.4,.4,1);
+            display: flex; flex-direction: column; gap: 4px; text-align: center; }
+        .fame-banner b { color: #fde047; font-size: 1.05em; }
+        .fame-banner span { font-size: 0.92em; font-weight: 700; line-height: 1.45; }
+        .fame-banner.show { transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
@@ -941,7 +959,7 @@
                 </div>
                 <div class="rule-pill" style="background:#fef3c7;">
                     <b class="rt">🏆 히든 엔딩: 노벨 평화상</b>
-                    15안건 완주 + 4개 지표 모두 <b>36~63%</b> + <b>금지선 위반 0회</b> + <b>지지율 50% 이상</b>. 그리고 그보다 더 어려운 <b>🌟 전설의 히든 엔딩</b>도 있어요. <b>반에서 처음 달성하면 🎁 상품!</b> (엔딩 총 45종)
+                    15안건 완주 + 4개 지표 모두 <b>37~62%</b> + <b>금지선 위반 0회</b> + <b>지지율 53% 이상</b>. 그리고 그보다 더 어려운 <b>🌟 전설의 히든 엔딩</b>도 있어요. <b>반에서 처음 달성하면 🎁 상품!</b> (엔딩 총 45종)
                 </div>
                 <div class="rule-pill" style="background:#e0e7ff;">
                     <b class="rt">🙂 숫자 대신 '분위기'</b>
@@ -1175,7 +1193,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <div>
                     <div style="font-weight:900; font-size:1.15em;">🏆 노벨 평화상 명예의 전당</div>
-                    <div style="font-size:0.84em;">15안건 완주 + 4개 지표 모두 36~63% + 윤리 금지선 위반 0회 + 지지율 50% 이상</div>
+                    <div style="font-size:0.84em;">15안건 완주 + 4개 지표 모두 37~62% + 윤리 금지선 위반 0회 + 지지율 53% 이상</div>
                 </div>
                 <button class="filter-btn" style="background:#fff; color:#92400e;" onclick="fetchNobelHall()">🔄 명단 갱신</button>
             </div>
@@ -1229,6 +1247,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="fame-banner" id="fame-banner"></div>
 <div class="tour-shield" id="tour-shield" onclick="closeTour(true)"></div>
 <div class="tour-card" id="tour-card">
     <div class="tour-head"><span class="tour-step" id="tour-step">가이드 1 / 3</span><button class="ghost-btn" onclick="closeTour(true)">건너뛰기 ✕</button></div>
@@ -1266,7 +1285,7 @@
     //  - OVERHEAT_LINE / OVERHEAT_TURNS: 과열로 보는 수치 / 과열 상태로 몇 번 결재하면 끝나는지
     //  - HIGH_DAMP_FROM: 이 수치 이상인 지표는 오르는 양이 절반
     // ==========================================
-    const DIFF = { GOLD_MIN: 36, GOLD_MAX: 63, NOBEL_APPROVAL: 50, OVERHEAT_LINE: 90, OVERHEAT_TURNS: 2, HIGH_DAMP_FROM: 70 };
+    const DIFF = { GOLD_MIN: 37, GOLD_MAX: 62, NOBEL_APPROVAL: 53, OVERHEAT_LINE: 90, OVERHEAT_TURNS: 2, HIGH_DAMP_FROM: 70 };
 
     // 안전한 localStorage 래퍼 (구글 사이트 iframe 제한 환경에서도 오류 방지)
     function safeGetStorage(key, fallback) {
@@ -1814,15 +1833,15 @@
         nobel: {
             id: "nobel", rank: "S+ HIDDEN", color: "#fbbf24", icon: "🏆",
             title: "노벨 평화상: 황금 균형의 설계자",
-            condHint: "15턴 완주 + 4대 지표 모두 36~63% + 윤리 금지선 위반 0회",
-            desc: "놀라운 통찰력입니다! 기술 혁신, 시민 편의, 생태 보전, 과학 윤리의 4대 가치를 완벽한 황금 균형(36~63%) 속에 지켜냈으며 단 하나의 윤리 금지선도 어기지 않았습니다. 인류 공존의 모델을 제시한 공로로 노벨 평화상을 수상했습니다!",
+            condHint: "15턴 완주 + 4대 지표 모두 37~62% + 윤리 금지선 위반 0회 + 지지율 53% 이상",
+            desc: "놀라운 통찰력입니다! 기술 혁신, 시민 편의, 생태 보전, 과학 윤리의 4대 가치를 완벽한 황금 균형(37~62%) 속에 지켜냈으며 단 하나의 윤리 금지선도 어기지 않았습니다. 인류 공존의 모델을 제시한 공로로 노벨 평화상을 수상했습니다!",
             lesson: "개인적·사회적·윤리적 관점을 모두 균형 있게 고려하고 과학 윤리를 끝까지 지켜낸 최고의 의사결정입니다."
         },
         shadow_hero: {
             id: "shadow_hero", rank: "A- TWIST", color: "#a78bfa", icon: "🎭",
             title: "가면 쓴 영웅: 윤리의 그림자",
-            condHint: "15턴 완주 + 4대 지표 모두 36~63%, 단 윤리 금지선 1회 이상 위반",
-            desc: "겉보기에는 4대 지표를 36~63% 황금 균형으로 맞춘 완벽한 임기였습니다! 노벨 평화상 후보에 올랐지만, 퇴임 직전 '비밀리에 승인했던 비윤리적 안건'의 기밀 문서가 폭로되어 수상이 취소되었습니다.",
+            condHint: "15턴 완주 + 4대 지표 모두 37~62%, 단 윤리 금지선 1회 이상 위반",
+            desc: "겉보기에는 4대 지표를 37~62% 황금 균형으로 맞춘 완벽한 임기였습니다! 노벨 평화상 후보에 올랐지만, 퇴임 직전 '비밀리에 승인했던 비윤리적 안건'의 기밀 문서가 폭로되어 수상이 취소되었습니다.",
             lesson: "결과 수치만 좋아 보인다고 과정의 과학 윤리 위반이 정당화될 수는 없습니다. 금지선을 지키며 다시 노벨상에 도전해 보세요!"
         },
         tech_king: {
@@ -1857,8 +1876,8 @@
             id: "realist", rank: "B", color: "#94a3b8", icon: "🏛️",
             title: "무난한 현실주의 행정가",
             condHint: "15턴 완주 (특수 조건 외 일반 완주)",
-            desc: "큰 파국 없이 10년 임기를 안정적으로 완주하며 노련한 타협 능력을 보여주었습니다. 아쉽게도 4대 지표 황금 균형(36~63%)에는 조금 못 미쳐 노벨 평화상은 다음 기회에 노려야 합니다.",
-            lesson: "다양한 입장이 충돌하는 과학 사회적 쟁점(SSI)을 안정적으로 조율했습니다. 36~63% 황금 구간을 노려보세요!"
+            desc: "큰 파국 없이 10년 임기를 안정적으로 완주하며 노련한 타협 능력을 보여주었습니다. 아쉽게도 4대 지표 황금 균형(37~62%)에는 조금 못 미쳐 노벨 평화상은 다음 기회에 노려야 합니다.",
+            lesson: "다양한 입장이 충돌하는 과학 사회적 쟁점(SSI)을 안정적으로 조율했습니다. 37~62% 황금 구간을 노려보세요!"
         },
         compromise_master: {
             id: "compromise_master", rank: "A+", color: "#2dd4bf", icon: "🤝",
@@ -2196,7 +2215,7 @@
         }
     });
     ENDINGS.crisis_manager.condHint = "15안건 완주 + 위기 사건(악재) 4회 이상 + 모든 지표 30~70%";
-    ENDINGS.realist.desc = "큰 파국 없이 10년 임기를 안정적으로 완주하며 노련한 타협 능력을 보여주었습니다. 아쉽게도 4대 지표 황금 균형(36~63%)에는 조금 못 미쳐 노벨 평화상은 다음 기회에 노려야 합니다.";
+    ENDINGS.realist.desc = "큰 파국 없이 10년 임기를 안정적으로 완주하며 노련한 타협 능력을 보여주었습니다. 아쉽게도 4대 지표 황금 균형(37~62%)에는 조금 못 미쳐 노벨 평화상은 다음 기회에 노려야 합니다.";
 
     // 도감 표시 순서
     const DEX_ORDER = [
@@ -3264,6 +3283,7 @@
     // ---------- 지지율 ----------
     function changeApproval(d) {
         if (!d) return;
+        if (originRule().apprMult) d = Math.round(d * originRule().apprMult);   // 🎤 팬덤 효과
         if (d > 0 && approval >= 70) d = Math.ceil(d / 2);   // 지지율도 높을수록 더 오르기 어려움
         approval = Math.max(0, Math.min(100, approval + d));
         lastApprDelta += d;
@@ -3376,7 +3396,7 @@
         if (c.industry) industry++;
     }
     function reportIncome() {
-        const base = 1;
+        const base = 1 + (originRule().incomeBonus || 0);
         const apprBonus = approval >= 65 ? 1 : approval <= 35 ? -1 : 0;
         const tax = Math.floor(industry / 2);
         return { base, apprBonus, tax, upkeep, total: base + apprBonus + tax - upkeep };
@@ -3701,6 +3721,10 @@
         if (golden && approval >= DIFF.NOBEL_APPROVAL) return 'nobel';
         if (eventFlags.dec_alien === 0 && stats.eth >= 55 && redLineCount === 0 && approval >= 55) return 'first_contact';
 
+        // 🎭 출신별 영광 엔딩
+        const og = originGlory();
+        if (og) return og;
+
         // 특수 엔딩 (각자 다른 플레이 방식을 보상)
         if (nBadges >= 3) return 'consistency_master';
         if (bestRight >= R.factRight && bestWrong === 0 && approval >= R.factAppr) return 'factcheck';
@@ -3796,6 +3820,297 @@
             });
         } catch (e) { box.textContent = '전설의 전당을 불러오지 못했습니다.'; }
     }
+
+    // ==========================================
+    // 25. v11 — 🎭 출신(캐릭터)별 특성 · 명성 방패 · 직업 엔딩
+    // ==========================================
+    // 숫자만 바꾸면 밸런스 조정 가능
+    //  start : 시작 보정 (지표·예산·지지율)
+    //  mult  : 결정 효과 배율 (pos = 오를 때, neg = 내릴 때)
+    //  shield: 명성 방패 — 이 해임 조건이 처음 터지는 순간 1회 구제
+    //  ironic: 명성까지 쓰고 또 무너지면 나오는 '역설 엔딩'
+    //  glory : 출신만의 영광 엔딩 조건
+    const FAME_RESTORE = 22;
+    const ORIGIN_RULES = {
+        scientist: {
+            start: { tech: 55 },
+            mult: { conv: { pos: 0.8 } },
+            quizAppr: 4,
+            shield: { on: 'tech_0', k: 'tech', msg: '🔬 세계 과학계가 과학자 출신 장관을 위해 공동 연구비를 보냈습니다! 기술 발전이 회복됩니다.' },
+            ironic: { on: 'tech_0', id: 'o_sci_fall' },
+            glory: { id: 'o_sci_glory', check: g => g.stats.tech >= 64 && g.quiz >= 1 && g.red === 0 }
+        },
+        statistic: {
+            start: { bud: -1 },
+            alwaysReveal: true,
+            shield: { on: 'approval_0', k: 'approval', msg: '📊 통계학자의 정밀한 여론 분석으로 민심 회복 전략을 찾았습니다! 지지율이 회복됩니다.' },
+            ironic: { on: 'approval_0', id: 'o_stat_fall' },
+            glory: { id: 'o_stat_glory', check: g => g.spread <= 35 && g.appr >= 55 }
+        },
+        activist: {
+            start: {},
+            mult: { env: { neg: 0.6 }, tech: { pos: 0.7 } },
+            dirAppr: { protect: 2, develop: -2 },
+            shield: { on: 'env_0', k: 'env', msg: '🌿 환경운동가 시절의 명성으로 국제 환경기금이 들어왔습니다! 생태 환경이 회복됩니다.' },
+            ironic: { on: 'env_0', id: 'o_act_fall' },
+            glory: { id: 'o_act_glory', check: g => g.stats.env >= 66 && g.appr >= 50 }
+        },
+        ceo: {
+            start: { bud: 3, eth: 40 },
+            mult: { eth: { neg: 1.3 } },
+            incomeBonus: 1,
+            shield: { on: 'debt_fail', k: 'bond', msg: '💼 CEO 시절 인맥으로 대규모 투자를 유치해 국채 하나를 갚았습니다!' },
+            ironic: { on: 'debt_fail', id: 'o_ceo_fall' },
+            glory: { id: 'o_ceo_glory', check: g => g.budget >= 5 && g.stats.conv >= 45 && g.bonds === 0 }
+        },
+        civic: {
+            start: { eth: 55, bud: -1 },
+            compromiseAppr: 3,
+            shield: { on: 'eth_0', k: 'eth', msg: '🗳️ 시민운동가 시절의 동료들이 광장에 모여 장관을 믿어 주었습니다! 시민 신뢰가 회복됩니다.' },
+            ironic: { on: 'eth_0', id: 'o_civic_fall' },
+            glory: { id: 'o_civic_glory', check: g => g.comp >= 3 && g.stats.eth >= 55 }
+        },
+        local: {
+            start: {},
+            localAppr: 3, otherAppr: -1,
+            shield: { on: 'conv_0', k: 'conv', msg: '🌊 강릉 상인회와 이웃들이 발 벗고 나섰습니다! 생활 편의가 회복됩니다.' },
+            ironic: { on: 'conv_0', id: 'o_local_fall' },
+            glory: { id: 'o_local_glory', check: g => g.appr >= 90 && g.stats.eth >= 55 }
+        },
+        celeb: {
+            start: { appr: 65, bud: -1 },
+            apprMult: 1.5,
+            expertExtra: 1,
+            shield: { on: 'approval_0', k: 'approval', msg: '🎤 팬클럽이 총출동해 응원 캠페인을 벌였습니다! 지지율이 회복됩니다.' },
+            ironic: { on: 'approval_0', id: 'o_celeb_fall' },
+            glory: { id: 'o_celeb_glory', check: g => g.appr >= 90 && g.stats.eth >= 60 }
+        },
+        doctor: {
+            start: { eth: 55 },
+            redlineLimit: 2,
+            redlineReject: { eth: 4, appr: 3 },
+            shield: { on: 'eth_0', k: 'eth', msg: '🩺 의사 시절 치료했던 환자들이 장관을 지지하고 나섰습니다! 시민 신뢰가 회복됩니다.' },
+            ironic: { on: 'redline_out', id: 'o_doc_fall' },
+            glory: { id: 'o_doc_glory', check: g => g.red === 0 && g.stats.eth >= 75 && g.appr >= 70 }
+        }
+    };
+
+    const ORIGINS_V11 = [
+        { id: 'scientist', icon: '🔬', name: '과학자 출신',
+          good: '전문가 자문 무료 · 과학 퀴즈 정답마다 지지율 +4 · 기술 55%로 시작',
+          bad: '생활 편의 정책 효과 ×0.8 (대중 감각 부족)', fame: '기술 0% 위기 1회 구제' },
+        { id: 'statistic', icon: '📊', name: '통계학자 출신',
+          good: '4대 지표 정확한 수치가 항상 보임 · 여론조사 무료',
+          bad: '예산 1 적게 시작', fame: '지지율 0% 위기 1회 구제' },
+        { id: 'activist', icon: '🌿', name: '환경운동가 출신',
+          good: '환경 피해 ×0.6으로 줄어듦 · 보호 결정 시 지지율 +2',
+          bad: '기술 상승 ×0.7 · 개발 결정 시 지지층 반발(지지율 −2)', fame: '환경 0% 위기 1회 구제' },
+        { id: 'ceo', icon: '💼', name: '기업 CEO 출신',
+          good: '예산 6으로 시작 · 보고서마다 수입 +1',
+          bad: '신뢰 40%로 시작 · 신뢰 하락 ×1.3 (재벌 의혹)', fame: '국채 파산 위기 1회 구제' },
+        { id: 'civic', icon: '🗳️', name: '시민운동가 출신',
+          good: '절충안 💰1 · 절충 시 지지율 +3 · 신뢰 55%로 시작',
+          bad: '예산 1 적게 시작', fame: '신뢰 0% 위기 1회 구제' },
+        { id: 'local', icon: '🌊', name: '강릉 토박이 출신',
+          good: '강릉 현안 결재 시 신뢰 +5 · 지지율 +3',
+          bad: '강릉 외 안건마다 지지율 −1 (지역 편중 비판)', fame: '생활 편의 0% 위기 1회 구제' },
+        { id: 'celeb', icon: '🎤', name: '톱스타 연예인 출신',
+          good: '지지율 65%로 시작 · 지지율 변화가 ×1.5 (팬덤 효과)',
+          bad: '떨어질 때도 ×1.5 · 예산 1 적게 · 전문가 자문 비용 +1', fame: '지지율 0% 위기 1회 구제' },
+        { id: 'doctor', icon: '🩺', name: '의사 출신',
+          good: '윤리 금지선 안건 거절 시 신뢰 +4·지지율 +3 · 신뢰 55%로 시작',
+          bad: '금지선 2번 위반하면 즉시 해임 (히포크라테스 선서)', fame: '신뢰 0% 위기 1회 구제' }
+    ];
+    ORIGINS.length = 0;
+    ORIGINS_V11.forEach(o => ORIGINS.push({ ...o, perk: o.good }));
+
+    let fameUsed = false;
+    function originRule() { return ORIGIN_RULES[originId] || {}; }
+
+    // 시작 보정
+    function applyOriginStart() {
+        fameUsed = false;
+        const s = originRule().start || {};
+        ['tech', 'conv', 'env', 'eth'].forEach(k => { if (s[k] !== undefined) stats[k] = s[k]; });
+        if (s.bud) budget = Math.max(0, budget + s.bud);
+        if (s.appr) approval = s.appr;
+        lastReportStats = { ...stats };
+    }
+
+    // 결정 효과 배율
+    function originAdjust(eff) {
+        const m = originRule().mult;
+        if (!m) return eff;
+        const e = { ...eff };
+        Object.entries(m).forEach(([k, r]) => {
+            const d = e[k] || 0;
+            if (d > 0 && r.pos) e[k] = Math.round(d * r.pos);
+            if (d < 0 && r.neg) e[k] = Math.round(d * r.neg);
+        });
+        return e;
+    }
+
+    // 결재 직후 출신 효과 (지지율·신뢰 보너스)
+    function originDecisionBonus(c, choice, dir) {
+        const R = originRule();
+        if (choice === 'T') return '';
+        let note = '';
+        if (R.dirAppr && R.dirAppr[dir]) {
+            changeApproval(R.dirAppr[dir]);
+            note = R.dirAppr[dir] > 0 ? ' (🌿 환경운동가 지지층 결집)' : ' (🌿 지지층 반발: "변절했다!")';
+        }
+        if (R.compromiseAppr && choice === 'C') { changeApproval(R.compromiseAppr); note = ' (🗳️ 시민운동가다운 공론화에 박수)'; }
+        if (R.localAppr) {
+            if (c.local) changeApproval(R.localAppr);
+            else changeApproval(R.otherAppr);
+        }
+        if (R.redlineReject && c.redLine && choice === 'R') {
+            stats.eth = Math.min(100, stats.eth + R.redlineReject.eth);
+            lastDeltas.eth = (lastDeltas.eth || 0) + R.redlineReject.eth;
+            changeApproval(R.redlineReject.appr);
+            note = ' (🩺 의사 출신 장관의 생명윤리 원칙에 신뢰 상승)';
+        }
+        return note;
+    }
+
+    // 해임 판정 직전: 명성 방패 → 역설 엔딩
+    function originFailHook(fail) {
+        const R = originRule();
+        if (!fail || !R.shield) return fail;
+        if (fail === R.shield.on && !fameUsed) {
+            fameUsed = true;
+            const k = R.shield.k;
+            if (k === 'approval') { approval = FAME_RESTORE; noConfidenceFired = false; }
+            else if (k === 'bond') bondCount = MAX_BONDS - 1;
+            else { stats[k] = FAME_RESTORE; overheat[k] = 0; }
+            timeline.push({ kind: 'event', icon: '🛡️', title: '명성 방패 발동', note: R.shield.msg });
+            showFameBanner(R.shield.msg);
+            updateOriginHud();
+            renderGauges(); renderApproval();
+            return null;
+        }
+        if (fail === R.ironic.on) return R.ironic.id;
+        return fail;
+    }
+    function showFameBanner(msg) {
+        const el = document.getElementById('fame-banner');
+        if (!el) return;
+        el.innerHTML = `<b>🛡️ 명성 방패 발동! (1회용)</b><span>${msg}</span>`;
+        el.classList.add('show');
+        playSfx('nobel');
+        clearTimeout(showFameBanner.t);
+        showFameBanner.t = setTimeout(() => el.classList.remove('show'), 5200);
+    }
+    function updateOriginHud() {
+        const o = ORIGINS.find(x => x.id === originId);
+        const el = document.getElementById('hud-origin');
+        if (!o || !el) return;
+        el.textContent = `${o.icon} ${o.name} · ${fameChip()}`;
+        el.title = `✅ ${o.good}\n⚠️ ${o.bad}\n🛡️ 명성: ${o.fame}`;
+    }
+    function fameChip() {
+        const o = ORIGINS.find(x => x.id === originId);
+        if (!o) return '';
+        return fameUsed ? '🛡️ 명성 소진' : `🛡️ 명성 대기: ${o.fame.replace(' 위기 1회 구제', '')}`;
+    }
+
+    // 영광 엔딩 판정
+    function originGlory() {
+        const R = originRule();
+        if (!R.glory) return null;
+        const keys = ['tech', 'conv', 'env', 'eth'];
+        const vals = keys.map(k => stats[k]);
+        const g = { stats, appr: approval, budget, bonds: bondCount, red: redLineCount, quiz: quizCorrect,
+                    comp: compromiseCount, spread: Math.max(...vals) - Math.min(...vals) };
+        return R.glory.check(g) ? R.glory.id : null;
+    }
+
+    // 노벨상·전설 이름에 출신 붙이기
+    function endingTitle(id) {
+        const e = ENDINGS[id];
+        const o = ORIGINS.find(x => x.id === originId);
+        if (!o) return e.title;
+        const who = o.name.replace(' 출신', '');
+        if (id === 'nobel') return `${o.icon} ${who} 출신 장관, 노벨 평화상 수상: 황금 균형의 설계자`;
+        if (id === 'legend') return `${o.icon} ${who} 출신 전설: 완벽한 과학 시민`;
+        return e.title;
+    }
+
+    // ---------- 직업 엔딩 16종 ----------
+    const ORIGIN_ENDINGS = {
+        o_sci_glory: { rank: 'A', color: '#2563eb', icon: '🚀', title: '과학자 출신 장관: 과학 강국의 설계자',
+            condHint: '🔬 과학자 출신 · 완주 + 기술 64% 이상 + 과학 퀴즈 1개 이상 정답 + 금지선 위반 0회',
+            desc: '실험실에서 다져 온 과학적 사고로 10년간 기술 강국의 기틀을 놓았습니다. 그러면서도 윤리의 선은 한 번도 넘지 않아 "과학자다운 장관"이라는 평가를 받았습니다.',
+            lesson: '과학 전문성은 정책의 큰 힘이지만, 그 힘은 윤리적 책임과 함께할 때 사회의 신뢰를 얻습니다.' },
+        o_sci_fall: { rank: 'FAIL', color: '#ef4444', icon: '🔌', title: '꺼져 버린 실험실: 과학자 장관의 역설',
+            condHint: '🔬 과학자 출신 · 명성 방패를 쓰고도 기술 발전 0% 도달',
+            desc: '과학자 출신 장관의 임기에 오히려 연구소들이 하나둘 문을 닫았습니다. 세계 과학계의 지원마저 허무하게 소진되자, 장관은 "실험실 불을 끈 과학자"로 기억되고 말았습니다.',
+            lesson: '전문가라는 이름만으로 좋은 결과가 보장되지는 않습니다. 결정 하나하나가 그 분야에 미치는 영향을 꾸준히 살펴야 합니다.' },
+        o_stat_glory: { rank: 'A', color: '#0891b2', icon: '📈', title: '통계학자 출신 장관: 오차범위 0의 국정',
+            condHint: '📊 통계학자 출신 · 완주 + 네 지표 차이 35%p 이하 + 지지율 55% 이상',
+            desc: '모든 결정을 데이터로 검증하며 네 가지 가치를 고르게 관리했습니다. 국민들은 "숫자로 말하고 숫자로 증명한 장관"이라며 높은 지지를 보냈습니다.',
+            lesson: '근거 기반 정책은 감이 아니라 자료와 증거에 기대어 결정하는 것입니다. 측정할 수 있어야 관리할 수 있습니다.' },
+        o_stat_fall: { rank: 'FAIL', color: '#ef4444', icon: '📉', title: '예측 실패: 여론을 읽지 못한 통계학자',
+            condHint: '📊 통계학자 출신 · 명성 방패를 쓰고도 지지율 0% 도달',
+            desc: '모든 수치를 손에 쥐고 있었지만 정작 사람들의 마음은 읽지 못했습니다. "데이터는 완벽했는데 민심은 0%"라는 역설적인 기사가 1면을 장식했습니다.',
+            lesson: '숫자는 현실의 일부만 보여 줍니다. 데이터 뒤에 있는 사람들의 경험과 감정을 함께 살펴야 합니다.' },
+        o_act_glory: { rank: 'A', color: '#16a34a', icon: '🌏', title: '환경운동가 출신 장관: 푸른 약속을 지키다',
+            condHint: '🌿 환경운동가 출신 · 완주 + 생태 환경 66% 이상 + 지지율 50% 이상',
+            desc: '거리에서 외치던 환경 보호의 약속을 장관이 되어서도 지켜 냈습니다. 개발 압력 속에서도 숲과 바다를 지켜 낸 10년은 환경 정책의 교과서가 되었습니다.',
+            lesson: '환경 보전은 미래 세대에 대한 책임입니다. 신념을 지키면서도 시민의 지지를 얻는 설득이 함께 필요합니다.' },
+        o_act_fall: { rank: 'FAIL', color: '#ef4444', icon: '🥀', title: '배신당한 숲: 환경운동가 장관의 역설',
+            condHint: '🌿 환경운동가 출신 · 명성 방패를 쓰고도 생태 환경 0% 도달',
+            desc: '환경운동가 출신 장관의 임기에 생태계가 무너졌습니다. 국제 환경기금마저 소진되자 옛 동료들은 "우리가 알던 그 사람이 아니다"라며 등을 돌렸습니다.',
+            lesson: '한 번의 큰 결정보다 작은 결정들이 쌓여 결과를 만듭니다. 신념과 실제 선택이 어긋나지 않았는지 늘 돌아봐야 합니다.' },
+        o_ceo_glory: { rank: 'A', color: '#ca8a04', icon: '🏦', title: '기업 CEO 출신 장관: 흑자 국가의 경영자',
+            condHint: '💼 CEO 출신 · 완주 + 남은 예산 5 이상 + 생활 편의 45% 이상 + 국채 0회',
+            desc: '기업을 이끌던 경영 감각으로 나라 살림을 흑자로 만들면서도 시민의 생활을 챙겼습니다. "빚 없이 편리한 나라"를 만든 장관으로 평가받았습니다.',
+            lesson: '한정된 자원을 효율적으로 배분하는 것도 과학기술 정책의 핵심입니다. 단, 효율이 윤리를 앞지르지 않도록 균형이 필요합니다.' },
+        o_ceo_fall: { rank: 'FAIL', color: '#ef4444', icon: '💸', title: '부도난 CEO: 나라 살림도 파산',
+            condHint: '💼 CEO 출신 · 명성 방패(투자 유치)를 쓰고도 국채 3회 발행',
+            desc: '경영의 귀재라던 CEO 출신 장관이 나라 곳간을 바닥냈습니다. 마지막 투자 유치로 버텼지만 결국 "기업은 살렸어도 나라 살림은 못 살렸다"는 평가와 함께 물러났습니다.',
+            lesson: '공공 재정은 기업 경영과 다릅니다. 당장의 성과보다 지속 가능한 재정 운영이 중요합니다.' },
+        o_civic_glory: { rank: 'A', color: '#7c3aed', icon: '🗣️', title: '시민운동가 출신 장관: 광장의 장관',
+            condHint: '🗳️ 시민운동가 출신 · 완주 + 절충안 3회 이상 + 시민 신뢰 55% 이상',
+            desc: '어려운 안건일수록 시민들을 공론장으로 불러 함께 답을 찾았습니다. 숙의 민주주의를 과학기술 정책에 뿌리내린 장관으로 기억됩니다.',
+            lesson: '과학기술의 사회적 쟁점(SSI)은 전문가만의 문제가 아닙니다. 시민 참여는 결정의 정당성과 신뢰를 높입니다.' },
+        o_civic_fall: { rank: 'FAIL', color: '#ef4444', icon: '🪧', title: '광장이 등을 돌렸다: 시민운동가의 역설',
+            condHint: '🗳️ 시민운동가 출신 · 명성 방패를 쓰고도 시민 신뢰 0% 도달',
+            desc: '시민의 편에 서겠다던 시민운동가 출신 장관이 시민의 신뢰를 모두 잃었습니다. 한때 함께 촛불을 들던 동료들이 이번엔 장관 퇴진 집회를 열었습니다.',
+            lesson: '신뢰는 쌓기는 어렵고 잃기는 쉽습니다. 과정의 투명성과 일관성이 신뢰를 지키는 길입니다.' },
+        o_local_glory: { rank: 'A', color: '#0d9488', icon: '🏔️', title: '강릉 토박이 출신 장관: 강릉이 낳은 장관',
+            condHint: '🌊 강릉 토박이 출신 · 완주 + 지지율 90% 이상 + 시민 신뢰 55% 이상',
+            desc: '고향 강릉의 현안을 누구보다 잘 알았고, 나라 전체의 안건도 성실하게 챙겼습니다. 경포 해변에는 "강릉이 낳은 장관"이라는 현수막이 걸렸습니다.',
+            lesson: '지역 문제를 잘 아는 것은 큰 강점입니다. 지역의 목소리와 전체의 이익을 함께 고려하는 시각이 필요합니다.' },
+        o_local_fall: { rank: 'FAIL', color: '#ef4444', icon: '🚪', title: '고향이 등 돌린 토박이 장관',
+            condHint: '🌊 강릉 토박이 출신 · 명성 방패를 쓰고도 생활 편의 0% 도달',
+            desc: '강릉 상인회와 이웃들까지 나서서 도왔지만, 시민들의 생활은 끝내 무너졌습니다. 고향 사람들조차 "우리 동네 사람인 줄 알았는데…"라며 고개를 저었습니다.',
+            lesson: '가까운 사람들의 지지도 결과로 보답하지 않으면 오래가지 않습니다. 생활과 직결된 정책은 특히 세심해야 합니다.' },
+        o_celeb_glory: { rank: 'A', color: '#db2777', icon: '🌟', title: '톱스타 출신 장관: 팬덤을 넘어 신뢰로',
+            condHint: '🎤 연예인 출신 · 완주 + 지지율 90% 이상 + 시민 신뢰 60% 이상',
+            desc: '처음엔 "연예인이 무슨 장관이냐"는 비판도 받았지만, 10년 동안 신중한 결정으로 팬덤을 넘어 국민 전체의 신뢰를 얻었습니다. 퇴임식은 콘서트처럼 붐볐습니다.',
+            lesson: '인기는 출발점일 뿐입니다. 지속적인 신뢰는 책임 있는 결정과 투명한 소통에서 나옵니다.' },
+        o_celeb_fall: { rank: 'FAIL', color: '#ef4444', icon: '🎭', title: '무대에서 내려온 스타: 팬도 떠났다',
+            condHint: '🎤 연예인 출신 · 명성 방패(팬클럽)를 쓰고도 지지율 0% 도달',
+            desc: '팬클럽의 총동원 응원에도 불구하고 실망은 더 크게 번졌습니다. 인기가 컸던 만큼 추락도 빨랐고, 마지막 팬들마저 등을 돌렸습니다.',
+            lesson: '높은 인기는 기대도 높입니다. 여론에만 기대는 정책은 여론이 바뀌는 순간 무너질 수 있습니다.' },
+        o_doc_glory: { rank: 'A', color: '#059669', icon: '⚕️', title: '의사 출신 장관: 생명을 지킨 10년',
+            condHint: '🩺 의사 출신 · 완주 + 금지선 위반 0회 + 시민 신뢰 75% 이상 + 지지율 70% 이상',
+            desc: '"무엇보다 해를 끼치지 말라"는 의사의 원칙을 과학기술 정책에도 지켰습니다. 생명윤리의 선을 단 한 번도 넘지 않은 장관으로 의학 교과서에 이름이 올랐습니다.',
+            lesson: '생명과학 기술은 사람의 생명과 존엄에 직접 닿아 있습니다. 위험을 줄이고 존엄을 지키는 원칙이 먼저입니다.' },
+        o_doc_fall: { rank: 'FAIL', color: '#ef4444', icon: '💉', title: '선서를 어긴 의사: 생명윤리 청문회',
+            condHint: '🩺 의사 출신 · 윤리 금지선 2회 위반',
+            desc: '히포크라테스 선서를 했던 의사 출신 장관이 생명윤리의 금지선을 두 번이나 넘었습니다. 의사 단체마저 등을 돌렸고, 장관은 청문회 끝에 물러났습니다.',
+            lesson: '전문가일수록 더 높은 윤리 기준이 요구됩니다. 전문 지식은 책임과 함께 주어진 것입니다.' }
+    };
+    Object.entries(ORIGIN_ENDINGS).forEach(([id, e]) => { ENDINGS[id] = { id, ...e }; });
+    (function insertOriginDex() {
+        const glory = Object.keys(ORIGIN_ENDINGS).filter(id => id.endsWith('_glory'));
+        const fall = Object.keys(ORIGIN_ENDINGS).filter(id => id.endsWith('_fall'));
+        const at = DEX_ORDER.indexOf('consistency_master');
+        DEX_ORDER.splice(at, 0, ...glory);
+        DEX_ORDER.push(...fall);
+    })();
 
     // ==========================================
     // 20. v10 — 토스트 알림
@@ -3983,7 +4298,7 @@
 
         // --- 미리 줄 수 계산 ---
         const kicker = fail ? `[속보] ${endYear}년, 임기 도중 전격 퇴진` : `[특보] ${endYear}년, 10년 임기 완주`;
-        const headline = `${ministerName}, '${e.title}'`;
+        const headline = `${ministerName}, '${endingTitle(lastEndInfo.id)}'`;
         const stampOn = isPractice || lastEndInfo.id === 'legend' || lastEndInfo.id === 'nobel';
         ctx.font = `900 36px ${F}`; const headLines = wrapLines(ctx, headline, cw - (stampOn ? 130 : 0));
         ctx.font = `600 18px ${F}`; const descLines = wrapLines(ctx, e.desc, cw - 230);
@@ -4162,11 +4477,12 @@
 
     function costOf(tool) {
         if (tool === 'expert' && originId === 'scientist') return 0;
+        if (tool === 'expert' && originRule().expertExtra) return COST.expert + originRule().expertExtra;
         if (tool === 'poll' && originId === 'statistic') return 0;
         if (tool === 'compromise') return (originId === 'civic' ? 1 : COST.compromise) + Math.floor(compromiseCount / 2);   // 위원회 피로: 쓸수록 비싸짐
         return COST[tool];
     }
-    function isRevealed() { return isOpenMode || revealedThisTurn; }
+    function isRevealed() { return isOpenMode || revealedThisTurn || !!originRule().alwaysReveal; }
 
     // 이름 처리: 학번 숫자는 빼고 "OOO 장관님" / 비어 있으면 학교 이름으로
     function makeMinisterName(raw) {
@@ -4244,10 +4560,12 @@
 
     function buildOriginPicker() {
         document.getElementById('origin-grid').innerHTML = ORIGINS.map(o => `
-            <button class="origin-card" id="origin-${o.id}" onclick="pickOrigin('${o.id}')">
+            <button class="origin-card ocard" id="origin-${o.id}" onclick="pickOrigin('${o.id}')">
                 <span class="origin-emo">${o.icon}</span>
                 <b>${o.name}</b>
-                <small>${o.perk}</small>
+                <small class="o-good">✅ ${o.good}</small>
+                <small class="o-bad">⚠️ ${o.bad}</small>
+                <small class="o-fame">🛡️ 명성: ${o.fame}</small>
             </button>`).join('');
     }
     function pickOrigin(id) {
@@ -4311,7 +4629,7 @@
                     <span class="mood-text" id="moodtext-${m.k}"></span>
                 </div>
                 <div class="bar-track">
-                    <div class="bar-gold-zone" title="황금 균형 구간 (36~63%)"></div>
+                    <div class="bar-gold-zone" title="황금 균형 구간 (37~62%)"></div>
                     <div class="bar-fill" id="bar-${m.k}" style="background:${m.grad};"></div>
                     <div class="bar-ghost" id="ghost-${m.k}"></div>
                 </div>
@@ -4335,8 +4653,6 @@
 
         stats = { tech: 50, conv: 50, env: 50, eth: 50 };
         budget = START_BUDGET;
-        if (originId === 'activist') { stats.env = 60; stats.tech = 40; }
-        if (originId === 'ceo') { budget = 6; stats.eth = 40; }
 
         deck = buildRunDeck();
         turnIndex = 0; redLineCount = 0; currentChoices = {};
@@ -4351,6 +4667,7 @@
         pickUrgentTurns();
         resetV7();
         resetEndCounters();
+        applyOriginStart();
         document.getElementById('sns-panel').classList.remove('show');
 
         document.getElementById('screen-setup').style.display = 'none';
@@ -4358,7 +4675,7 @@
         document.getElementById('screen-play').style.display = 'block';
         document.getElementById('hud-practice').style.display = isPractice ? 'inline-block' : 'none';
         const o = ORIGINS.find(x => x.id === originId);
-        document.getElementById('hud-origin').textContent = `${o.icon} ${o.name}`;
+        updateOriginHud();
         lastDeltas = {};
         setNews(`📰 속보: ${o.name} ${ministerName}이 과학기술부 장관으로 취임했습니다! 첫 번째 안건을 결재해 주세요.`);
 
@@ -4445,13 +4762,13 @@
 
     // 카드에 보여 줄 효과: 과열 저항까지 반영
     function displayEff(c, ch) {
-        const e = { ...effFor(c, ch) };
+        const e = originAdjust({ ...effFor(c, ch) });
         STAT_META.forEach(m => { if ((e[m.k] || 0) > 0 && stats[m.k] >= DIFF.HIGH_DAMP_FROM) e[m.k] = Math.ceil(e[m.k] / 2); });
         return e;
     }
 
     function computeOutcome(effIn) {
-        const eff = { ...effIn };
+        const eff = originAdjust({ ...effIn });
         let nb = budget, bond = false;
         if (eff.bud) {
             nb = budget + eff.bud;
@@ -4577,7 +4894,7 @@
         document.getElementById('hud-report').textContent = isOpenMode ? '' : `📋 보고서까지 ${nextReport}안건`;
         const rl = document.getElementById('hud-redline');
         rl.className = 'pill ' + (redLineCount === 0 ? 'redline-ok' : 'redline-bad');
-        rl.textContent = redLineCount === 0 ? '🛡️ 윤리 금지선 준수 중' : `🚨 금지선 위반 ${redLineCount}회`;
+        rl.textContent = redLineCount === 0 ? '🛡️ 윤리 금지선 준수 중' : `🚨 금지선 위반 ${redLineCount}/${originRule().redlineLimit || 3}회`;
         document.getElementById('hud-streak').textContent =
             (streak === 2 && (lastChoice === 'A' || lastChoice === 'R'))
                 ? `⚠️ ${lastChoice === 'A' ? '승인' : '거절'} 2연속! 한 번 더 하면 역풍` : '';
@@ -4844,10 +5161,11 @@
         selectedChoice = null;
         clearPreview();
         const extra = applyEffects(eff);
+        const originNote = originDecisionBonus(c, choice, dirNow);
         registerProject(c, choice);
         const sectorMsg = applySector(c, choice);
         const lagMsg = applyDueLags();
-        setNews(`📰 속보: ${news}${extra}${lagMsg ? ' ' + lagMsg : ''}`);
+        setNews(`📰 속보: ${news}${originNote}${extra}${lagMsg ? ' ' + lagMsg : ''}`);
         // 💬 댓글 여론 → 지지율 + 신뢰 살짝 변화
         const op = showComments(c, choice, lastDeltas.eth || 0, sectorMsg);
         if (op.nudge) {
@@ -5068,7 +5386,7 @@
         if (!ev || eventPhase !== 'open') return;
         eventPhase = 'done';
         const correct = i === ev.ans;
-        if (correct) quizCorrect++;
+        if (correct) { quizCorrect++; if (originRule().quizAppr) changeApproval(originRule().quizAppr); }
         ev._label = correct ? '⭕ 정답' : '❌ 오답';
         ev.opts.forEach((_, j) => {
             const b = document.getElementById(`qopt-${j}`);
@@ -5323,14 +5641,15 @@
             showCelebration(`🎉 ${ministerName}, 노벨 평화상 수상!`, '명예의 전당에 이름이 올랐어요! 🏅');
         }
     }
-    function checkInstantFail() {
+    function checkInstantFail() { return originFailHook(baseInstantFail()); }
+    function baseInstantFail() {
         if (bondCount >= MAX_BONDS) return 'debt_fail';
         if (stats.eth <= 0) return 'eth_0';
         if (stats.env <= 0) return 'env_0';
         if (stats.conv <= 0) return 'conv_0';
         if (stats.tech <= 0) return 'tech_0';
         if (approval <= 0) return 'approval_0';
-        if (redLineCount >= 3) return 'redline_out';
+        if (redLineCount >= (originRule().redlineLimit || 3)) return 'redline_out';
         // 과열: 즉사 대신, 과열 상태로 결재를 연속으로 마치면 종료
         if ((overheat.tech || 0) >= DIFF.OVERHEAT_TURNS) return 'tech_100';
         if ((overheat.conv || 0) >= DIFF.OVERHEAT_TURNS) return 'conv_100';
@@ -5371,7 +5690,7 @@
 
         document.getElementById('end-head').style.background = `linear-gradient(120deg, ${e.color}, ${e.color}cc)`;
         document.getElementById('end-rank').textContent = `ENDING · ${e.rank}`;
-        document.getElementById('end-title').textContent = e.title;
+        document.getElementById('end-title').textContent = endingTitle(endingId);
         document.getElementById('end-icon').textContent = e.icon;
         document.getElementById('end-info').textContent =
             `${ministerName} (${ORIGINS.find(o => o.id === originId).icon} ${ORIGINS.find(o => o.id === originId).name}) · 결재 ${survivedTurns}/${MAX_TURNS} · 금지선 위반 ${redLineCount}회 · 절충 ${compromiseCount}회 · 사건 ${eventCount}회 · 퀴즈 정답 ${quizCorrect}개 · 남은 예산 💰${budget}`
@@ -5432,7 +5751,7 @@
                 await fetch(`${FB_BASE}/nobel_hall.json`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ classNum: playerClass, player: playerRaw, displayName: ministerName, stats: { ...stats }, timestamp: Date.now() })
+                    body: JSON.stringify({ classNum: playerClass, player: playerRaw, displayName: ministerName, origin: originId, stats: { ...stats }, timestamp: Date.now() })
                 });
                 safeSetStorage('ssi_2035_nobel_pushed', 'yes');
                 sync.textContent = '🏆 축하합니다! [노벨 평화상 명예의 전당]에 이름이 등재되었습니다!';
