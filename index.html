@@ -1029,7 +1029,7 @@
             </div>
             <div class="mode-row">
                 <button class="mode-card active" id="mode-class" onclick="setMode(false)">
-                    <span class="mode-emo">🏫</span><b>수업 모드</b><small>첫 판이 학급 통계에 기록돼요</small>
+                    <span class="mode-emo">🏫</span><b>수업 모드</b><small>모든 판이 학급 통계에 누적 기록돼요</small>
                 </button>
                 <button class="mode-card practice" id="mode-practice" onclick="setMode(true)">
                     <span class="mode-emo">🧪</span><b>연습 모드</b><small>통계·명예의 전당에 안 남아요</small>
@@ -4498,11 +4498,11 @@
             <div class="dash-card">
                 <div class="dash-title"><span>⚔️ 1학년 3반 vs 4반</span><span class="dash-sub"><b style="color:#2563eb;">3반</b> · <b style="color:#db2777;">4반</b></span></div>
                 <div class="vs-table">
-                    ${row(c3.n + '명', '참여 인원', c4.n + '명')}
+                    ${row(c3.n + '판', '누적 플레이', c4.n + '판')}
                     ${row(c3.surv, '10년 완주율', c4.surv)}
                     ${row(c3.appr, '평균 지지율', c4.appr)}
                     ${row(c3.clean, '윤리 금지선 준수율', c4.clean)}
-                    ${row(c3.honors + '명', '🏆노벨 · 🌟전설', c4.honors + '명')}
+                    ${row(c3.honors + '회', '🏆노벨 · 🌟전설', c4.honors + '회')}
                 </div>
             </div>
             <div class="dash-card">
@@ -6162,9 +6162,8 @@
             return;
         }
 
-        const already = safeGetStorage('ssi_2035_first_voted', '') === 'yes';
-        if (!already) {
-            sync.textContent = '📡 첫 번째 플레이 결과를 학급 통계에 기록하는 중...';
+        {   // 수업 모드는 모든 판을 누적 기록
+            sync.textContent = '📡 이번 플레이 결과를 학급 통계에 기록하는 중...';
             try {
                 await fetch(`${FB_BASE}/runs.json`, {
                     method: 'POST',
@@ -6177,13 +6176,10 @@
                         choices: currentChoices, timestamp: Date.now()
                     })
                 });
-                safeSetStorage('ssi_2035_first_voted', 'yes');
-                sync.textContent = '✅ 첫 플레이의 선택이 학급 딜레마 통계에 반영되었습니다!';
+                sync.textContent = '✅ 이번 플레이의 선택이 학급 딜레마 통계에 누적 반영되었습니다!';
             } catch (err) {
                 sync.textContent = '⚠️ 서버 연결이 원활하지 않아 내 기기 도감에만 저장되었습니다.';
             }
-        } else {
-            sync.textContent = '📚 엔딩 도감에 기록되었습니다! (학급 통계는 첫 플레이 기준으로 이미 집계 완료)';
         }
 
         if (endingId === 'nobel' && safeGetStorage('ssi_2035_nobel_pushed', '') === 'yes') {
@@ -6247,7 +6243,7 @@
         const legend = filtered.filter(r => r.endingId === 'legend').length;
         const clsLabel = statsFilterClass === 'all' ? '전체' : `1학년 ${statsFilterClass}반`;
         document.getElementById('stats-summary').innerHTML =
-            `📊 [${clsLabel}] 참여 <b>${total}명</b> · 10년 완주 <b>${surv}명</b> · 🏆 노벨 평화상 <b>${nobel}명</b> · 🌟 전설 <b>${legend}명</b>`;
+            `📊 [${clsLabel}] 누적 플레이 <b>${total}판</b> · 10년 완주 <b>${surv}판</b> · 🏆 노벨 평화상 <b>${nobel}회</b> · 🌟 전설 <b>${legend}회</b>`;
         renderStatsDash(filtered, clsLabel);
 
         const rows = CARDS.map(c => {
