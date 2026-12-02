@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화학 분수 활동지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 실험실 활동지 — 또렷하고 친절하게, 모둠이 함께 쓰는 도구
+   IDEA: 인쇄된 실험 노트 한 장, 지시약이 번지는 순간
+   PICTURE: 거꾸로 세운 둥근 플라스크 속으로 솟는 분수
+   COLOUR and TYPE: 흰 바탕, 먹색 글자, 마젠타 #d6246e, 경로 B는 BTB 파랑 #2b7fa8 / Do Hyeon + IBM Plex Sans KR
+   LAYOUT: 상단 마젠타 띠, 한 줄 칼럼 양식, 경로 선택 카드 두 장, 맨 끝 제출 영역 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141218);--ink:light-dark(#1a1720,#f1edf3);--soft:light-dark(#6b6472,#aaa2b0);--line:light-dark(#e3dde6,#34303a);--card:light-dark(#faf8fb,#1d1a22);--pink:#d6246e;--pinkS:light-dark(#fde7f0,#3a1526);--blue:#2b7fa8;--blueS:light-dark(#e3f1f8,#16303d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.top{background:var(--pink);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.topin{max-width:860px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:24px;align-items:center}
+.top h1{font-size:clamp(34px,6vw,50px);text-wrap:balance}
+.top p{margin:10px 0 0;opacity:.92;max-width:46ch}
+.top svg{width:100%;height:auto}
+main{max-width:860px;margin:auto;padding:8px max(5vw,16px) 64px}
+section{padding:28px 0;border-bottom:1px solid var(--line)}
+h2{font-size:28px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+h2 small{font:600 13px "IBM Plex Sans KR";color:var(--pink)}
+.lead{color:var(--soft);margin:0 0 16px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-weight:600;margin:16px 0 6px}
+.grid label{margin-top:0}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;font-size:16px;line-height:1.5;font-family:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:92px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,.route:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+.hint{font-weight:400;color:var(--soft);font-size:14px;display:block}
+/* 모둠원 */
+.mem{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1.3fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.mem b{font:22px "Do Hyeon";color:var(--pink);text-align:center}
+.x{min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--soft);font-size:20px;cursor:pointer}
+/* 경로 선택 */
+.routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.route{position:relative;display:block;margin:0;padding:18px 18px 16px;border:2px solid var(--line);border-radius:14px;cursor:pointer;background:var(--card);font-weight:400}
+.route input{position:absolute;opacity:0}
+.route h3{font-size:24px;margin-bottom:4px}
+.route .f{font:600 14px "IBM Plex Sans KR";color:var(--soft)}
+.route p{margin:8px 0 0;font-size:15px}
+.route[data-r=A]:has(input:checked){border-color:var(--pink);background:var(--pinkS)}
+.route[data-r=B]:has(input:checked){border-color:var(--blue);background:var(--blueS)}
+.route[data-r=A] h3{color:var(--pink)}.route[data-r=B] h3{color:var(--blue)}
+.tag{display:inline-block;font:600 13px "IBM Plex Sans KR";padding:2px 10px;border-radius:999px;color:#fff;margin-left:6px;vertical-align:middle}
+.tag.A{background:var(--pink)}.tag.B{background:var(--blue)}
+.wait{padding:18px;border-radius:12px;background:var(--card);color:var(--soft);text-align:center}
+.checks label{display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0;min-height:44px;padding:6px 12px;border-radius:10px;background:var(--card);cursor:pointer}
+.checks input{width:20px;height:20px;flex:none;accent-color:var(--pink)}
+.checks label:has(input:checked){background:var(--pinkS)}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin:8px 0}
+.mat{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:var(--card);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--pink);min-height:44px}
+.pct{font:28px "Do Hyeon";color:var(--pink);min-width:3.5em;text-align:right}
+.pad{border:1.5px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;width:100%;height:260px;display:block}
+/* 사진 */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px;border:2px dashed var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-weight:600;margin:0;text-align:center;padding:16px}
+.drop.over{border-color:var(--pink);background:var(--pinkS)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.ph{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.ph .row{padding:8px;flex-wrap:nowrap}
+.ph input{flex:1}
+.stars{display:flex;gap:4px}
+.stars button{font-size:30px;background:none;border:0;color:var(--line);cursor:pointer;min-width:44px;min-height:44px;padding:0}
+.stars button.on{color:var(--pink)}
+.btn{font-weight:600;font-size:16px;font-family:inherit;border-radius:999px;padding:0 20px;min-height:46px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn.main{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.sm{min-height:44px;font-size:14px;padding:0 14px}
+.submit{background:var(--pinkS);border-radius:16px;padding:22px;margin-top:28px;border:0}
+.submit ol{margin:8px 0 16px;padding-left:22px}
+.msg{min-height:1.6em;font-weight:600;color:var(--pink);margin-top:10px}
+#out{position:fixed;inset:0;background:rgba(10,8,12,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#out.show{display:flex}
+#out .box{background:var(--bg);border-radius:16px;padding:18px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
+#out img{width:100%;border:1px solid var(--line);border-radius:8px}
+#out textarea{min-height:240px;font-size:14px}
+#card{position:fixed;left:-9999px;top:0;width:760px;background:#fff;color:#1a1720;font:15px/1.6 "IBM Plex Sans KR",sans-serif}
+#card .hd{padding:22px 28px;color:#fff}#card .hd b{font:30px "Do Hyeon";display:block}
+#card .bd{padding:18px 28px 26px}#card h4{margin:16px 0 4px;font-size:15px}#card p{margin:0;white-space:pre-wrap}
+#card .pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+#card figure{margin:0}#card figure img{width:100%;border-radius:6px;display:block}#card figcaption{font-size:13px;color:#6b6472}
+#card .sk{width:100%;border:1px solid #e3dde6;border-radius:8px;margin-top:6px}
+@media(max-width:600px){.topin{grid-template-columns:minmax(0,1fr) 96px}.routes,.photos{grid-template-columns:minmax(0,1fr)}h2{font-size:24px}.mem{grid-template-columns:1.6em minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}}
+@media(prefers-reduced-motion:no-preference){.jet{animation:rise 2.4s ease-in-out infinite;transform-origin:90px 150px}@keyframes rise{0%,100%{transform:scaleY(.6)}50%{transform:scaleY(1)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <div><h1>화학 분수 만들기<br>모둠 탐구 활동지</h1>
+  <p>고1 심화과학반 · 기체가 사라지면 왜 물이 솟아오를까? 모둠별로 한 장만 작성해 맨 아래에서 패들렛으로 제출합니다.</p></div>
+  <svg viewBox="0 0 180 200" aria-hidden="true">
+    <circle cx="90" cy="62" r="54" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="3"/>
+    <path d="M60 70a32 32 0 0 0 60 0z" fill="#ffd0e3" opacity=".95"/>
+    <rect x="84" y="112" width="12" height="14" fill="#fff"/>
+    <rect x="87" y="112" width="6" height="66" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="1.5"/>
+    <path class="jet" d="M88 150 L88 40 Q90 30 92 40 L92 150z" fill="#ffd0e3"/>
+    <circle cx="80" cy="44" r="3" fill="#fff"/><circle cx="101" cy="48" r="2.5" fill="#fff"/><circle cx="92" cy="30" r="2" fill="#fff"/>
+    <path d="M42 160h96v30a8 8 0 0 1-8 8H50a8 8 0 0 1-8-8z" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="3"/>
+    <rect x="45" y="172" width="90" height="23" rx="5" fill="rgba(255,255,255,.45)"/>
+  </svg>
+</div></header>
+
+<main>
+<section>
+  <h2>모둠 정보</h2>
+  <div class="grid">
+    <div><label for="team">모둠 이름</label><input type="text" id="team" placeholder="3모둠"></div>
+    <div><label for="date">날짜</label><input type="date" id="date"></div>
+  </div>
+  <label>모둠원 <span class="hint">학번과 이름을 적어 주세요</span></label>
+  <div id="mems"></div>
+  <button class="btn sm" type="button" id="addm">+ 모둠원 추가</button>
+</section>
+
+<section>
+  <h2>실험 경로 선택 <small>모둠에서 하나를 고르세요</small></h2>
+  <div class="routes">
+    <label class="route" data-r="A"><input type="radio" name="route" value="A">
+      <h3>A. 암모니아 분수</h3><span class="f">NH₃ 기체 + 물 + 페놀프탈레인</span>
+      <p>물에 아주 잘 녹는 기체가 순식간에 녹아 사라지면서 분수가 생겨요.</p></label>
+    <label class="route" data-r="B"><input type="radio" name="route" value="B">
+      <h3>B. 탄산수소나트륨 분수</h3><span class="f">NaHCO₃ + 식초 → CO₂ 기체 + NaOH 수용액</span>
+      <p>직접 만든 이산화탄소를 염기성 용액이 흡수하면서 분수가 생겨요.</p></label>
+  </div>
+</section>
+
+<div id="wait" class="wait" style="margin-top:24px">실험 경로를 선택하면 사전 탐구 · 안전 점검 · 실험 과정 · 결과 분석이 나타나요.</div>
+<div id="routeBody"></div>
+
+<section id="obsSec" hidden>
+  <h2>관찰 기록</h2>
+  <div class="grid">
+    <div><label for="tstart">분수가 시작될 때까지 걸린 시간 (초)</label><input type="number" id="tstart" min="0" step="0.1"></div>
+    <div><label for="color">비커 용액 → 분수의 색 변화</label><input type="text" id="color" placeholder="예: 무색 → ?"></div>
+  </div>
+  <label for="fill">둥근바닥 플라스크가 용액으로 채워진 정도</label>
+  <div class="row"><input type="range" id="fill" min="0" max="100" step="5" value="0"><span class="pct" id="fillv">0%</span></div>
+  <label for="obs">관찰한 현상을 시간 순서대로 <span class="hint">스포이트를 누른 순간부터 분수가 멈출 때까지, 소리·속도·색·기포 등</span></label>
+  <textarea id="obs" style="min-height:140px"></textarea>
+
+  <label>관찰 사진 <span class="hint">최대 4장 · 사진마다 짧은 설명을 붙여 주세요</span></label>
+  <label class="drop" id="drop"><input type="file" id="pic" accept="image/*" multiple>
+    <span>사진 선택하기 (또는 여기에 끌어다 놓기)</span><span class="hint">휴대폰에서는 바로 촬영도 할 수 있어요</span></label>
+  <div class="photos" id="photos"></div>
+
+  <label>장치와 분수 모습 그리기 <span class="hint">손가락이나 마우스로 그려요</span></label>
+  <canvas class="pad" id="pad"></canvas>
+  <div class="row" style="margin-top:8px">
+    <button class="btn sm" type="button" data-pen="#1a1720">검정 펜</button>
+    <button class="btn sm" type="button" data-pen="#d6246e">분홍 펜</button>
+    <button class="btn sm" type="button" data-pen="#2b7fa8">파랑 펜</button>
+    <button class="btn sm" type="button" id="undo">되돌리기</button>
+    <button class="btn sm" type="button" id="clear">지우기</button>
+  </div>
+</section>
+
+<div id="anaWrap"></div>
+
+<section>
+  <h2>돌아보기</h2>
+  <label>모둠이 오늘 원리를 얼마나 이해했나요?</label>
+  <div class="stars" id="stars"></div>
+  <label for="feel">느낀 점 · 더 알고 싶은 점</label>
+  <textarea id="feel"></textarea>
+</section>
+
+<section class="submit">
+  <h2>패들렛에 제출하기 <small>모둠당 1번</small></h2>
+  <ol>
+    <li><b>결과 이미지 만들기</b>를 누르고, 이미지를 길게 누르거나 오른쪽 클릭해 저장해요. 관찰 사진도 이미지 안에 함께 들어가요.</li>
+    <li><b>패들렛 열기</b> → <b>+</b> 버튼 → 게시물에 저장한 이미지를 첨부해요.</li>
+    <li>이미지 저장이 어렵다면 <b>글로 복사</b>해 본문에 붙여넣고, 사진은 따로 첨부해요.</li>
+  </ol>
+  <div class="row">
+    <button class="btn main" type="button" id="mkimg">결과 이미지 만들기</button>
+    <button class="btn" type="button" id="copy">글로 복사</button>
+    <a class="btn" id="plink" href="#" target="_blank" rel="noopener">패들렛 열기 ↗</a>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+  <p class="hint" style="margin-top:8px">작성 내용은 이 기기 브라우저에 자동 임시 저장됩니다. 모둠에서 한 기기로 작성하세요.</p>
+</section>
+</main>
+
+<div id="out" role="dialog" aria-modal="true" aria-labelledby="outt"><div class="box">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="outt" style="font-size:24px;margin:0">제출용 결과</h2><button class="btn sm" type="button" id="close">닫기</button></div>
+  <div id="outbody"></div>
+</div></div>
+<div id="card"></div>
+
+<script>
+{
+const PADLET_URL = "https://padlet.com/pear178/kjfhschem1"; // 다른 반에서 쓸 때 이 주소만 바꾸세요
+const R = {
+ A:{name:"A. 암모니아 분수",color:"#d6246e",
+  goal:"암모니아가 물에 녹으면서 생기는 압력 변화로 분수가 생기는 원리를 설명하고, 지시약으로 수용액의 성질을 확인한다.",
+  mat:"둥근바닥 플라스크(건조), 유리관 꽂은 고무마개, 스포이트, 비커, 스탠드, 암모니아 기체(교사 준비), 페놀프탈레인 용액, 물",
+  pre:[{id:"q1",q:"암모니아(NH₃)가 물에 매우 잘 녹는 이유를 분자의 극성, 수소 결합과 연결해 설명해 보자."},
+       {id:"q2",q:"페놀프탈레인 용액은 산성·중성·염기성 용액에서 각각 어떤 색을 띠는가?"},
+       {id:"hyp",q:"가설: 스포이트의 물을 넣으면 플라스크 안에서 무슨 일이 일어날까?",h:"플라스크 안의 기체 분자 수와 압력 변화를 포함해 예상해 보자."}],
+  safe:["보안경과 실험용 장갑을 착용했다","암모니아 기체는 후드(환기 장치) 안에서만 다룬다","둥근바닥 플라스크 내부를 완전히 건조했다","유리관·고무마개·스포이트 연결부가 새지 않는지 확인했다","플라스크 입구가 사람을 향하지 않게 한다"],
+  steps:["완전히 건조한 둥근바닥 플라스크에 암모니아 기체를 채운다. (반드시 후드 안에서)",
+         "유리관을 끼운 고무마개와 물을 채운 스포이트로 플라스크 입구를 막는다.",
+         "페놀프탈레인 용액 몇 방울을 떨어뜨린 물을 비커에 준비하고, 플라스크를 거꾸로 세워 스탠드에 고정한 뒤 유리관 끝을 물에 잠근다.",
+         "스포이트의 물을 플라스크 안으로 짜 넣고 일어나는 변화를 관찰한다."],
+  ana:[{id:"a1",q:"스포이트 물 몇 방울만으로 비커의 물이 솟구친 이유를 설명하라.",h:"기체 분자 수 감소 → 플라스크 내부 압력 → 대기압과의 차이 순서로"},
+       {id:"a2",q:"분수의 색이 변한 이유를 화학 반응식과 함께 써 보자.",h:"암모니아가 물과 반응하면 어떤 이온이 생길까?"},
+       {id:"a3",q:"플라스크가 용액으로 완전히 채워지지 않았다면 그 이유는 무엇일까?"},
+       {id:"a4",q:"이산화탄소(CO₂)로도 같은 방법(물만 넣기)으로 분수를 만들 수 있을까? 용해도를 비교해 예상해 보자."}]},
+ B:{name:"B. 탄산수소나트륨 분수",color:"#2b7fa8",
+  goal:"탄산수소나트륨과 식초의 반응으로 이산화탄소를 만들고, 염기성 용액이 이산화탄소를 흡수할 때 생기는 압력 변화로 분수를 만든다.",
+  mat:"둥근바닥 플라스크(건조), 삼각플라스크, 유리관 꽂은 고무마개 2개, 고무관, 스포이트, 비커, 스탠드, 탄산수소나트륨(베이킹소다), 식초, 진한 수산화나트륨 수용액, 지시약(BTB 또는 페놀프탈레인), 향과 점화기",
+  pre:[{id:"q1",q:"탄산수소나트륨과 식초(아세트산)가 반응할 때 생기는 기체는 무엇이며, 반응식은 어떻게 쓸 수 있을까?"},
+       {id:"q2",q:"이산화탄소는 암모니아보다 물에 훨씬 덜 녹는다. 그렇다면 플라스크 안의 이산화탄소를 빠르게 없애려면 무엇을 이용해야 할까?"},
+       {id:"hyp",q:"가설: 스포이트의 수산화나트륨 수용액을 넣으면 플라스크 안에서 무슨 일이 일어날까?",h:"기체 분자 수와 압력 변화를 포함해 예상해 보자."}],
+  safe:["보안경과 실험용 장갑을 착용했다 (수산화나트륨은 피부와 눈을 상하게 한다)","수산화나트륨이 피부에 닿으면 즉시 많은 물로 씻어낸다","둥근바닥 플라스크 내부를 완전히 건조했다","식초는 조금씩 넣어 거품이 넘치지 않게 한다","향과 점화기 주변에 종이·알코올 등 타기 쉬운 물건을 치웠다","유리관·고무마개·스포이트 연결부가 새지 않는지 확인했다"],
+  steps:["삼각플라스크에 탄산수소나트륨을 2~3숟가락 넣고, 유리관과 고무관을 연결한 고무마개를 준비한다.",
+         "식초를 조금 붓고 바로 마개를 막아, 발생한 기체를 고무관으로 둥근바닥 플라스크 바닥까지 보낸다. (플라스크 입구는 위로)",
+         "불붙은 향을 둥근바닥 플라스크 입구에 대어 불이 꺼지면 이산화탄소가 가득 찬 것이다. 부족하면 식초를 더 넣는다.",
+         "진한 수산화나트륨 수용액을 채운 스포이트와 유리관이 꽂힌 고무마개로 둥근바닥 플라스크를 재빨리 막는다.",
+         "지시약을 떨어뜨린 물을 비커에 준비하고, 플라스크를 거꾸로 세워 스탠드에 고정한 뒤 유리관 끝을 물에 잠근다.",
+         "스포이트를 눌러 수산화나트륨 수용액을 넣고 일어나는 변화를 관찰한다."],
+  ana:[{id:"a1",q:"스포이트 용액 몇 방울만으로 비커의 물이 솟구친 이유를 설명하라.",h:"기체 분자 수 감소 → 플라스크 내부 압력 → 대기압과의 차이 순서로"},
+       {id:"a2",q:"스포이트 속 수산화나트륨 수용액이 한 역할을 화학 반응식과 함께 써 보자.",h:"CO₂ + NaOH → ?"},
+       {id:"a3",q:"분수의 색 변화(또는 색이 변하지 않은 것)를 지시약과 용액의 성질로 설명해 보자."},
+       {id:"a4",q:"스포이트에 수산화나트륨 수용액 대신 물만 넣었다면 분수가 잘 생겼을까? 암모니아 분수와 비교해 설명해 보자."}]}
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const qa = (k,list) => list.map(x => `<label for="${k}_${x.id}">${x.q}${x.h?`<span class="hint">${x.h}</span>`:""}</label><textarea id="${k}_${x.id}"></textarea>`).join("");
+
+/* 경로별 영역: 두 경로를 모두 그려 두고 선택한 것만 보여줌 (답 보존) */
+$("#routeBody").innerHTML = Object.entries(R).map(([k,r]) => `<div data-route="${k}" hidden>
+ <section><h2>1. 사전 탐구 <span class="tag ${k}">${r.name}</span></h2><p class="lead">실험 목표: ${r.goal}</p>${qa(k,r.pre)}</section>
+ <section><h2>2. 안전 점검 <small>모두 체크해야 실험 시작</small></h2><div class="checks">${r.safe.map((t,i)=>`<label><input type="checkbox" id="${k}_s${i}">${t}</label>`).join("")}</div></section>
+ <section><h2>3. 실험 과정</h2><p class="mat"><b>준비물</b> · ${r.mat}</p><ol class="steps">${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol></section></div>`).join("");
+$("#anaWrap").innerHTML = Object.entries(R).map(([k,r]) => `<section data-route="${k}" hidden><h2>결과 분석 <span class="tag ${k}">${r.name}</span></h2>${qa(k,r.ana)}</section>`).join("");
+$("#plink").href = PADLET_URL;
+
+let route = "";
+function setRoute(v){ route = v; document.querySelectorAll("[data-route]").forEach(e => e.hidden = e.dataset.route !== v);
+  $("#wait").hidden = !!v; $("#obsSec").hidden = !v; if(v) requestAnimationFrame(fit); }
+document.querySelectorAll('input[name=route]').forEach(r => r.addEventListener("change", () => { setRoute(r.value); save(); }));
+
+/* 모둠원 */
+let mems = [];
+function drawMems(){ $("#mems").innerHTML = mems.map((m,i)=>`<div class="mem"><b>${i+1}</b>
+  <input type="text" inputmode="numeric" aria-label="${i+1}번 학번" placeholder="학번" data-i="${i}" data-f="sid" value="${esc(m.sid)}">
+  <input type="text" aria-label="${i+1}번 이름" placeholder="이름" data-i="${i}" data-f="name" value="${esc(m.name)}">
+  <button class="x" type="button" data-del="${i}" aria-label="${i+1}번 삭제">×</button></div>`).join(""); }
+$("#mems").addEventListener("input", e => { const t = e.target; if(t.dataset.f){ mems[+t.dataset.i][t.dataset.f] = t.value; } });
+$("#mems").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if(!b) return; mems.splice(+b.dataset.del,1); if(!mems.length) mems.push({sid:"",name:""}); drawMems(); save(); });
+$("#addm").addEventListener("click", () => { if(mems.length >= 8) return; mems.push({sid:"",name:""}); drawMems(); save(); $("#mems").lastElementChild.querySelector("input").focus(); });
+
+let star = 0;
+const drawStars = () => $("#stars").innerHTML = [1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=star?"on":""}" aria-label="${n}점">★</button>`).join("");
+$("#stars").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; star = +b.dataset.s; drawStars(); save(); });
+const fill = $("#fill"); fill.addEventListener("input", () => $("#fillv").textContent = fill.value + "%");
+
+/* 관찰 사진: 줄여서 보관 */
+let photos = [];
+const MAXP = 4;
+function shrink(file){ return new Promise((ok,no) => { const img = new Image(), u = URL.createObjectURL(file);
+  img.onload = () => { const s = Math.min(1, 1000/Math.max(img.width,img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg",.8)); };
+  img.onerror = () => { URL.revokeObjectURL(u); no(); }; img.src = u; }); }
+async function addFiles(list){ const fs = [...list].filter(f => f.type.startsWith("image/"));
+  for(const f of fs){ if(photos.length >= MAXP){ msg(`사진은 ${MAXP}장까지 넣을 수 있어요.`); break; }
+    try{ photos.push({src:await shrink(f),cap:""}); }catch(e){ msg("열 수 없는 사진이 있어요. 다른 사진을 골라 주세요."); } }
+  drawPhotos(); save(); }
+function drawPhotos(){ $("#photos").innerHTML = photos.map((p,i)=>`<div class="ph"><img src="${p.src}" alt="관찰 사진 ${i+1}">
+  <div class="row"><input type="text" placeholder="사진 ${i+1} 설명" aria-label="사진 ${i+1} 설명" data-cap="${i}" value="${esc(p.cap)}"><button class="x" type="button" data-rm="${i}" aria-label="사진 ${i+1} 삭제">×</button></div></div>`).join("");
+  $("#drop").hidden = photos.length >= MAXP; }
+$("#pic").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+const drop = $("#drop");
+["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(t => drop.addEventListener(t, () => drop.classList.remove("over")));
+drop.addEventListener("drop", e => { e.preventDefault(); addFiles(e.dataTransfer.files); });
+$("#photos").addEventListener("input", e => { const t = e.target; if(t.dataset.cap) photos[+t.dataset.cap].cap = t.value; });
+$("#photos").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if(!b) return; photos.splice(+b.dataset.rm,1); drawPhotos(); save(); });
+
+/* 그림판 */
+const pad = $("#pad"), ctx = pad.getContext("2d");
+let strokes = [], cur = null, pen = "#1a1720";
+function fit(){ const r = pad.getBoundingClientRect(); if(!r.width) return; const d = devicePixelRatio || 1; pad.width = r.width*d; pad.height = r.height*d; ctx.setTransform(d,0,0,d,0,0); redraw(); }
+function redraw(){ const r = pad.getBoundingClientRect(); ctx.fillStyle="#fff"; ctx.fillRect(0,0,r.width,r.height); ctx.lineCap = ctx.lineJoin = "round"; ctx.lineWidth = 3;
+  for(const s of strokes){ ctx.strokeStyle = s.c; ctx.beginPath(); s.p.forEach(([x,y],i)=> i?ctx.lineTo(x,y):ctx.moveTo(x,y)); if(s.p.length===1) ctx.lineTo(s.p[0][0]+.1,s.p[0][1]); ctx.stroke(); } }
+const pt = e => { const r = pad.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+pad.addEventListener("pointerdown", e => { pad.setPointerCapture(e.pointerId); cur = {c:pen,p:[pt(e)]}; strokes.push(cur); redraw(); });
+pad.addEventListener("pointermove", e => { if(!cur) return; cur.p.push(pt(e)); redraw(); });
+const end = () => { if(cur){ cur = null; save(); } };
+pad.addEventListener("pointerup", end); pad.addEventListener("pointercancel", end);
+document.querySelectorAll("[data-pen]").forEach(b => b.addEventListener("click", () => pen = b.dataset.pen));
+$("#undo").addEventListener("click", () => { strokes.pop(); redraw(); save(); });
+$("#clear").addEventListener("click", () => { strokes = []; redraw(); save(); });
+const ro = new ResizeObserver(fit); ro.observe(pad);
+
+/* 임시 저장 */
+const ids = () => ["team","date","tstart","color","fill","obs","feel",...Object.entries(R).flatMap(([k,r])=>[...r.pre,...r.ana].map(x=>`${k}_${x.id}`))];
+const KEY = "chemFountainTeam", PKEY = "chemFountainTeamPhotos";
+function collect(){ const d = {}; ids().forEach(f => d[f] = $("#"+f).value);
+  Object.entries(R).forEach(([k,r]) => d[k+"_safe"] = r.safe.map((_,i)=>$(`#${k}_s${i}`).checked));
+  Object.assign(d,{route,star,strokes,mems}); return d; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(collect())); }catch(e){} try{ localStorage.setItem(PKEY, JSON.stringify(photos)); }catch(e){} }
+function load(){ let d, p; try{ d = JSON.parse(localStorage.getItem(KEY)); p = JSON.parse(localStorage.getItem(PKEY)); }catch(e){}
+  if(Array.isArray(p)) photos = p.slice(0,MAXP);
+  if(!d){ $("#date").value = new Date(Date.now()+9*36e5).toISOString().slice(0,10); mems = [1,2,3,4].map(()=>({sid:"",name:""})); return; }
+  ids().forEach(f => { if(d[f]!=null) $("#"+f).value = d[f]; });
+  Object.keys(R).forEach(k => (d[k+"_safe"]||[]).forEach((v,i)=>{ const c=$(`#${k}_s${i}`); if(c) c.checked=v; }));
+  star = d.star||0; strokes = Array.isArray(d.strokes)?d.strokes:[]; mems = Array.isArray(d.mems)&&d.mems.length?d.mems:[{sid:"",name:""}];
+  $("#fillv").textContent = fill.value+"%";
+  if(d.route){ const r = document.querySelector(`input[name=route][value="${d.route}"]`); if(r){ r.checked = true; setRoute(d.route); } } }
+load(); drawMems(); drawStars(); drawPhotos(); redraw();
+document.addEventListener("input", save); document.addEventListener("change", save);
+
+/* 제출 */
+const msg = t => $("#msg").textContent = t;
+function check(){ const d = collect(); d.members = mems.filter(m => m.sid.trim() || m.name.trim());
+  if(!d.team.trim()){ msg("모둠 이름을 적어 주세요."); $("#team").focus(); return null; }
+  if(!d.members.length){ msg("모둠원 학번과 이름을 한 명 이상 적어 주세요."); $("#mems input").focus(); return null; }
+  if(!route){ msg("실험 경로(A 또는 B)를 선택해 주세요."); document.querySelector("input[name=route]").focus(); return null; }
+  return d; }
+function sections(d){ const r = R[route], v = x => (d[x]||"").trim() || "(미작성)";
+  return [["모둠원", d.members.map(m=>`${m.sid.trim()} ${m.name.trim()}`).join(", ")],
+    ["실험 경로", r.name],
+    ["사전 탐구", r.pre.map(x=>`· ${x.q}\n→ ${v(route+"_"+x.id)}`).join("\n\n")],
+    ["안전 점검", `${d[route+"_safe"].filter(Boolean).length} / ${r.safe.length} 항목 확인`],
+    ["관찰 기록", `분수 시작까지: ${d.tstart||"-"}초\n색 변화: ${v("color")}\n플라스크가 채워진 정도: ${d.fill}%\n\n${v("obs")}`],
+    ["결과 분석", r.ana.map(x=>`· ${x.q}\n→ ${v(route+"_"+x.id)}`).join("\n\n")],
+    ["돌아보기", `이해도 ${"★".repeat(d.star)}${"☆".repeat(5-d.star)}\n${v("feel")}`]]; }
+const title = d => `[화학 분수] ${d.team.trim()} · ${R[route].name}`;
+function asText(d){ const s = sections(d); const ph = photos.length ? `\n\n(관찰 사진 ${photos.length}장은 게시물에 따로 첨부)\n${photos.map((p,i)=>`사진 ${i+1}: ${p.cap||"-"}`).join("\n")}` : "";
+  return title(d) + "\n" + d.date + "\n\n" + s.map(([h,b])=>`■ ${h}\n${b}`).join("\n\n") + ph; }
+
+function show(html){ $("#outbody").innerHTML = html; $("#out").classList.add("show"); $("#close").focus(); }
+$("#close").addEventListener("click", () => $("#out").classList.remove("show"));
+document.addEventListener("keydown", e => { if(e.key==="Escape") $("#out").classList.remove("show"); });
+
+$("#copy").addEventListener("click", async () => { const d = check(); if(!d) return; const t = asText(d);
+  try{ await navigator.clipboard.writeText(t); msg("복사됐어요! 패들렛 게시물 본문에 붙여넣으세요." + (photos.length?" 사진은 따로 첨부해 주세요.":"")); }
+  catch(e){ show(`<p>아래 글을 전체 선택해 복사하세요.</p><textarea id="ct" readonly>${esc(t)}</textarea>`); const ct=$("#ct"); ct.focus(); ct.select(); } });
+
+$("#mkimg").addEventListener("click", async () => { const d = check(); if(!d) return;
+  if(!window.html2canvas){ msg("이미지 도구를 불러오는 중이에요. 잠시 후 다시 눌러 주세요."); return; }
+  msg("이미지를 만드는 중…");
+  const col = R[route].color, s = sections(d);
+  const pics = photos.length ? `<h4 style="color:${col}">■ 관찰 사진</h4><div class="pics">${photos.map((p,i)=>`<figure><img src="${p.src}" alt=""><figcaption>사진 ${i+1}. ${esc(p.cap)}</figcaption></figure>`).join("")}</div>` : "";
+  const sketch = strokes.length ? `<h4 style="color:${col}">■ 장치 그림</h4><img class="sk" src="${pad.toDataURL("image/png")}" alt="">` : "";
+  const sec = ([h,b]) => `<h4 style="color:${col}">■ ${esc(h)}</h4><p>${esc(b)}</p>`;
+  $("#card").innerHTML = `<div class="hd" style="background:${col}"><b>${esc(title(d))}</b><div>${esc(d.date)} · 고1 심화과학반 화학 분수 탐구</div></div><div class="bd">` +
+    s.slice(0,5).map(sec).join("") + pics + sketch + s.slice(5).map(sec).join("") + `</div>`;
+  try{ const cv = await html2canvas($("#card"), {scale:1.5, backgroundColor:"#fff"});
+    show(`<p style="margin-top:0">이미지를 <b>길게 누르거나 오른쪽 클릭 → 이미지 저장</b> 후 패들렛에 첨부하세요.</p><img src="${cv.toDataURL("image/jpeg",.9)}" alt="제출용 활동지 이미지"><div class="row" style="margin-top:12px"><a class="btn main" href="${PADLET_URL}" target="_blank" rel="noopener">패들렛 열기 ↗</a></div>`);
+    msg(""); }
+  catch(e){ msg("이미지를 만들지 못했어요. '글로 복사'로 제출해 주세요."); } });
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
+</body>
+</html>
