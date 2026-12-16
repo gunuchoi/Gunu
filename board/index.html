@@ -111,6 +111,22 @@ main{max-width:1240px;margin:0 auto;padding:14px}
 .kidhead .sp{flex:1}
 .kidhead button{background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
 .kidsec{font-size:13px;font-weight:800;color:var(--sub);margin:14px 8px 6px}
+.kidhead .age{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.25);border-radius:10px;padding:2px 8px;margin-left:8px;vertical-align:3px}
+.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sz{background:#f8f9ff;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;transition:.12s}
+.sz:hover{background:#eef2ff}
+.sz i{display:block;font-style:normal;font-size:22px}
+.sz small{display:block;font-size:11.5px;color:var(--sub);font-weight:700;margin:2px 0}
+.sz b{font-size:17px;font-weight:800}
+.sz em{font-style:normal;font-size:11px;color:var(--sub);margin-left:1px}
+.sznote{font-size:13px;color:var(--sub);margin:10px 4px 4px;cursor:pointer;display:flex;gap:8px;flex-wrap:wrap}
+.sznote span{margin-left:auto;font-size:12px}
+.sparks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.sparkbox{background:#fafafa;border-radius:12px;padding:8px}
+.sparkbox svg{width:100%;height:70px;display:block}
+.sparkcap{font-size:11.5px;color:var(--sub);margin-top:4px}
+.sparkcap b{color:var(--ink)}
+@media(max-width:420px){.sparks{grid-template-columns:1fr}}
 /* memos */
 .memos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .memo{border-radius:16px;padding:12px 14px 10px;min-height:100px;position:relative;white-space:pre-wrap;font-size:14.5px;line-height:1.45;box-shadow:0 2px 6px rgba(0,0,0,.04)}
@@ -152,6 +168,35 @@ nav button.on i{filter:none;opacity:1}
 .sw{display:flex;gap:8px}
 .sw button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
 .sw button.on{box-shadow:0 0 0 3px var(--ink)}
+/* goals */
+.goals{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 12px 6px;margin-bottom:12px;position:relative;z-index:1}
+.gh{display:flex;align-items:center;font-size:13px;font-weight:800;margin-bottom:4px}
+.gh span{flex:1}
+.gh button{background:rgba(255,255,255,.25);border:0;color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.goal{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.18)}
+.gt{flex:1;font-size:15px;font-weight:700;cursor:pointer;min-width:0}
+.gt .tag{background:rgba(255,255,255,.28)!important}
+.gw{display:flex;gap:3px}
+.gw i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);display:block}
+.gw i.on{background:#fff}
+.gck{border:0;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.25);color:#fff;white-space:nowrap}
+.gck.on{background:#fff;color:#7b5cff}
+.gempty{font-size:13.5px;opacity:.85;padding:6px 0 8px;cursor:pointer}
+/* money */
+.big{font-size:32px;font-weight:800;letter-spacing:-.5px;margin:2px 0}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.stat div{background:#f8f8f6;border-radius:12px;padding:10px 12px}
+.stat small{display:block;color:var(--sub);font-size:12px;font-weight:700}
+.stat b{font-size:16px}
+.bars .b{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0;font-weight:600}
+.bars .lb{width:96px;white-space:nowrap}
+.bars .tr{flex:1;height:10px;background:#f1f2f5;border-radius:6px;overflow:hidden}
+.bars .fl{height:100%;border-radius:6px}
+.bars .v{width:84px;text-align:right;color:var(--sub);font-size:12.5px}
+.amt{font-weight:800;font-size:15px;white-space:nowrap}
+.mini.ex{background:#e6fcf5!important;color:#087f5b}
+.prog{height:8px;background:#f1f2f5;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#12b886,#4f7cff);border-radius:6px}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:20px;font-size:13.5px;display:none;z-index:30;font-weight:600}
 </style>
 </head>
@@ -169,6 +214,7 @@ nav button.on i{filter:none;opacity:1}
   <button data-tab="cal" onclick="go('cal')"><i>📅</i>캘린더</button>
   <button data-tab="kids" onclick="go('kids')"><i>🧸</i>아이</button>
   <button data-tab="list" onclick="go('list')"><i>✅</i>할 일</button>
+  <button data-tab="money" onclick="go('money')"><i>💳</i>고정지출</button>
   <button data-tab="memo" onclick="go('memo')"><i>📝</i>메모</button>
 </nav>
 <div id="modalRoot"></div>
@@ -189,6 +235,12 @@ const KID_COLORS=['#f59f00','#7950f2','#15aabf','#e8590c','#20c997'];
 const KID_EMO=['🧒','👦','👧','👶','🐣','🐰','🐻','🦁','🐯','🦄'];
 const CATS={gen:['📌','일반'],kids:['🧸','어린이집'],hosp:['🏥','병원'],meet:['🍽️','약속'],family:['🏡','가족'],trip:['✈️','여행'],work:['💼','업무'],bday:['🎂','기념일'],shop:['🛍️','쇼핑']};
 const REP={none:'반복 안 함',daily:'매일',weekdays:'평일 매일',weekly:'매주',monthly:'매월',yearly:'매년'};
+const EXP_CATS={house:['🏠','주거·관리비','#4f7cff'],tel:['📱','통신','#15aabf'],ins:['🛡️','보험','#7950f2'],edu:['🧸','교육·보육','#f59f00'],loan:['🏦','대출','#e8590c'],sub:['📺','구독','#ff5c8a'],car:['🚗','교통·차량','#12b886'],save:['🐷','저축·적금','#40c057'],etc:['📦','기타','#868e96']};
+const PAY={auto:'자동이체',card:'카드',bank:'계좌이체'};
+const won=n=>(Number(n)||0).toLocaleString('ko-KR')+'원';
+const dim=(y,m)=>new Date(y,m,0).getDate();
+const expDay=(e,y,m)=>Math.min(Number(e.day)||1,dim(y,m));
+const expensesOn=ds=>{const[y,m,d]=ds.split('-').map(Number);return list('expenses').filter(e=>expDay(e,y,m)===d)};
 const DD_EMO=['⏳','💍','🎂','✈️','🎄','🎉','🏥','📚','💝','⭐'];
 
 let cfg=null; try{cfg=JSON.parse(localStorage.getItem('sb_cfg'))}catch(e){}
@@ -196,6 +248,7 @@ let data={}, tab='home', es=null, loadedOnce=false;
 const bootDay=ymd(new Date());
 let calMonth=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),1)})();
 let selDay=bootDay;
+let moneyMonth=bootDay.slice(0,7);
 let hidden=new Set(); try{hidden=new Set(JSON.parse(localStorage.getItem('sb_hidden')||'[]'))}catch(e){}
 
 /* ---------- Firebase (REST + 실시간 스트림) ---------- */
@@ -278,8 +331,13 @@ function spRow(s,showDate,noTag){
   <div class="tx">🎒 ${esc(s.text)}${noTag?'':tagHtml(s.kid)}${showDate?`<small>${late?'지남 · ':''}${dayLabel(s.date).replace(/<\/?b>/g,'')}</small>`:''}</div>
   <button class="x" onclick="api('/supplies/${s.id}','DELETE')">×</button></div>`;
 }
+function exRow(e,ym){
+  const c=EXP_CATS[e.cat]||EXP_CATS.etc,paid=e.paid&&e.paid[ym];
+  return `<div class="row ${paid?'done':''}"><button class="ck ${paid?'on':''}" onclick="togglePaid('${e.id}','${ym}')">${paid?'✓':''}</button>
+  <div class="tx" style="cursor:pointer" onclick="expForm('${e.id}')">${c[0]} ${esc(e.name)}<small>매월 ${Number(e.day)>=31?'말일':e.day+'일'} · ${PAY[e.pay]||'자동이체'}${e.memo?' · '+esc(e.memo):''}</small></div><div class="amt">${won(e.amount)}</div></div>`;
+}
 function dayItems(ds,f,skipRoutine){
-  return ddaysOn(ds).map(ddRow).join('')+eventsOn(ds,f).filter(e=>!skipRoutine||!['daily','weekdays'].includes(e.repeat)).map(evRow).join('')+suppliesOn(ds,f).map(s=>spRow(s)).join('');
+  return ddaysOn(ds).map(ddRow).join('')+eventsOn(ds,f).filter(e=>!skipRoutine||!['daily','weekdays'].includes(e.repeat)).map(evRow).join('')+suppliesOn(ds,f).map(s=>spRow(s)).join('')+expensesOn(ds).map(e=>exRow(e,ds.slice(0,7))).join('');
 }
 function cardHead(icon,bg,title,extra,btn){return `<div class="ch"><div class="ic" style="background:${bg}">${icon}</div><h2>${title}${extra?`<small>${extra}</small>`:''}</h2>${btn||''}</div>`}
 
@@ -288,7 +346,7 @@ function go(t){tab=t;render();window.scrollTo(0,0)}
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   if(!cfg){$('#view').innerHTML='';return}
-  $('#view').innerHTML={home:viewHome,cal:viewCal,kids:viewKids,list:viewList,memo:viewMemo}[tab]();
+  $('#view').innerHTML={home:viewHome,cal:viewCal,kids:viewKids,list:viewList,money:viewMoney,memo:viewMemo}[tab]();
 }
 function viewHome(){
   const t=new Date(),td=today(),h=t.getHours();
@@ -300,6 +358,8 @@ function viewHome(){
   const dds=list('ddays').map(d=>({...d,...ddayInfo(d)})).filter(d=>d.diff>=0).sort((a,b)=>a.diff-b.diff);
   const pills=[`📅 오늘 일정 ${tEv.length}개`];
   if(spSoon)pills.push(`🎒 챙길 준비물 ${spSoon}개`);
+  let exWeek=0,exAmt=0;for(let i=0;i<7;i++){const xs=expensesOn(ymd(addDays(t,i)));exWeek+=xs.length;xs.forEach(x=>exAmt+=Number(x.amount)||0)}
+  if(exWeek)pills.push(`💳 이번 주 출금 ${exWeek}건 · ${won(exAmt)}`);
   if(dds[0])pills.push(`${dds[0].emoji||'⏳'} ${esc(dds[0].title)} ${dds[0].label}`);
   let week='';
   for(let i=0;i<7;i++){const d=addDays(t,i),ds=ymd(d);
@@ -311,9 +371,9 @@ function viewHome(){
   const todos=list('todos').filter(x=>!x.done).sort((a,b)=>(a.created||0)-(b.created||0));
   const tk=todos.filter(x=>(x.cat||'todo')==='todo'),sh=todos.filter(x=>x.cat==='shop');
   const pins=list('memos').filter(m=>m.pinned);
-  const todayHtml=tDd.map(ddRow).join('')+tEv.map(evRow).join('')+suppliesOn(td).map(s=>spRow(s)).join('');
+  const todayHtml=tDd.map(ddRow).join('')+tEv.map(evRow).join('')+suppliesOn(td).map(s=>spRow(s)).join('')+expensesOn(td).map(e=>exRow(e,td.slice(0,7))).join('');
   return `<div class="hero"><div class="hi">${hi}</div><div class="date">${t.getMonth()+1}월 ${t.getDate()}일 ${WD[t.getDay()]}요일</div>
-    <div class="sum">${pills.map(p=>`<span class="pill">${p}</span>`).join('')}</div><div class="week">${week}</div></div>
+    <div class="sum">${pills.map(p=>`<span class="pill">${p}</span>`).join('')}</div>${goalsHtml()}<div class="week">${week}</div></div>
   <div class="cols three">
    <div class="col">
     <div class="card">${cardHead('📌','#eef2ff','오늘','',`<button class="add" onclick="newEvent('${td}')">+ 일정</button>`)}${todayHtml||'<div class="empty">오늘은 여유로운 날이에요 ☕</div>'}</div>
@@ -342,6 +402,7 @@ function viewCal(){
     const dd=ddaysOn(ds),evs=eventsOn(ds,true),sp=suppliesOn(ds,true);
     const minis=[...dd.map(x=>`<div class="mini dd">${x.emoji||'⏳'} ${esc(x.title)}</div>`),...evs.map(e=>`<div class="mini" style="background:${mem(e.who).color}">${esc(e.title)}</div>`)];
     if(sp.length)minis.push(`<div class="mini sp">🎒 ${sp.length}</div>`);
+    const ex=expensesOn(ds);if(ex.length)minis.push(`<div class="mini ex">💳 ${ex.length}</div>`);
     cells+=`<div class="day ${d.getMonth()!==m?'out':''} ${ds===td?'today':''} ${ds===selDay?'sel':''} ${d.getDay()===0?'sun':d.getDay()===6?'sat':''}" onclick="pickDay('${ds}')">
       <span class="n">${d.getDate()}</span>${minis.slice(0,3).join('')}${minis.length>3?`<div class="more">+${minis.length-3}</div>`:''}</div>`;
   }
@@ -357,10 +418,28 @@ function viewCal(){
 function toggleFilter(id){hidden.has(id)?hidden.delete(id):hidden.add(id);localStorage.setItem('sb_hidden',JSON.stringify([...hidden]));render()}
 function moveMonth(n){const now=new Date();calMonth=n===0?new Date(now.getFullYear(),now.getMonth(),1):new Date(calMonth.getFullYear(),calMonth.getMonth()+n,1);if(n===0)selDay=today();render()}
 function pickDay(ds){selDay=ds;const d=parse(ds);if(d.getMonth()!==calMonth.getMonth()||d.getFullYear()!==calMonth.getFullYear())calMonth=new Date(d.getFullYear(),d.getMonth(),1);render()}
+function ageText(birth){
+  if(!birth)return '';
+  const b=parse(birth),t=new Date();
+  let mo=(t.getFullYear()-b.getFullYear())*12+(t.getMonth()-b.getMonth());if(t.getDate()<b.getDate())mo--;
+  if(mo<0)return '';
+  return mo<24?`${mo}개월`:`만 ${Math.floor(mo/12)}세 (${mo}개월)`;
+}
+function spark(pts,color,unit){
+  if(pts.length<2)return `<div class="sparkbox"><div class="empty" style="padding:14px 4px;font-size:12.5px">기록이 2개 이상이면 그래프가 그려져요</div></div>`;
+  const W=260,H=70,P=8,t0=parse(pts[0].date)-0,t1=parse(pts[pts.length-1].date)-0||t0+1;
+  const vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),rg=(mx-mn)||1;
+  const xy=pts.map(p=>[P+(t1===t0?0:(parse(p.date)-t0)/(t1-t0))*(W-2*P),H-P-((p.v-mn)/rg)*(H-2*P)]);
+  const d=xy.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  const first=pts[0],last=pts[pts.length-1],diff=+(last.v-first.v).toFixed(1);
+  return `<div class="sparkbox"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d} L${xy[xy.length-1][0]} ${H} L${xy[0][0]} ${H} Z" fill="${color}22"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    ${xy.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="${color}"/>`).join('')}</svg>
+    <div class="sparkcap">${first.date.slice(2).replace(/-/g,'.')} ${first.v}${unit} → <b>${last.v}${unit}</b> <span style="color:${color}">(${diff>=0?'+':''}${diff}${unit})</span></div></div>`;
+}
 function viewKids(){
   const ks=kids();
   if(!ks.length)return `<div class="card" style="text-align:center;padding:36px 20px"><div style="font-size:54px">🧸</div>
-    <h2 style="margin:8px 0 6px">아이를 등록해 보세요</h2><p class="help">어린이집 일정과 준비물을 아이별로 따로 챙길 수 있어요.</p>
+    <h2 style="margin:8px 0 6px">아이를 등록해 보세요</h2><p class="help">어린이집 일정, 준비물, 성장 기록과 옷·신발 사이즈를 아이별로 관리할 수 있어요.</p>
     <button class="go" onclick="kidForm()">+ 아이 등록</button></div>`;
   const td=today(),tmr=ymd(addDays(new Date(),1));
   return `<div class="cols">${ks.map(k=>{
@@ -369,9 +448,35 @@ function viewKids(){
     const evs=list('events').filter(e=>e.who===k.id);
     const rep=evs.filter(e=>e.repeat&&e.repeat!=='none'&&(!e.until||e.until>=td));
     const one=evs.filter(e=>(!e.repeat||e.repeat==='none')&&e.date>=td).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+    const gr=list('growth').filter(g=>g.kid===k.id).sort((a,b)=>a.date.localeCompare(b.date)||(a.created||0)-(b.created||0));
+    const hs=gr.filter(g=>g.height).map(g=>({date:g.date,v:+g.height})),wsx=gr.filter(g=>g.weight).map(g=>({date:g.date,v:+g.weight}));
+    const lastH=hs[hs.length-1],lastW=wsx[wsx.length-1];
+    const mo=list('moments').filter(m=>m.kid===k.id).sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
+    const age=ageText(k.birth);
     return `<div><div class="kidhead" style="background:linear-gradient(135deg,${k.color},${k.color}cc)"><div class="av">${k.emoji||'🧒'}</div>
-      <div><div class="nm">${esc(k.name)}</div><div class="org">${esc(k.org||'')}</div></div><span class="sp"></span><button onclick="kidForm('${k.id}')">편집</button></div>
-     <div class="card">${cardHead('🎒','#fff4e6','준비물',pend.length?`${pend.length}개 남음`:'')}
+      <div><div class="nm">${esc(k.name)}${age?`<span class="age">${age}</span>`:''}</div><div class="org">${esc(k.org||'')}</div></div><span class="sp"></span><button onclick="kidForm('${k.id}')">편집</button></div>
+
+     <div class="card">${cardHead('📏','#e7f5ff','성장 기록','',`<button class="add" onclick="growthForm('${k.id}')">+ 키·몸무게</button>`)}
+      <div class="sizes">
+        <div class="sz" onclick="sizeForm('${k.id}')"><i>👕</i><small>옷 사이즈</small><b>${esc(k.clothes||'—')}</b></div>
+        <div class="sz" onclick="sizeForm('${k.id}')"><i>👟</i><small>신발 사이즈</small><b>${k.shoes?esc(k.shoes)+'<em>mm</em>':'—'}</b></div>
+        <div class="sz" onclick="growthForm('${k.id}')"><i>📏</i><small>키</small><b>${lastH?lastH.v+'<em>cm</em>':'—'}</b></div>
+        <div class="sz" onclick="growthForm('${k.id}')"><i>⚖️</i><small>몸무게</small><b>${lastW?lastW.v+'<em>kg</em>':'—'}</b></div>
+      </div>
+      ${(k.sizeNote||k.sizeUpdated)?`<div class="sznote" onclick="sizeForm('${k.id}')">${k.sizeNote?'📝 '+esc(k.sizeNote):''}${k.sizeUpdated?`<span>사이즈 확인 ${k.sizeUpdated.slice(2).replace(/-/g,'.')}</span>`:''}</div>`:`<div class="sznote" onclick="sizeForm('${k.id}')">👕 옷·신발 사이즈를 눌러서 적어 두세요</div>`}
+      ${gr.length?`<div class="sparks"><div><div class="kidsec" style="margin:4px 0">📏 키</div>${spark(hs,'#4f7cff','cm')}</div><div><div class="kidsec" style="margin:4px 0">⚖️ 몸무게</div>${spark(wsx,'#ff5c8a','kg')}</div></div>
+        <div class="kidsec">기록 ${gr.length}개</div>
+        ${gr.slice().reverse().slice(0,5).map(g=>`<div class="row" style="cursor:pointer" onclick="growthForm('${k.id}','${g.id}')"><div class="tx">${g.date.replace(/-/g,'.')}<small>${[g.height?'키 '+g.height+'cm':'',g.weight?'몸무게 '+g.weight+'kg':'',g.memo?esc(g.memo):''].filter(Boolean).join(' · ')}</small></div></div>`).join('')}`
+       :'<div class="empty">검진이나 집에서 잰 키·몸무게를 기록해 두면 그래프로 보여요</div>'}
+     </div>
+
+     <div class="card" style="margin-top:14px">${cardHead('✨','#fff9db','소중한 순간',mo.length?mo.length+'개':'')}
+      <div class="inrow"><input type="text" id="mo_${k.id}" placeholder="예: 처음으로 '아빠' 했어요!" onkeydown="if(event.key==='Enter'&&!event.isComposing)addMoment('${k.id}')">
+      <input type="date" id="mod_${k.id}" value="${td}"><button class="go" onclick="addMoment('${k.id}')">기록</button></div>
+      ${mo.slice(0,8).map(m=>`<div class="row"><div class="tx">✨ ${esc(m.text)}<small>${m.date.replace(/-/g,'.')}${k.birth&&ageAt(k.birth,m.date)?' · '+ageAt(k.birth,m.date):''}</small></div><button class="x" onclick="if(confirm('이 기록을 지울까요?'))api('/moments/${m.id}','DELETE')">×</button></div>`).join('')||'<div class="empty">첫 걸음, 첫 단어, 어린이집 첫 등원 같은 순간을 남겨 보세요</div>'}
+     </div>
+
+     <div class="card" style="margin-top:14px">${cardHead('🎒','#fff4e6','준비물',pend.length?`${pend.length}개 남음`:'')}
       <div class="inrow"><input type="text" id="sp_${k.id}" placeholder="예: 여벌옷, 낮잠 이불" onkeydown="if(event.key==='Enter'&&!event.isComposing)addSupply('${k.id}')">
       <input type="date" id="spd_${k.id}" value="${tmr}"><button class="go" onclick="addSupply('${k.id}')">추가</button></div>
       ${pend.map(s=>spRow(s,true,true)).join('')||'<div class="empty">챙길 준비물이 없어요 👍</div>'}
@@ -380,10 +485,37 @@ function viewKids(){
      <div class="card" style="margin-top:14px">${cardHead('🧸','#f3f0ff',(k.org?esc(k.org):'어린이집')+' 일정','',`<button class="add" onclick="newEvent('${td}','${k.id}')">+ 일정</button>`)}
       ${rep.length?`<div class="dg">🔁 반복 일정</div>${rep.map(evRow).join('')}`:''}
       ${one.length?`<div class="dg">📅 다가오는 일정</div>${one.slice(0,10).map(e=>`<div class="dg" style="margin:6px 8px 0;font-weight:600">${dayLabel(e.date)}</div>${evRow(e)}`).join('')}`:''}
-      ${!rep.length&&!one.length?'<div class="empty">등원 시간, 견학, 상담 같은 일정을 넣어 보세요</div>':''}
+      ${!rep.length&&!one.length?'<div class="empty">등원 시간, 견학, 상담, 예방접종 같은 일정을 넣어 보세요</div>':''}
      </div></div>`}).join('')}</div>
    <div style="text-align:center;margin-top:16px"><button class="add" onclick="kidForm()">+ 아이 추가 등록</button></div>`;
 }
+function ageAt(birth,ds){const b=parse(birth),t=parse(ds);let mo=(t.getFullYear()-b.getFullYear())*12+(t.getMonth()-b.getMonth());if(t.getDate()<b.getDate())mo--;return mo<0?'':mo<24?`${mo}개월`:`만 ${Math.floor(mo/12)}세`}
+function addMoment(kid){const t=$('#mo_'+kid).value.trim(),d=$('#mod_'+kid).value;if(!t||!d){toast('내용과 날짜를 입력해 주세요');return}
+  api('/moments/'+uid(),'PUT',{kid,text:t,date:d,created:Date.now()})}
+function sizeForm(kid){
+  const k=data.settings.kids[kid];
+  modal(`<h3>👕 ${esc(k.name)} 사이즈</h3>
+  <p class="help">옷 쇼핑할 때 바로 꺼내 볼 수 있게 적어 두세요.</p>
+  <div class="f two"><div><label>옷 사이즈</label><input id="zC" value="${esc(k.clothes||'')}" placeholder="예: 110 / 5호"></div>
+   <div><label>신발 사이즈 (mm)</label><input id="zS" type="number" inputmode="numeric" value="${esc(k.shoes||'')}" placeholder="예: 160"></div></div>
+  <div class="f"><label>메모 (선택)</label><input id="zN" value="${esc(k.sizeNote||'')}" placeholder="예: 상의 110 · 하의 100 · 내복 7호"></div>
+  <div class="btns"><button class="cancel" onclick="closeModal()">취소</button><button class="save" onclick="saveSize('${kid}')">저장</button></div>`);
+}
+function saveSize(kid){const k=data.settings.kids[kid];
+  api('/settings/kids/'+kid,'PUT',{...k,clothes:$('#zC').value.trim(),shoes:$('#zS').value.trim(),sizeNote:$('#zN').value.trim(),sizeUpdated:today()});closeModal()}
+function growthForm(kid,id){
+  const g=id?data.growth[id]:{date:today(),height:'',weight:'',memo:''};
+  modal(`<h3>📏 ${id?'성장 기록 수정':'키·몸무게 기록'}</h3>
+  <div class="f"><label>잰 날짜</label><input type="date" id="rD" value="${esc(g.date)}"></div>
+  <div class="f two"><div><label>키 (cm)</label><input id="rH" type="number" step="0.1" inputmode="decimal" value="${esc(g.height||'')}" placeholder="예: 98.5"></div>
+   <div><label>몸무게 (kg)</label><input id="rW" type="number" step="0.1" inputmode="decimal" value="${esc(g.weight||'')}" placeholder="예: 15.2"></div></div>
+  <div class="f"><label>메모 (선택)</label><input id="rM" value="${esc(g.memo||'')}" placeholder="예: 영유아 검진"></div>
+  <div class="btns">${id?`<button class="del" onclick="if(confirm('삭제할까요?')){api('/growth/${id}','DELETE');closeModal()}">삭제</button>`:''}<button class="cancel" onclick="closeModal()">취소</button><button class="save" onclick="saveGrowth('${kid}','${id||''}')">저장</button></div>`);
+}
+function saveGrowth(kid,id){const date=$('#rD').value,h=parseFloat($('#rH').value),w=parseFloat($('#rW').value);
+  if(!date||!(h>0||w>0)){toast('날짜와 키 또는 몸무게를 입력해 주세요');return}
+  const old=id?data.growth[id]:{};
+  api('/growth/'+(id||uid()),'PUT',{kid,date,height:h>0?+h.toFixed(1):null,weight:w>0?+w.toFixed(1):null,memo:$('#rM').value.trim(),created:old.created||Date.now()});closeModal()}
 function whoSelect(id,val){return `<select id="${id}">${members().map(m=>`<option value="${m.id}" ${m.id===val?'selected':''}>${m.kid?m.emoji+' ':''}${esc(m.name)}</option>`).join('')}</select>`}
 function listCard(cat,icon,bg,title,ph){
   const items=list('todos').filter(x=>(x.cat||'todo')===cat).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.created||0)-(b.created||0));
@@ -402,6 +534,71 @@ function viewMemo(){
   <div class="inrow">${whoSelect('memoWho',cfg.me)}<span style="flex:1"></span><button class="go" onclick="addMemo()">붙이기</button></div>
   <div class="memos">${ms.map(memoHtml).join('')||'<div class="empty">아직 메모가 없어요</div>'}</div></div>`;
 }
+
+function weekStart(){const d=new Date();return addDays(d,-((d.getDay()+6)%7))}
+function goalsHtml(){
+  const gs=list('goals').sort((a,b)=>(a.created||0)-(b.created||0)),td=today(),ws=weekStart();
+  return `<div class="goals"><div class="gh"><span>🎯 우리의 다짐</span><button onclick="goalForm()">+ 추가</button></div>
+  ${gs.map(g=>{const ck=g.checks||{};let dots='',n=0;
+    for(let i=0;i<7;i++){const on=!!ck[ymd(addDays(ws,i))];if(on)n++;dots+=`<i class="${on?'on':''}"></i>`}
+    const done=!!ck[td];
+    return `<div class="goal"><span class="gt" onclick="goalForm('${g.id}')">${esc(g.text)}${tagHtml(g.who)}</span><span class="gw" title="이번 주 ${n}번 지킴">${dots}</span>
+      <button class="gck ${done?'on':''}" onclick="checkGoal('${g.id}')">${done?'✓ 지켰어요':'오늘 지킴'}</button></div>`}).join('')
+   ||`<div class="gempty" onclick="goalForm()">예: 아이들 재우고 남는 날엔 헬스 꼭 가기! 💪 — 눌러서 적어 보세요</div>`}</div>`;
+}
+function checkGoal(id){const g=data.goals[id],td=today();if(g.checks&&g.checks[td])api(`/goals/${id}/checks/${td}`,'DELETE');else api(`/goals/${id}/checks/${td}`,'PUT',true)}
+function goalForm(id){
+  const g=id?data.goals[id]:{text:'',who:'both'};
+  modal(`<h3>🎯 ${id?'다짐 수정':'새 다짐'}</h3>
+  <p class="help">매일 '오늘 지킴'을 누르면 이번 주에 몇 번 지켰는지 점으로 쌓여요.</p>
+  <div class="f"><label>다짐</label><input id="gText" value="${esc(g.text)}" placeholder="예: 아이들 재우고 남는 날엔 헬스 꼭 가기!"></div>
+  <div class="f"><label>누구의 다짐?</label>${seg('gWho',g.who||'both')}</div>
+  <div class="btns">${id?`<button class="del" onclick="if(confirm('다짐을 지울까요?')){api('/goals/${id}','DELETE');closeModal()}">삭제</button>`:''}<button class="cancel" onclick="closeModal()">취소</button><button class="save" onclick="saveGoal('${id||''}')">저장</button></div>`);
+  if(!id)setTimeout(()=>$('#gText').focus(),50);
+}
+function saveGoal(id){const text=$('#gText').value.trim();if(!text){toast('다짐을 적어 주세요');return}
+  const old=id?data.goals[id]:{};api('/goals/'+(id||uid()),'PUT',{text,who:$('#gWho').dataset.val,created:old.created||Date.now(),checks:old.checks||null});closeModal()}
+
+function viewMoney(){
+  const ym=moneyMonth,[y,m]=ym.split('-').map(Number);
+  const xs=list('expenses').sort((a,b)=>expDay(a,y,m)-expDay(b,y,m)||(Number(b.amount)||0)-(Number(a.amount)||0));
+  const total=xs.reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const paid=xs.filter(x=>x.paid&&x.paid[ym]).reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const byCat={};xs.forEach(x=>{const k=EXP_CATS[x.cat]?x.cat:'etc';byCat[k]=(byCat[k]||0)+(Number(x.amount)||0)});
+  const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const byWho={};xs.forEach(x=>{byWho[x.who||'both']=(byWho[x.who||'both']||0)+(Number(x.amount)||0)});
+  const pct=total?Math.round(paid/total*100):0;
+  return `<div class="cols"><div class="col">
+   <div class="card"><div class="calhead"><button class="navb" onclick="moveMoney(-1)">◀</button><b>${y}년 ${m}월 고정지출</b><button class="navb" onclick="moveMoney(1)">▶</button></div>
+    <div style="font-size:13px;color:var(--sub);font-weight:700">매월 나가는 돈 (${xs.length}건)</div>
+    <div class="big">${won(total)}</div>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="stat"><div><small>✅ ${m}월 출금 완료</small><b>${won(paid)}</b></div><div><small>⏳ 남은 금액</small><b>${won(total-paid)}</b></div></div>
+    ${cats.length?`<div class="bars">${cats.map(([k,v])=>`<div class="b"><span class="lb">${EXP_CATS[k][0]} ${EXP_CATS[k][1]}</span><span class="tr"><span class="fl" style="display:block;width:${total?v/total*100:0}%;background:${EXP_CATS[k][2]}"></span></span><span class="v">${won(v)}</span></div>`).join('')}</div>`:''}
+    ${Object.keys(byWho).length>1?`<div style="margin-top:10px;font-size:12.5px;color:var(--sub);font-weight:700">명의별: ${Object.entries(byWho).map(([w,v])=>`${esc(mem(w).name)} ${won(v)}`).join(' · ')}</div>`:''}
+   </div></div>
+   <div class="card">${cardHead('💳','#e6fcf5','출금 일정','체크하면 이번 달 출금 완료',`<button class="add" onclick="expForm()">+ 추가</button>`)}
+    ${xs.map(x=>exRow(x,ym)).join('')||'<div class="empty">관리비, 통신비, 보험료, 어린이집 비용처럼 매달 나가는 돈을 넣어 보세요</div>'}</div></div>`;
+}
+function moveMoney(n){const[y,m]=moneyMonth.split('-').map(Number);const d=new Date(y,m-1+n,1);moneyMonth=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render()}
+function togglePaid(id,ym){const e=data.expenses[id];if(!e)return;if(e.paid&&e.paid[ym])api(`/expenses/${id}/paid/${ym}`,'DELETE');else api(`/expenses/${id}/paid/${ym}`,'PUT',true)}
+function expForm(id){
+  const e=id?data.expenses[id]:{name:'',amount:'',day:25,cat:'house',pay:'auto',who:'both',memo:''};
+  modal(`<h3>💳 ${id?'고정지출 수정':'고정지출 추가'}</h3>
+  <div class="f"><label>항목</label><input id="xName" value="${esc(e.name)}" placeholder="예: 아파트 관리비"></div>
+  <div class="f two"><div><label>금액 (원)</label><input id="xAmt" type="number" inputmode="numeric" value="${esc(e.amount)}" placeholder="예: 250000"></div>
+   <div><label>매월 출금일</label><select id="xDay">${Array.from({length:31},(_,i)=>i+1).map(d=>`<option value="${d}" ${d==e.day?'selected':''}>${d===31?'말일':d+'일'}</option>`).join('')}</select></div></div>
+  <div class="f two"><div><label>분류</label><select id="xCat">${Object.entries(EXP_CATS).map(([k,v])=>`<option value="${k}" ${k===e.cat?'selected':''}>${v[0]} ${v[1]}</option>`).join('')}</select></div>
+   <div><label>결제 방법</label><select id="xPay">${Object.entries(PAY).map(([k,v])=>`<option value="${k}" ${k===e.pay?'selected':''}>${v}</option>`).join('')}</select></div></div>
+  <div class="f"><label>누구 명의?</label>${seg('xWho',e.who||'both')}</div>
+  <div class="f"><label>메모 (선택)</label><input id="xMemo" value="${esc(e.memo||'')}" placeholder="예: 국민카드, 2027년 3월 만기"></div>
+  <div class="btns">${id?`<button class="del" onclick="if(confirm('삭제할까요?')){api('/expenses/${id}','DELETE');closeModal()}">삭제</button>`:''}<button class="cancel" onclick="closeModal()">취소</button><button class="save" onclick="saveExp('${id||''}')">저장</button></div>`);
+  if(!id)setTimeout(()=>$('#xName').focus(),50);
+}
+function saveExp(id){const name=$('#xName').value.trim(),amount=Math.round(Number($('#xAmt').value));
+  if(!name||!(amount>0)){toast('항목과 금액을 입력해 주세요');return}
+  const old=id?data.expenses[id]:{};
+  api('/expenses/'+(id||uid()),'PUT',{name,amount,day:Number($('#xDay').value),cat:$('#xCat').value,pay:$('#xPay').value,who:$('#xWho').dataset.val,memo:$('#xMemo').value.trim(),paid:old.paid||null,created:old.created||Date.now()});closeModal()}
 
 /* ---------- 동작 ---------- */
 function toggle(col,id){const x=(data[col]||{})[id];if(x)api(`/${col}/${id}/done`,'PUT',!x.done)}
@@ -424,7 +621,9 @@ function quickAdd(){
   <button onclick="newDday()"><i>⏳</i>D-day</button>
   <button onclick="closeModal();go('list');setTimeout(()=>$('#in_todo').focus(),50)"><i>✅</i>할 일</button>
   <button onclick="closeModal();go('list');setTimeout(()=>$('#in_shop').focus(),50)"><i>🛒</i>장보기</button>
-  <button onclick="closeModal();go('memo');setTimeout(()=>$('#memoIn').focus(),50)"><i>📝</i>메모</button></div>`);
+  <button onclick="closeModal();go('memo');setTimeout(()=>$('#memoIn').focus(),50)"><i>📝</i>메모</button>
+  <button onclick="goalForm()"><i>🎯</i>다짐</button>
+  <button onclick="expForm()"><i>💳</i>고정지출</button></div>`);
 }
 function newEvent(ds,who){eventForm(null,{date:ds,who:who||cfg.me,repeat:'none',cat:who&&who.startsWith('k')?'kids':'gen'})}
 function editEvent(id){eventForm(id,data.events[id])}
@@ -475,6 +674,7 @@ function kidForm(id){
   const k=id?data.settings.kids[id]:{name:'',emoji:'🧒',org:'',color:KID_COLORS[kids().length%KID_COLORS.length]};
   modal(`<h3>${id?'아이 정보 수정':'아이 등록'}</h3>
   <div class="f"><label>이름</label><input id="kName" value="${esc(k.name)}" placeholder="예: 서윤"></div>
+  <div class="f"><label>생일 (선택)</label><input type="date" id="kBirth" value="${esc(k.birth||'')}"></div>
   <div class="f"><label>다니는 곳 (선택)</label><input id="kOrg" value="${esc(k.org||'')}" placeholder="예: 해솔어린이집 햇살반"></div>
   <div class="f"><label>아이콘</label><div class="emo" id="kEmo" data-val="${k.emoji||'🧒'}">${KID_EMO.map(x=>`<button type="button" class="${x===(k.emoji||'🧒')?'on':''}" onclick="pickOne('kEmo',this,'${x}')">${x}</button>`).join('')}</div></div>
   <div class="f"><label>색깔</label><div class="sw" id="kCol" data-val="${k.color}">${KID_COLORS.map(c=>`<button type="button" class="${c===k.color?'on':''}" style="background:${c}" onclick="pickOne('kCol',this,'${c}')"></button>`).join('')}</div></div>
@@ -483,7 +683,7 @@ function kidForm(id){
 }
 function saveKid(id){const name=$('#kName').value.trim();if(!name){toast('이름을 입력해 주세요');return}
   const old=id?data.settings.kids[id]:{};
-  api('/settings/kids/'+(id||'k'+uid()),'PUT',{name,org:$('#kOrg').value.trim(),emoji:$('#kEmo').dataset.val,color:$('#kCol').dataset.val,created:old.created||Date.now()});closeModal()}
+  api('/settings/kids/'+(id||'k'+uid()),'PUT',{...old,name,birth:$('#kBirth').value,org:$('#kOrg').value.trim(),emoji:$('#kEmo').dataset.val,color:$('#kCol').dataset.val,created:old.created||Date.now()});closeModal()}
 function delKid(id){if(!confirm('아이 정보를 지울까요? (일정과 준비물은 남아 있어요)'))return;api('/settings/kids/'+id,'DELETE');closeModal()}
 
 /* ---------- 설정 ---------- */
