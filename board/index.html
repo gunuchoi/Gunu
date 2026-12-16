@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리집 스케줄 보드</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f2937">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="스케줄보드">
+<style>
+:root{--A:#3b82f6;--B:#ec4899;--both:#10b981;--bg:#f3f4f6;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:#1f2937;color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+header h1{font-size:17px;margin:0;flex:1}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+#status{font-size:12px;opacity:.8}
+.hbtn{background:#374151;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.grid{display:grid;gap:14px}
+@media(min-width:900px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.card h2 .sp{flex:1}
+.add{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;color:var(--ink)}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ev:last-child{border-bottom:0}
+.bar{width:4px;align-self:stretch;border-radius:2px;flex-shrink:0}
+.ev .t{font-size:13px;color:var(--sub);min-width:44px}
+.ev .ti{font-size:15px}
+.ev .m{font-size:12px;color:var(--sub);margin-top:2px}
+.tag{font-size:11px;padding:1px 7px;border-radius:10px;color:#fff;margin-left:6px;vertical-align:1px}
+.empty{color:var(--sub);font-size:14px;padding:6px 0}
+.dgroup{font-size:12px;color:var(--sub);margin:10px 0 2px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+.chip b{display:block;font-size:18px}
+.chip span{font-size:12px;color:var(--sub)}
+/* calendar */
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.calhead b{flex:1;text-align:center;font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.wd{text-align:center;font-size:12px;color:var(--sub);padding:4px 0}
+.day{min-height:62px;border-radius:8px;padding:4px;font-size:13px;cursor:pointer;background:#fafafa;overflow:hidden}
+.day.out{opacity:.35}
+.day.today .n{background:#1f2937;color:#fff;border-radius:10px;padding:0 6px}
+.day.sel{outline:2px solid var(--ink)}
+.day .n{display:inline-block}
+.day.sun .n{color:#dc2626}.day.sat .n{color:#2563eb}
+.day.today.sun .n,.day.today.sat .n{color:#fff}
+.mini{font-size:10.5px;border-radius:4px;padding:1px 3px;margin-top:2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-size:10px;color:var(--sub)}
+@media(min-width:900px){.day{min-height:92px}.mini{font-size:12px}}
+/* lists */
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row input[type=checkbox]{width:20px;height:20px;flex-shrink:0}
+.row .tx{flex:1;font-size:15px}
+.row.done .tx{text-decoration:line-through;color:var(--sub)}
+.x{background:none;border:0;color:#9ca3af;font-size:18px;cursor:pointer;padding:0 4px}
+.inrow{display:flex;gap:6px;margin-bottom:8px}
+.inrow input,.inrow select,.inrow textarea{font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;font-family:inherit}
+.inrow input,.inrow textarea{flex:1;min-width:0}
+.go{background:#1f2937;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+.memos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.memo{border-radius:10px;padding:10px 12px;min-height:90px;position:relative;white-space:pre-wrap;font-size:14px}
+.memo .by{font-size:11px;opacity:.7;margin-top:6px}
+.memo .x{position:absolute;top:4px;right:4px}
+/* tabs */
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;padding:10px 0 8px;font-size:12px;color:var(--sub);cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:20px}
+nav button.on{color:var(--ink);font-weight:700}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+@media(min-width:600px){.ov{align-items:center}}
+.modal{background:#fff;width:100%;max-width:460px;border-radius:16px 16px 0 0;padding:18px;max-height:90vh;overflow:auto}
+@media(min-width:600px){.modal{border-radius:16px}}
+.modal h3{margin:0 0 12px}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;font-family:inherit}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px;border:2px solid var(--line);background:#fff;border-radius:8px;font-size:14px;cursor:pointer}
+.seg button.on{color:#fff}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btns button{flex:1;padding:11px;border-radius:10px;border:0;font-size:15px;cursor:pointer}
+.del{background:#fee2e2;color:#b91c1c}.cancel{background:#f3f4f6}.save{background:#1f2937;color:#fff}
+.help{font-size:12.5px;color:var(--sub);line-height:1.5}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;display:none;z-index:30}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏡 우리집 스케줄 보드</h1>
+  <span id="status"><span class="dot" style="background:#9ca3af"></span> 연결 중</span>
+  <button class="hbtn" id="installBtn" style="display:none" onclick="install()">⬇ 설치</button>
+  <button class="hbtn" onclick="openSetup()">⚙</button>
+</header>
+<main id="view"></main>
+<nav>
+  <button data-tab="home" onclick="go('home')"><i>🏠</i>홈</button>
+  <button data-tab="cal" onclick="go('cal')"><i>📅</i>캘린더</button>
+  <button data-tab="list" onclick="go('list')"><i>✅</i>할 일</button>
+  <button data-tab="memo" onclick="go('memo')"><i>📝</i>메모</button>
+</nav>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+const DEFAULT_DB='https://theme-35bab-default-rtdb.firebaseio.com';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const WD=['일','월','화','수','목','금','토'];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const COLORS={A:'var(--A)',B:'var(--B)',both:'var(--both)'};
+const MEMO_BG={A:'#dbeafe',B:'#fce7f3',both:'#d1fae5'};
+
+let cfg=null; try{cfg=JSON.parse(localStorage.getItem('sb_cfg'))}catch(e){}
+let data={}, tab='home', es=null;
+const now=new Date();
+let calMonth=new Date(now.getFullYear(),now.getMonth(),1);
+let selDay=ymd(now);
+
+/* ---------- Firebase (REST + 실시간 스트림) ---------- */
+const base=()=>`${cfg.db.replace(/\/+$/,'')}/boards/${encodeURIComponent(cfg.code)}`;
+function setStatus(ok,msg){$('#status').innerHTML=`<span class="dot" style="background:${ok?'#22c55e':'#ef4444'}"></span> ${msg}`}
+function applyPut(path,val){
+  const seg=path.split('/').filter(Boolean);
+  if(!seg.length){data=val||{};return}
+  let o=data;
+  for(let i=0;i<seg.length-1;i++){if(typeof o[seg[i]]!=='object'||!o[seg[i]])o[seg[i]]={};o=o[seg[i]]}
+  const k=seg[seg.length-1];
+  if(val===null)delete o[k];else o[k]=val;
+}
+function connect(){
+  if(es)es.close();
+  data={};render();
+  es=new EventSource(base()+'.json');
+  es.addEventListener('put',e=>{const m=JSON.parse(e.data);applyPut(m.path,m.data);setStatus(true,'실시간');afterLoad();render()});
+  es.addEventListener('patch',e=>{const m=JSON.parse(e.data);for(const k in m.data)applyPut(m.path.replace(/\/$/,'')+'/'+k,m.data[k]);render()});
+  es.addEventListener('cancel',()=>{setStatus(false,'권한 없음');toast('Firebase 규칙에서 읽기 권한을 확인해 주세요')});
+  es.onerror=()=>setStatus(false,'재연결 중');
+}
+let loadedOnce=false;
+function afterLoad(){
+  if(loadedOnce)return;loadedOnce=true;
+  if(cfg.pendingNames&&!(data.settings&&data.settings.names)){api('/settings/names','PUT',cfg.pendingNames)}
+  delete cfg.pendingNames;saveCfg();
+}
+async function api(path,method,body){
+  // 화면에 먼저 반영 (스트림이 곧 같은 값으로 덮어씀)
+  applyPut(path,method==='DELETE'?null:body);render();
+  try{
+    const r=await fetch(base()+path+'.json',{method,body:body===undefined?undefined:JSON.stringify(body)});
+    if(!r.ok)throw new Error(r.status);
+  }catch(e){toast('저장 실패 — 인터넷 연결이나 Firebase 규칙을 확인해 주세요')}
+}
+function saveCfg(){localStorage.setItem('sb_cfg',JSON.stringify(cfg))}
+
+/* ---------- 데이터 헬퍼 ---------- */
+const names=()=>Object.assign({A:'남편',B:'아내'},(data.settings&&data.settings.names)||{});
+const whoLabel=w=>w==='both'?'함께':names()[w]||'?';
+const tagHtml=w=>`<span class="tag" style="background:${COLORS[w]||'#999'}">${esc(whoLabel(w))}</span>`;
+const list=k=>Object.entries(data[k]||{}).map(([id,v])=>({id,...v}));
+function occurs(ev,ds){
+  if(!ev.date||ds<ev.date)return false;
+  const r=ev.repeat||'none';if(r==='none')return ds===ev.date;
+  const a=parse(ev.date),b=parse(ds);
+  if(r==='weekly')return a.getDay()===b.getDay();
+  if(r==='monthly')return a.getDate()===b.getDate();
+  if(r==='yearly')return a.getDate()===b.getDate()&&a.getMonth()===b.getMonth();
+  return false;
+}
+const eventsOn=ds=>list('events').filter(e=>occurs(e,ds)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+function ddayInfo(d){
+  const today=parse(ymd(new Date()));let t=parse(d.date);
+  if(d.yearly){t=new Date(today.getFullYear(),t.getMonth(),t.getDate());if(t<today)t.setFullYear(t.getFullYear()+1)}
+  const diff=Math.round((t-today)/864e5);
+  return{diff,label:diff===0?'D-Day':diff>0?`D-${diff}`:`D+${-diff}`,date:t};
+}
+const REP={none:'',weekly:'매주',monthly:'매월',yearly:'매년'};
+function evRow(e,showDate){
+  return `<div class="ev" onclick="editEvent('${e.id}')"><div class="bar" style="background:${COLORS[e.who]}"></div>
+  <div class="t">${esc(e.time||'종일')}</div>
+  <div style="flex:1"><div class="ti">${esc(e.title)}${tagHtml(e.who)}</div>
+  ${(e.memo||REP[e.repeat])?`<div class="m">${REP[e.repeat]?'🔁 '+REP[e.repeat]+' ':''}${esc(e.memo||'')}</div>`:''}</div></div>`;
+}
+
+/* ---------- 화면 ---------- */
+function go(t){tab=t;render();window.scrollTo(0,0)}
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  if(!cfg){$('#view').innerHTML='';return}
+  const v={home:viewHome,cal:viewCal,list:viewList,memo:viewMemo}[tab]();
+  $('#view').innerHTML=v;
+}
+function viewHome(){
+  const t=new Date(),td=ymd(t);
+  const todays=eventsOn(td);
+  let up='';
+  for(let i=1;i<=7;i++){const d=addDays(t,i),ds=ymd(d),evs=eventsOn(ds);
+    if(evs.length)up+=`<div class="dgroup">${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})</div>`+evs.map(e=>evRow(e)).join('')}
+  const dd=list('ddays').map(d=>({...d,...ddayInfo(d)})).sort((a,b)=>(a.diff<0)-(b.diff<0)||Math.abs(a.diff)-Math.abs(b.diff));
+  const todos=list('todos').filter(x=>!x.done);
+  const tk=todos.filter(x=>(x.cat||'todo')==='todo'),sh=todos.filter(x=>x.cat==='shop');
+  return `<div class="grid two">
+  <div class="grid">
+    <div class="card"><h2>📌 오늘 · ${t.getMonth()+1}월 ${t.getDate()}일 (${WD[t.getDay()]})<span class="sp"></span><button class="add" onclick="newEvent('${td}')">+ 일정</button></h2>
+      ${todays.length?todays.map(e=>evRow(e)).join(''):'<div class="empty">오늘 일정이 없어요</div>'}</div>
+    <div class="card"><h2>🗓 다가오는 7일</h2>${up||'<div class="empty">예정된 일정이 없어요</div>'}</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>⏳ D-day<span class="sp"></span><button class="add" onclick="newDday()">+ 추가</button></h2>
+      <div class="chips">${dd.length?dd.map(d=>`<div class="chip" onclick="editDday('${d.id}')"><b>${d.label}</b>${esc(d.title)}<br><span>${d.date.getMonth()+1}/${d.date.getDate()}${d.yearly?' · 매년':''}</span></div>`).join(''):'<div class="empty">기념일·여행일을 추가해 보세요</div>'}</div></div>
+    <div class="card"><h2>✅ 남은 할 일 ${tk.length} · 🛒 장보기 ${sh.length}<span class="sp"></span><button class="add" onclick="go('list')">열기</button></h2>
+      ${tk.slice(0,5).map(x=>`<div class="row"><input type="checkbox" onchange="toggleTodo('${x.id}')"><div class="tx">${esc(x.text)}${tagHtml(x.who)}</div></div>`).join('')||'<div class="empty">할 일을 다 끝냈어요 🎉</div>'}</div>
+  </div></div>`;
+}
+function viewCal(){
+  const y=calMonth.getFullYear(),m=calMonth.getMonth();
+  const start=addDays(calMonth,-calMonth.getDay()),td=ymd(new Date());
+  let cells=WD.map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=addDays(start,i),ds=ymd(d),evs=eventsOn(ds);
+    if(i===35&&d.getMonth()!==m)break;
+    cells+=`<div class="day ${d.getMonth()!==m?'out':''} ${ds===td?'today':''} ${ds===selDay?'sel':''} ${d.getDay()===0?'sun':d.getDay()===6?'sat':''}" onclick="pickDay('${ds}')">
+      <span class="n">${d.getDate()}</span>${evs.slice(0,3).map(e=>`<div class="mini" style="background:${COLORS[e.who]}">${esc(e.title)}</div>`).join('')}${evs.length>3?`<div class="more">+${evs.length-3}</div>`:''}</div>`;
+  }
+  const sd=parse(selDay),evs=eventsOn(selDay);
+  return `<div class="grid two"><div class="card">
+    <div class="calhead"><button class="add" onclick="moveMonth(-1)">◀</button><b>${y}년 ${m+1}월</b><button class="add" onclick="moveMonth(1)">▶</button><button class="add" onclick="moveMonth(0)">오늘</button></div>
+    <div class="cal">${cells}</div>
+    <div style="margin-top:10px;font-size:12px;color:var(--sub)">${['A','B','both'].map(w=>`<span class="dot" style="background:${COLORS[w]}"></span> ${esc(whoLabel(w))}`).join(' &nbsp; ')}</div>
+  </div>
+  <div class="card"><h2>${sd.getMonth()+1}월 ${sd.getDate()}일 (${WD[sd.getDay()]})<span class="sp"></span><button class="add" onclick="newEvent('${selDay}')">+ 일정</button></h2>
+    ${evs.length?evs.map(e=>evRow(e)).join(''):'<div class="empty">일정이 없어요</div>'}</div></div>`;
+}
+function moveMonth(n){calMonth=n===0?new Date(now.getFullYear(),now.getMonth(),1):new Date(calMonth.getFullYear(),calMonth.getMonth()+n,1);if(n===0)selDay=ymd(new Date());render()}
+function pickDay(ds){selDay=ds;const d=parse(ds);if(d.getMonth()!==calMonth.getMonth())calMonth=new Date(d.getFullYear(),d.getMonth(),1);render()}
+function whoSelect(id,val){return `<select id="${id}">${['A','B','both'].map(w=>`<option value="${w}" ${w===val?'selected':''}>${esc(whoLabel(w))}</option>`).join('')}</select>`}
+function listCard(cat,title,ph){
+  const items=list('todos').filter(x=>(x.cat||'todo')===cat).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.created||0)-(b.created||0));
+  const doneN=items.filter(x=>x.done).length;
+  return `<div class="card"><h2>${title}<span class="sp"></span>${doneN?`<button class="add" onclick="clearDone('${cat}')">완료 ${doneN}개 지우기</button>`:''}</h2>
+  <div class="inrow"><input id="in_${cat}" placeholder="${ph}" onkeydown="if(event.key==='Enter'&&!event.isComposing)addTodo('${cat}')">${whoSelect('who_'+cat,cat==='shop'?'both':cfg.me)}<button class="go" onclick="addTodo('${cat}')">추가</button></div>
+  ${items.map(x=>`<div class="row ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} onchange="toggleTodo('${x.id}')"><div class="tx">${esc(x.text)}${tagHtml(x.who)}</div><button class="x" onclick="api('/todos/${x.id}','DELETE')">×</button></div>`).join('')||'<div class="empty">비어 있어요</div>'}</div>`;
+}
+function viewList(){return `<div class="grid two">${listCard('todo','✅ 할 일','예: 자동차 보험 갱신')}${listCard('shop','🛒 장보기','예: 우유, 계란')}</div>`}
+function viewMemo(){
+  const ms=list('memos').sort((a,b)=>(b.created||0)-(a.created||0));
+  return `<div class="card"><h2>📝 메모판</h2>
+  <div class="inrow"><textarea id="memoIn" rows="2" placeholder="남기고 싶은 말"></textarea></div>
+  <div class="inrow">${whoSelect('memoWho',cfg.me)}<span style="flex:1"></span><button class="go" onclick="addMemo()">붙이기</button></div>
+  <div class="memos">${ms.map(x=>`<div class="memo" style="background:${MEMO_BG[x.who]||'#fef3c7'}"><button class="x" onclick="api('/memos/${x.id}','DELETE')">×</button>${esc(x.text)}<div class="by">${esc(whoLabel(x.who))} · ${new Date(x.created).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</div></div>`).join('')||'<div class="empty">아직 메모가 없어요</div>'}</div></div>`;
+}
+
+/* ---------- 동작 ---------- */
+function addTodo(cat){const i=$('#in_'+cat),t=i.value.trim();if(!t)return;api('/todos/'+uid(),'PUT',{text:t,cat,who:$('#who_'+cat).value,done:false,created:Date.now()});setTimeout(()=>{const n=$('#in_'+cat);if(n)n.focus()},0)}
+function toggleTodo(id){const x=data.todos[id];if(x)api('/todos/'+id+'/done','PUT',!x.done)}
+function clearDone(cat){if(!confirm('완료한 항목을 지울까요?'))return;list('todos').filter(x=>x.done&&(x.cat||'todo')===cat).forEach(x=>api('/todos/'+x.id,'DELETE'))}
+function addMemo(){const t=$('#memoIn').value.trim();if(!t)return;api('/memos/'+uid(),'PUT',{text:t,who:$('#memoWho').value,created:Date.now()})}
+
+/* ---------- 모달 ---------- */
+function modal(html){$('#modalRoot').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`}
+function closeModal(){$('#modalRoot').innerHTML=''}
+function seg(id,val){return `<div class="seg" id="${id}" data-val="${val}">${['A','B','both'].map(w=>`<button type="button" data-w="${w}" class="${w===val?'on':''}" style="${w===val?`background:${COLORS[w]};border-color:${COLORS[w]}`:''}" onclick="segPick('${id}','${w}')">${esc(whoLabel(w))}</button>`).join('')}</div>`}
+function segPick(id,w){const s=$('#'+id);s.dataset.val=w;s.querySelectorAll('button').forEach(b=>{const on=b.dataset.w===w;b.className=on?'on':'';b.style.cssText=on?`background:${COLORS[w]};border-color:${COLORS[w]}`:''})}
+function newEvent(ds){eventForm(null,{date:ds,who:cfg.me,repeat:'none'})}
+function editEvent(id){eventForm(id,data.events[id])}
+function eventForm(id,e){
+  modal(`<h3>${id?'일정 수정':'새 일정'}</h3>
+  <div class="f"><label>제목</label><input id="eTitle" value="${esc(e.title||'')}" placeholder="예: 처가 방문"></div>
+  <div class="f" style="display:flex;gap:8px"><div style="flex:1"><label>날짜</label><input type="date" id="eDate" value="${esc(e.date)}"></div><div style="flex:1"><label>시간 (비우면 종일)</label><input type="time" id="eTime" value="${esc(e.time||'')}"></div></div>
+  <div class="f"><label>누구 일정?</label>${seg('eWho',e.who||cfg.me)}</div>
+  <div class="f"><label>반복</label><select id="eRep">${Object.entries({none:'반복 안 함',weekly:'매주',monthly:'매월',yearly:'매년'}).map(([k,v])=>`<option value="${k}" ${k===(e.repeat||'none')?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="f"><label>메모</label><input id="eMemo" value="${esc(e.memo||'')}" placeholder="장소, 준비물 등"></div>
+  <div class="btns">${id?`<button class="del" onclick="if(confirm('삭제할까요?')){api('/events/${id}','DELETE');closeModal()}">삭제</button>`:''}<button class="cancel" onclick="closeModal()">취소</button><button class="save" onclick="saveEvent('${id||''}')">저장</button></div>`);
+  if(!id)setTimeout(()=>$('#eTitle').focus(),50);
+}
+function saveEvent(id){
+  const title=$('#eTitle').value.trim(),date=$('#eDate').value;
+  if(!title||!date){toast('제목과 날짜를 입력해 주세요');return}
+  api('/events/'+(id||uid()),'PUT',{title,date,time:$('#eTime').value,who:$('#eWho').dataset.val,repeat:$('#eRep').value,memo:$('#eMemo').value.trim()});
+  closeModal();
+}
+function newDday(){ddayForm(null,{date:ymd(new Date()),yearly:false})}
+function editDday(id){ddayForm(id,data.ddays[id])}
+function ddayForm(id,d){
+  modal(`<h3>${id?'D-day 수정':'새 D-day'}</h3>
+  <div class="f"><label>이름</label><input id="dTitle" value="${esc(d.title||'')}" placeholder="예: 결혼기념일"></div>
+  <div class="f"><label>날짜</label><input type="date" id="dDate" value="${esc(d.date)}"></div>
+  <div class="f"><label><input type="checkbox" id="dYear" ${d.yearly?'checked':''} style="width:auto"> 매년 반복 (생일·기념일)</label></div>
+  <div class="btns">${id?`<button class="del" onclick="if(confirm('삭제할까요?')){api('/ddays/${id}','DELETE');closeModal()}">삭제</button>`:''}<button class="cancel" onclick="closeModal()">취소</button><button class="save" onclick="saveDday('${id||''}')">저장</button></div>`);
+}
+function saveDday(id){const title=$('#dTitle').value.trim(),date=$('#dDate').value;if(!title||!date){toast('이름과 날짜를 입력해 주세요');return}
+  api('/ddays/'+(id||uid()),'PUT',{title,date,yearly:$('#dYear').checked});closeModal()}
+
+/* ---------- 설정 ---------- */
+function openSetup(){
+  const n=names(),c=cfg||{db:DEFAULT_DB,code:'',me:'A'};
+  modal(`<h3>⚙ 보드 설정</h3>
+  <p class="help">두 사람이 <b>같은 가족 코드</b>를 입력하면 같은 보드를 함께 쓰게 돼요. 코드는 비밀번호처럼 남이 추측하기 어렵게 정해 주세요.</p>
+  <div class="f"><label>가족 코드</label><input id="sCode" value="${esc(c.code)}" placeholder="예: gunu-home-7k2p9"></div>
+  <div class="f" style="display:flex;gap:8px"><div style="flex:1"><label>파란색 이름</label><input id="sA" value="${esc(n.A)}"></div><div style="flex:1"><label>분홍색 이름</label><input id="sB" value="${esc(n.B)}"></div></div>
+  <div class="f"><label>이 기기를 쓰는 사람</label><select id="sMe"><option value="A" ${c.me==='A'?'selected':''}>파란색</option><option value="B" ${c.me==='B'?'selected':''}>분홍색</option></select></div>
+  <div class="f"><label>Firebase 주소</label><input id="sDb" value="${esc(c.db)}"></div>
+  <div class="btns">${cfg?'<button class="cancel" onclick="closeModal()">취소</button>':''}<button class="save" onclick="saveSetup()">저장</button></div>`);
+}
+function saveSetup(){
+  const code=$('#sCode').value.trim(),db=$('#sDb').value.trim();
+  if(code.length<6){toast('가족 코드는 6자 이상으로 정해 주세요');return}
+  if(/[.#$\[\]\/]/.test(code)){toast('코드에 . # $ [ ] / 는 쓸 수 없어요');return}
+  const nm={A:$('#sA').value.trim()||'남편',B:$('#sB').value.trim()||'아내'};
+  const changed=!cfg||cfg.code!==code||cfg.db!==db;
+  cfg={db,code,me:$('#sMe').value};
+  if(changed){cfg.pendingNames=nm;loadedOnce=false;saveCfg();closeModal();connect()}
+  else{saveCfg();closeModal();api('/settings/names','PUT',nm)}
+}
+
+/* ---------- 기타 ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').style.display=''});
+async function install(){if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBtn').style.display='none'}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+// 날짜가 바뀌면 화면 갱신
+setInterval(()=>{if(ymd(new Date())!==ymd(now)){location.reload()}},60000);
+
+if(cfg)connect();else{render();openSetup()}
+</script>
+</body>
+</html>
