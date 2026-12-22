@@ -60,8 +60,8 @@ label.chk input{width:22px;height:22px}
 <section class="steps">
   <div class="step">
     <h2><span class="num">1</span>성적 파일</h2>
-    <div class="drop" id="drop1" tabindex="0">엑셀이나 CSV 파일을 끌어 놓거나 눌러서 고르기<input type="file" id="file1" accept=".xlsx,.xls,.csv" hidden></div>
-    <p class="hint">학생 한 명이 한 줄인 표면 돼요. 학번, 이름, 평균등급 열이 필요해요. 과목별 등급만 있으면 평균 칸에서 과목 열을 여러 개 고르세요.</p>
+    <div class="drop" id="drop1" tabindex="0">엑셀 파일을 끌어 놓거나 눌러서 고르기 (반별 파일 여러 개 한꺼번에 가능)<input type="file" id="file1" accept=".xlsx,.xls,.csv" multiple hidden></div>
+    <p class="hint">나이스 "교과학습발달상황" 엑셀을 반별로 그대로 넣으면 돼요. 학점 가중 평균 석차등급과 국영수 평균을 알아서 계산해요. 학생 한 명이 한 줄인 표(학번, 이름, 평균등급)도 읽을 수 있어요.</p>
     <div id="mapBox"></div>
   </div>
 
@@ -145,15 +145,67 @@ drop.onclick=()=>$('file1').click();
 drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('file1').click()};
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('hot')};
 drop.ondragleave=()=>drop.classList.remove('hot');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hot');if(e.dataTransfer.files[0])loadGrades(e.dataTransfer.files[0])};
-$('file1').onchange=e=>e.target.files[0]&&loadGrades(e.target.files[0]);
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hot');if(e.dataTransfer.files.length)loadFiles([...e.dataTransfer.files])};
+$('file1').onchange=e=>{if(e.target.files.length)loadFiles([...e.target.files]);e.target.value=''};
 
 async function readBook(f){
   if(typeof XLSX==='undefined')throw new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
   return XLSX.read(await f.arrayBuffer(),{type:'array'});
 }
-async function loadGrades(f){
-  try{WB=await readBook(f)}catch(e){$('mapBox').innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
+let NEIS=new Map(),GEN=[],NEIS_FILES=[];
+const norm=x=>String(x??'').replace(/\s+/g,'');
+function isNeis(rows){return rows.slice(0,40).some(r=>{const t=r.map(norm);return t.includes('번호')&&t.includes('석차등급')&&t.includes('학점')})}
+function parseNeis(rows,fname){
+  let col=null,grade=0,cls=0,cur=null,yr=null,sem=null,n=0;
+  for(const r of rows){
+    const t=r.map(norm);
+    const head=t.join(' ').match(/(\d)학년(\d+)반/);
+    if(head&&!t.includes('번호')){grade=+head[1];cls=+head[2];continue}
+    if(t.includes('번호')&&t.includes('석차등급')){col={no:t.indexOf('번호'),nm:t.indexOf('성명'),yr:t.indexOf('학년'),sem:t.indexOf('학기'),sub:t.indexOf('교과'),crs:t.indexOf('과목'),cr:t.indexOf('학점'),rk:t.indexOf('석차등급')};continue}
+    if(!col)continue;
+    if(/합계/.test(t[0]))continue;
+    const no=num(r[col.no]);
+    if(no&&t[col.nm]){
+      const id=`${grade}${String(cls).padStart(2,'0')}${String(no).padStart(2,'0')}`;
+      cur=NEIS.get(id);if(!cur){cur={id,name:t[col.nm],old:cls,recs:[]};NEIS.set(id,cur);n++}
+    }
+    if(t[col.yr])yr=num(r[col.yr]);if(t[col.sem])sem=num(r[col.sem]);
+    const cr=num(r[col.cr]),rk=num(r[col.rk]);
+    if(cur&&t[col.crs]&&cr>0&&rk>=1&&rk<=9)cur.recs.push({term:`${yr}-${sem}`,sub:t[col.sub],cr,rk});
+  }
+  NEIS_FILES.push(`${fname} (${grade}학년 ${cls}반 ${n}명)`);
+}
+function neisStudents(){
+  const terms=[...document.querySelectorAll('#terms input:checked')].map(i=>i.value);
+  return [...NEIS.values()].map(s=>{
+    const R=s.recs.filter(x=>terms.includes(x.term)),K=R.filter(x=>/^(국어|수학|영어)$/.test(x.sub));
+    const w=a=>a.reduce((p,x)=>p+x.cr,0),m=a=>w(a)?a.reduce((p,x)=>p+x.cr*x.rk,0)/w(a):null;
+    return {id:s.id,name:s.name,old:s.old,avg:m(R),kem:m(K)};
+  });
+}
+function showNeis(){
+  const all=[...new Set([...NEIS.values()].flatMap(s=>s.recs.map(x=>x.term)))].sort();
+  const prev=new Set([...document.querySelectorAll('#terms input')].filter(i=>!i.checked).map(i=>i.value));
+  $('mapBox').innerHTML=`<p class="ok">나이스 성적 파일 ${NEIS_FILES.length}개를 읽었어요.</p><p class="hint">${NEIS_FILES.map(esc).join('<br>')}</p>
+   <p class="hint" style="margin-top:10px">평균에 넣을 학기</p><div id="terms" class="row">${all.map(t=>{const [y,s]=t.split('-');return `<label class="chk"><input type="checkbox" value="${t}" ${prev.has(t)?'':'checked'}>${y}학년 ${s}학기</label>`}).join('')}</div>
+   <p id="readMsg" class="hint"></p><button type="button" id="clearF" style="margin-top:6px">파일 모두 지우기</button>`;
+  document.querySelectorAll('#terms input').forEach(i=>i.onchange=buildStudents);
+  $('clearF').onclick=()=>{NEIS=new Map();NEIS_FILES=[];STU=[];$('mapBox').innerHTML='';$('run').disabled=true};
+  buildStudents();
+}
+async function loadFiles(files){
+  let generic=null;
+  for(const f of files){
+    let wb;try{wb=await readBook(f)}catch(e){$('mapBox').innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,blankrows:false,defval:''});
+    if(isNeis(rows))parseNeis(rows,f.name);else generic={f,wb};
+  }
+  if(NEIS.size)showNeis();
+  else if(generic)loadGrades(generic.f,generic.wb);
+}
+async function loadGrades(f,pre){
+  if(pre)WB=pre;else try{WB=await readBook(f)}catch(e){$('mapBox').innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
+  NEIS=new Map();NEIS_FILES=[];
   const names=WB.SheetNames;
   let best=names[0],bs=-1;
   names.forEach(n=>{const r=XLSX.utils.sheet_to_json(WB.Sheets[n],{header:1,blankrows:false});const s=r.length+(findHdr(r)>=0?1000:0);if(s>bs){bs=s;best=n}});
@@ -185,6 +237,12 @@ function pickSheet(n){
 const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:null};
 function oldFromId(id){const d=String(id).replace(/\D/g,'');if(d.length>=5)return +d.slice(1,d.length-2);if(d.length===4)return +d[1];return 0}
 function buildStudents(){
+  if(NEIS.size){
+    STU=neisStudents();
+    const noG=STU.filter(s=>s.avg===null).length,cls=new Set(STU.map(s=>s.old)).size;
+    $('readMsg').innerHTML=`<span class="ok">${cls}개 반, 학생 ${STU.length}명</span>을 읽었어요.${noG?` 성적 없는 학생 ${noG}명(맨 뒤 성적으로 처리).`:''}`;
+    $('run').disabled=!STU.length;checkSep();return;
+  }
   const ci=+$('cId').value,cn=+$('cNm').value,ck=$('cKm').value,co=$('cOld').value;
   const av=[...$('cAv').selectedOptions].map(o=>+o.value);
   STU=[];
