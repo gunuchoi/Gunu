@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반 편성 도우미</title>
+<meta name="claude:search" content="성적 파일과 분리 명단을 넣으면 브라우저 안에서 반을 자동으로 편성하는 학교용 도구. 성적이 고르게 섞이도록 학생을 나누고, 떨어뜨려야 할 학생은 서로 다른 반에 배정하며, 결과를 엑셀로 내려받는다. 반 배정, 학급 편성, 반 편성 프로그램.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#d9d9d9,#333);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b;--ok:light-dark(#1d7a3a,#5fd07f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Archivo","Noto Sans KR",sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--bg);font-weight:600;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select,input,textarea{border:1px solid var(--line);background:var(--bg);padding:9px 10px;font-size:16px;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-top:10px solid var(--ink);padding:26px 0 20px}
+header h1{font-size:clamp(32px,6vw,52px)}
+header p{color:var(--mute);max-width:70ch;margin:10px 0 0}
+.lock{display:inline-block;margin-top:12px;padding:6px 12px;background:var(--soft);font-size:14px}
+</style>
+<header><div class="wrap">
+  <h1>반 편성 도우미</h1>
+  <p>성적 파일을 넣으면 상위권부터 하위권까지 모든 반에 고르게 나누고, 떨어뜨려야 할 학생은 서로 다른 반에 배정해요. 결과는 손으로 바꿀 수도 있고 엑셀로 받을 수 있어요.</p>
+  <div class="lock">파일은 이 브라우저 안에서만 읽어요. 어디에도 저장하거나 보내지 않으니 창을 닫으면 사라져요.</div>
+</div></header>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0;border-top:3px solid var(--ink)}
+.step{padding:22px 20px 26px 0;border-bottom:1px solid var(--line)}
+.step+.step{padding-left:20px;border-left:1px solid var(--line)}
+@media(max-width:760px){.step+.step{padding-left:0;border-left:0}}
+.step h2{font-size:24px;display:flex;gap:12px;align-items:baseline;margin-bottom:12px}
+.step h2 .num{font-size:44px;color:var(--red)}
+.hint{color:var(--mute);font-size:14px;margin:6px 0}
+.drop{border:2px dashed var(--line);padding:20px;text-align:center;cursor:pointer}
+.drop.hot{border-color:var(--red)}
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 10px;align-items:center;margin-top:12px;font-size:15px}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--red);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+textarea{min-height:150px;resize:vertical;font-size:15px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px 10px;align-items:center;margin-bottom:10px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px;margin:6px 0}
+label.chk input{width:22px;height:22px}
+</style>
+<main class="wrap">
+<section class="steps">
+  <div class="step">
+    <h2><span class="num">1</span>성적 파일</h2>
+    <div class="drop" id="drop1" tabindex="0">엑셀이나 CSV 파일을 끌어 놓거나 눌러서 고르기<input type="file" id="file1" accept=".xlsx,.xls,.csv" hidden></div>
+    <p class="hint">학생 한 명이 한 줄인 표면 돼요. 학번, 이름, 평균등급 열이 필요해요. 과목별 등급만 있으면 평균 칸에서 과목 열을 여러 개 고르세요.</p>
+    <div id="mapBox"></div>
+  </div>
+
+  <div class="step">
+    <h2><span class="num">2</span>분리할 학생</h2>
+    <div class="row" style="margin-bottom:8px"><button id="sepPick" type="button">분리 명단 엑셀 불러오기</button><input type="file" id="file2" accept=".xlsx,.xls,.csv" hidden></div>
+    <textarea id="sep" placeholder="한 줄에 한 묶음씩 적어요.&#10;장재연, 심재준, 지성욱, 유성준, 홍동현   (서로 모두 다른 반)&#10;최영진: 박선율, 이재호, 임지환   (최영진만 나머지와 다른 반)&#10;학번(2521이나 20521)이나 이름 둘 다 돼요."></textarea>
+    <p class="hint" id="sepMsg">쉼표로만 나열하면 서로 모두 떨어뜨리고, 쌍점(:)을 쓰면 앞 학생만 뒤 학생들과 떨어뜨려요.</p>
+  </div>
+
+  <div class="step">
+    <h2><span class="num">3</span>편성 기준</h2>
+    <div class="opt"><span>만들 반 수</span><input type="number" id="nCls" value="6" min="2" max="20"></div>
+    <div class="opt"><span>계산 횟수</span><select id="effort"><option value="1">빠르게</option><option value="3" selected>보통</option><option value="8">꼼꼼하게</option></select></div>
+    <label class="chk"><input type="checkbox" id="mix" checked>이전 학년 같은 반 학생을 새 반마다 고르게 섞기</label>
+    <label class="chk"><input type="checkbox" id="kemOn" checked>국영수 평균도 반마다 맞추기 (열이 있을 때)</label>
+    <p class="hint">등급은 숫자가 작을수록 우수한 것으로 계산해요. 성적이 없는 학생(전입생 등)은 맨 뒤 성적으로 처리해요.</p>
+    <div class="row" style="margin-top:14px"><button class="go" id="run" type="button" disabled>반 편성하기</button><span id="prog" class="hint"></span></div>
+  </div>
+</section>
+</main>
+
+<style>
+#out{display:none;padding-bottom:60px}
+.band{border-top:10px solid var(--ink);margin-top:34px;padding-top:20px}
+.band h2{font-size:clamp(28px,4.5vw,44px)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:20px 0;border-top:1px solid var(--line)}
+.fig{padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+.fig b{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-size:34px;line-height:1.1}
+.fig span{color:var(--mute);font-size:14px}
+.fig.warn b{color:var(--red)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px}
+.cls h3{margin:0;padding:8px 0;border-bottom:3px solid var(--ink);display:flex;justify-content:space-between;font-size:18px}
+.cls h3 small{color:var(--mute);font-weight:400;font-size:13px;align-self:end}
+.cls ol{list-style:none;margin:0;padding:0}
+.cls li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;padding:5px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;min-height:34px;align-items:center}
+.cls li:hover{background:var(--soft)}
+.cls li.sel{background:var(--red);color:#fff}
+.cls li.sep{box-shadow:inset 4px 0 0 var(--red)}
+.cls li.moved{text-decoration:underline dotted}
+.cls li i{font-style:normal;color:var(--mute);font-size:12px}
+.cls li.sel i{color:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+.viol{margin:10px 0;padding:12px 14px;background:var(--soft);border-left:4px solid var(--red)}
+.viol.ok{border-left-color:var(--ok)}
+</style>
+<section id="out" class="wrap">
+  <div class="band">
+    <h2 id="headline">편성 결과</h2>
+    <div class="figs" id="figs"></div>
+    <div id="violBox"></div>
+    <div class="tools">
+      <button id="again" type="button">다시 돌리기</button>
+      <button id="xlsx" type="button">엑셀로 받기</button>
+      <span class="hint" id="swapHint">학생 두 명을 차례로 누르면 서로 반을 맞바꿔요. 빨간 줄은 분리 대상 학생이에요.</span>
+    </div>
+    <div class="classes" id="classes"></div>
+  </div>
+  <div class="band">
+    <h2>반별 통계</h2>
+    <p class="hint">성적 구간은 성적이 있는 학생을 5등분한 것이에요(1구간이 상위 20%).</p>
+    <div class="scroll"><table id="stat"></table></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let WB=null,SHEET=null,ROWS=[],HDR=-1,STU=[],RESULT=null,SEL=null,dl=null,LAST=null;
+window.claude?.use?.('downloads')?.then(d=>dl=d).catch(()=>{});
+
+/* ---------- 1. 성적 파일 ---------- */
+const drop=$('drop1');
+drop.onclick=()=>$('file1').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('file1').click()};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('hot')};
+drop.ondragleave=()=>drop.classList.remove('hot');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hot');if(e.dataTransfer.files[0])loadGrades(e.dataTransfer.files[0])};
+$('file1').onchange=e=>e.target.files[0]&&loadGrades(e.target.files[0]);
+
+async function readBook(f){
+  if(typeof XLSX==='undefined')throw new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
+  return XLSX.read(await f.arrayBuffer(),{type:'array'});
+}
+async function loadGrades(f){
+  try{WB=await readBook(f)}catch(e){$('mapBox').innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
+  const names=WB.SheetNames;
+  let best=names[0],bs=-1;
+  names.forEach(n=>{const r=XLSX.utils.sheet_to_json(WB.Sheets[n],{header:1,blankrows:false});const s=r.length+(findHdr(r)>=0?1000:0);if(s>bs){bs=s;best=n}});
+  $('mapBox').innerHTML=`<p class="ok">${esc(f.name)}</p><div class="map"><span>시트</span><select id="sheetSel">${names.map(n=>`<option ${n===best?'selected':''}>${esc(n)}</option>`).join('')}</select></div><div id="cols"></div>`;
+  $('sheetSel').onchange=()=>pickSheet($('sheetSel').value);
+  pickSheet(best);
+}
+function findHdr(rows){for(let i=0;i<Math.min(rows.length,20);i++){const t=(rows[i]||[]).map(x=>String(x??''));if(t.some(x=>/학번/.test(x))&&t.some(x=>/이름|성명/.test(x)))return i}return -1}
+function pickSheet(n){
+  SHEET=n;ROWS=XLSX.utils.sheet_to_json(WB.Sheets[n],{header:1,blankrows:false,defval:''});
+  HDR=findHdr(ROWS);
+  if(HDR<0){$('cols').innerHTML='<p class="bad">이 시트에서 학번과 이름 열을 찾지 못했어요. 다른 시트를 골라 보세요.</p>';return}
+  const h=ROWS[HDR].map(x=>String(x).replace(/\s+/g,' ').trim());
+  const opt=(sel)=>h.map((x,i)=>x?`<option value="${i}" ${sel(x,i)?'selected':''}>${esc(x)}</option>`:'').join('');
+  const g=(re,not)=>x=>re.test(x)&&!(not&&not.test(x));
+  const idI=h.findIndex(g(/학번/)),nmI=h.findIndex(g(/이름|성명/));
+  const avI=h.findIndex(g(/평균/,/국영수|국\W?영\W?수/));
+  const kmI=h.findIndex(g(/국영수|국\W?영\W?수/));
+  $('cols').innerHTML=`<div class="map">
+   <span>학번</span><select id="cId">${opt((x,i)=>i===idI)}</select>
+   <span>이름</span><select id="cNm">${opt((x,i)=>i===nmI)}</select>
+   <span>평균등급<br><i class="hint">여러 개 고르면 평균</i></span><select id="cAv" multiple size="4">${opt((x,i)=>i===avI)}</select>
+   <span>국영수 평균<br><i class="hint">없으면 비워 두기</i></span><select id="cKm"><option value="">(없음)</option>${opt((x,i)=>i===kmI)}</select>
+   <span>이전 반</span><select id="cOld"><option value="">학번에서 읽기</option>${opt(()=>false)}</select>
+  </div><p id="readMsg" class="hint"></p>`;
+  ['cId','cNm','cAv','cKm','cOld'].forEach(i=>$(i).onchange=buildStudents);
+  buildStudents();
+}
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:null};
+function oldFromId(id){const d=String(id).replace(/\D/g,'');if(d.length>=5)return +d.slice(1,d.length-2);if(d.length===4)return +d[1];return 0}
+function buildStudents(){
+  const ci=+$('cId').value,cn=+$('cNm').value,ck=$('cKm').value,co=$('cOld').value;
+  const av=[...$('cAv').selectedOptions].map(o=>+o.value);
+  STU=[];
+  for(let r=HDR+1;r<ROWS.length;r++){
+    const row=ROWS[r];const id=String(row[ci]??'').trim(),nm=String(row[cn]??'').trim();
+    if(!id||!nm||!/\d/.test(id))continue;
+    const vals=av.map(i=>num(row[i])).filter(v=>v!==null&&v>0);
+    const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+    const kem=ck!==''?num(row[+ck]):null;
+    STU.push({id:id.replace(/\.0$/,''),name:nm,avg,kem:kem>0?kem:null,old:co!==''?(num(row[+co])||0):oldFromId(id)});
+  }
+  const noG=STU.filter(s=>s.avg===null).length;
+  $('readMsg').innerHTML=STU.length?`<span class="ok">학생 ${STU.length}명</span>을 읽었어요.${noG?` 성적 없는 학생 ${noG}명(맨 뒤 성적으로 처리).`:''}`:'<span class="bad">읽은 학생이 없어요. 열 선택을 확인해 주세요.</span>';
+  $('run').disabled=!STU.length||!av.length;
+  checkSep();
+}
+
+/* ---------- 2. 분리 명단 ---------- */
+$('sepPick').onclick=()=>$('file2').click();
+$('file2').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const wb=await readBook(f);const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,blankrows:false,defval:''});
+    const lines=parseSepSheet(rows);
+    $('sep').value=($('sep').value.trim()?$('sep').value.trim()+'\n':'')+lines.join('\n');
+    checkSep();
+  }catch(err){$('sepMsg').innerHTML=`<span class="bad">${esc(err.message)}</span>`}
+  e.target.value='';
+};
+// 학번·성명 쌍이 왼쪽·오른쪽에 있고, 왼쪽이 빈 줄은 위 학생의 이어진 짝으로 읽기
+function parseSepSheet(rows){
+  const blocks=[];let cur=null;
+  for(const r of rows){
+    const cells=r.map(x=>String(x??'').trim());
+    const pairs=[];
+    for(let i=0;i<cells.length-1;i++){if(/^\d{4,6}$/.test(cells[i])&&/^[가-힣]{2,5}$/.test(cells[i+1])){pairs.push({col:i,id:cells[i],nm:cells[i+1]});i++}}
+    if(!pairs.length)continue;
+    const reason=cells.join(' ');
+    if(pairs.length>=2){cur={left:pairs[0],right:pairs.slice(1),mutual:/서로/.test(reason)};blocks.push(cur)}
+    else if(cur&&pairs[0].col>cur.left.col){cur.right.push(pairs[0]);if(/서로/.test(reason))cur.mutual=true}
+    else{cur=null}
+  }
+  return blocks.map(b=>{const t=p=>`${p.nm}(${p.id})`;return b.mutual?[b.left,...b.right].map(t).join(', '):`${t(b.left)}: ${b.right.map(t).join(', ')}`});
+}
+function findStu(tok){
+  tok=tok.trim();if(!tok)return {err:null};
+  const m=tok.match(/^([가-힣A-Za-z]+)?\s*\(?(\d{4,6})?\)?$/);
+  const nm=m?.[1],id=m?.[2];
+  let c=STU;
+  if(id){const d=id.length===4?id[0]+'0'+id.slice(1):id;c=STU.filter(s=>{const x=s.id.replace(/\D/g,'');return x===id||x===d||x.endsWith(id)})}
+  if(nm)c=c.filter(s=>s.name===nm);
+  if(c.length===1)return {s:c[0]};
+  return {err:c.length?`${tok}(여러 명)`:tok};
+}
+function parseSep(){
+  const pairs=[],errs=[],members=new Set();
+  for(const line of $('sep').value.split('\n')){
+    if(!line.trim())continue;
+    const [a,b]=line.includes(':')?line.split(':'):[line,null];
+    const toks=s=>s.split(/[,，、/]+|\s{2,}/).map(t=>t.trim()).filter(Boolean);
+    const look=ts=>ts.map(t=>{const r=findStu(t);if(r.err)errs.push(r.err);return r.s}).filter(Boolean);
+    if(b!==null){const L=look(toks(a)),R=look(toks(b));L.forEach(x=>R.forEach(y=>{if(x!==y)pairs.push([x,y])}))}
+    else{const G=look(toks(a));for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++)pairs.push([G[i],G[j]])}
+  }
+  pairs.forEach(([x,y])=>{members.add(x);members.add(y)});
+  return {pairs,errs,members};
+}
+function checkSep(){
+  if(!$('sep').value.trim()){$('sepMsg').textContent='쉼표로만 나열하면 서로 모두 떨어뜨리고, 쌍점(:)을 쓰면 앞 학생만 뒤 학생들과 떨어뜨려요.';return}
+  if(!STU.length){$('sepMsg').textContent='성적 파일을 넣으면 이름을 확인해 드려요.';return}
+  const {pairs,errs,members}=parseSep();
+  $('sepMsg').innerHTML=`<span class="ok">${members.size}명, 분리 조건 ${pairs.length}개</span>${errs.length?` · <span class="bad">찾지 못한 학생: ${esc([...new Set(errs)].join(', '))}</span>`:''}`;
+}
+$('sep').addEventListener('input',()=>{clearTimeout(checkSep.t);checkSep.t=setTimeout(checkSep,300)});
+
+/* ---------- 3. 편성 ---------- */
+function prepare(){
+  const N=Math.max(2,Math.min(20,+$('nCls').value||6));
+  const graded=STU.filter(s=>s.avg!==null).sort((a,b)=>a.avg-b.avg);
+  const worst=graded.length?graded[graded.length-1].avg:5, worstK=Math.max(0,...STU.map(s=>s.kem||0));
+  const list=[...graded,...STU.filter(s=>s.avg===null)].map((s,i)=>({...s,rank:i+1,score:s.avg??worst,kscore:s.kem??(s.avg===null?worstK:s.avg),noGrade:s.avg===null}));
+  const G=graded.length;list.forEach(s=>s.zone=s.noGrade?0:Math.min(5,Math.floor((s.rank-1)*5/G)+1));
+  const idx=new Map(list.map((s,i)=>[s.id+'|'+s.name,i]));
+  const sep=parseSep();
+  const sp=sep.pairs.map(([a,b])=>[idx.get(a.id+'|'+a.name),idx.get(b.id+'|'+b.name)]);
+  const olds=[...new Set(list.map(s=>s.old))].sort((a,b)=>a-b);
+  return {N,list,sp,sepSet:new Set(sp.flat()),olds,useK:$('kemOn').checked&&list.some(s=>s.kem!==null),mix:$('mix').checked};
+}
+function makeCost(P){
+  const {N,list,sp,olds,useK,mix}=P,n=list.length;
+  const oi=list.map(s=>olds.indexOf(s.old)),O=olds.length;
+  const oTot=new Array(O).fill(0);oi.forEach(o=>oTot[o]++);
+  const zTot=[0,0,0,0,0,0];list.forEach(s=>zTot[s.zone]++);
+  return A=>{
+    const sum=new Array(N).fill(0),ks=new Array(N).fill(0),cnt=new Array(N).fill(0),oc=new Array(N*O).fill(0),zc=new Array(N*6).fill(0);
+    for(let i=0;i<n;i++){const c=A[i];sum[c]+=list[i].score;ks[c]+=list[i].kscore;cnt[c]++;oc[c*O+oi[i]]++;zc[c*6+list[i].zone]++}
+    let mn=1e9,mx=-1e9,kmn=1e9,kmx=-1e9;
+    for(let c=0;c<N;c++){const a=sum[c]/cnt[c],k=ks[c]/cnt[c];if(a<mn)mn=a;if(a>mx)mx=a;if(k<kmn)kmn=k;if(k>kmx)kmx=k}
+    let v=0;for(const [a,b] of sp)if(A[a]===A[b])v++;
+    let od=0;if(mix)for(let c=0;c<N;c++)for(let o=0;o<O;o++){const d=oc[c*O+o]-oTot[o]/N;od+=d*d}
+    let zd=0;for(let c=0;c<N;c++)for(let z=0;z<6;z++){const d=zc[c*6+z]-zTot[z]/N;zd+=d*d}
+    return {cost:v*1e4+(mx-mn)*200+(useK?(kmx-kmn)*100:0)+od*1.5+zd*2,v,range:mx-mn,krange:kmx-kmn};
+  };
+}
+function initial(P){
+  const A=new Array(P.list.length);
+  P.list.forEach((s,i)=>{const g=Math.floor(i/P.N),p=i%P.N;A[i]=g%2?P.N-1-p:p});
+  return A;
+}
+function anneal(P,A,iters,onTick){
+  const f=makeCost(P),n=A.length,W=P.N*2;
+  let cur=f(A).cost,best=A.slice(),bc=cur,it=0;
+  return new Promise(res=>{
+    const step=()=>{
+      const end=Math.min(iters,it+4000);
+      for(;it<end;it++){
+        const T=0.8*Math.pow(0.0005/0.8,it/iters);
+        const a=Math.floor(Math.random()*n);
+        const b=Math.max(0,Math.min(n-1,a+Math.floor(Math.random()*(2*W+1))-W));
+        if(A[a]===A[b])continue;
+        [A[a],A[b]]=[A[b],A[a]];
+        const c=f(A).cost;
+        if(c<=cur||Math.random()<Math.exp((cur-c)/T)){cur=c;if(c<bc){bc=c;best=A.slice()}}
+        else [A[a],A[b]]=[A[b],A[a]];
+      }
+      onTick(it/iters);
+      if(it<iters)setTimeout(step,0);else res({A:best,cost:bc});
+    };
+    step();
+  });
+}
+async function run(){
+  const P=prepare();
+  if(P.list.length<P.N*2){$('prog').textContent='학생 수가 너무 적어요.';return}
+  $('run').disabled=true;$('again').disabled=true;
+  const rounds=+$('effort').value,iters=Math.max(20000,P.list.length*300);
+  let best=null;
+  for(let r=0;r<rounds;r++){
+    const out=await anneal(P,initial(P),iters,p=>$('prog').textContent=`계산 중 ${Math.round((r+p)/rounds*100)}%`);
+    if(!best||out.cost<best.cost)best=out;
+  }
+  RESULT={P,A:best.A,orig:best.A.slice()};SEL=null;
+  $('prog').textContent='끝났어요. 아래에서 확인하세요.';
+  $('run').disabled=false;$('again').disabled=false;
+  render();$('out').style.display='block';$('out').scrollIntoView({behavior:'smooth'});
+}
+$('run').onclick=run;$('again').onclick=run;
+
+/* ---------- 결과 ---------- */
+function classes(){const {P,A}=RESULT;const C=Array.from({length:P.N},()=>[]);A.forEach((c,i)=>C[c].push(i));C.forEach(m=>m.sort((a,b)=>P.list[a].name.localeCompare(P.list[b].name,'ko')));return C}
+function render(){
+  const {P,A,orig}=RESULT,L=P.list,C=classes(),f=makeCost(P)(A);
+  const viol=P.sp.filter(([a,b])=>A[a]===A[b]);
+  $('headline').textContent=viol.length?`분리 조건 ${viol.length}개를 지키지 못했어요`:`${P.N}개 반, 분리 조건 모두 지켰어요`;
+  const fig=(v,t,w)=>`<div class="fig ${w?'warn':''}"><b>${v}</b><span>${t}</span></div>`;
+  $('figs').innerHTML=fig(L.length+'명','전체 학생')+fig(P.N+'개','반')+fig(f.range.toFixed(3),'반별 평균등급 차이(최대−최소)',f.range>0.05)+(P.useK?fig(f.krange.toFixed(3),'국영수 평균 차이'):'')+fig(viol.length,'지키지 못한 분리 조건',viol.length>0);
+  $('violBox').innerHTML=P.sp.length?(viol.length?`<div class="viol">같은 반에 있는 분리 대상: ${viol.map(([a,b])=>esc(L[a].name+' · '+L[b].name)+' ('+(A[a]+1)+'반)').join(', ')}</div>`:`<div class="viol ok">분리 대상 ${P.sepSet.size}명이 모두 조건대로 다른 반에 있어요.</div>`):'';
+  $('classes').innerHTML=C.map((m,c)=>{
+    const av=m.reduce((s,i)=>s+L[i].score,0)/m.length;
+    return `<div class="cls"><h3>${c+1}반 <small>${m.length}명 · 평균 ${av.toFixed(2)}</small></h3><ol>${m.map((i,k)=>`<li data-i="${i}" class="${P.sepSet.has(i)?'sep':''} ${A[i]!==orig[i]?'moved':''} ${SEL===i?'sel':''}" title="${esc(L[i].id)} · ${L[i].noGrade?'성적 없음':L[i].rank+'위'}"><span>${k+1}</span><span>${esc(L[i].name)} <i>${esc(L[i].id)}</i></span><i>${L[i].noGrade?'—':L[i].score.toFixed(2)}</i></li>`).join('')}</ol></div>`}).join('');
+  const st=stats();
+  $('stat').innerHTML=`<thead><tr><th>반</th><th>인원</th><th>평균등급</th>${P.useK?'<th>국영수</th>':''}<th>최고</th><th>최저</th>${[1,2,3,4,5].map(z=>`<th>${z}구간</th>`).join('')}<th>성적 없음</th>${P.mix?P.olds.map(o=>`<th>이전 ${o}반</th>`).join(''):''}</tr></thead><tbody>${st.map(r=>`<tr><td>${r.c}반</td><td>${r.n}</td><td>${r.avg.toFixed(3)}</td>${P.useK?`<td>${r.kem.toFixed(3)}</td>`:''}<td>${r.hi.toFixed(2)}</td><td>${r.lo.toFixed(2)}</td>${r.z.map(x=>`<td>${x}</td>`).join('')}<td>${r.ng}</td>${P.mix?r.o.map(x=>`<td>${x}</td>`).join(''):''}</tr>`).join('')}</tbody>`;
+}
+function stats(){
+  const {P}=RESULT,L=P.list;
+  return classes().map((m,c)=>{const g=m.filter(i=>!L[i].noGrade);const ga=g.map(i=>L[i].score);
+    return {c:c+1,n:m.length,avg:ga.length?ga.reduce((a,b)=>a+b,0)/ga.length:0,kem:m.reduce((s,i)=>s+L[i].kscore,0)/m.length,hi:ga.length?Math.min(...ga):0,lo:ga.length?Math.max(...ga):0,
+      z:[1,2,3,4,5].map(z=>m.filter(i=>L[i].zone===z).length),ng:m.length-g.length,o:P.olds.map(o=>m.filter(i=>L[i].old===o).length)}});
+}
+$('classes').addEventListener('click',e=>{
+  const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i,A=RESULT.A;
+  if(SEL===null){SEL=i}else if(SEL===i){SEL=null}else{
+    if(A[SEL]!==A[i]){[A[SEL],A[i]]=[A[i],A[SEL]];$('swapHint').textContent=`${RESULT.P.list[SEL].name}와 ${RESULT.P.list[i].name}의 반을 맞바꿨어요. 점선 밑줄은 자동 편성에서 바뀐 학생이에요.`}
+    SEL=null}
+  render();
+});
+
+/* ---------- 엑셀 ---------- */
+$('xlsx').onclick=async()=>{
+  const {P,A}=RESULT,L=P.list,C=classes(),st=stats(),f=makeCost(P)(A);
+  const wb=XLSX.utils.book_new();
+  const viol=P.sp.filter(([a,b])=>A[a]===A[b]);
+  const sum=[['반 편성안 (성적 균등)'],[],['■ 편성 기준'],
+    ['1. 평균등급 순으로 줄 세운 뒤 반마다 상위권~하위권이 고르게 들어가도록 배정'],
+    [`2. 반별 평균등급${P.useK?'과 국영수 평균':''}의 차이가 가장 작도록 계산`],
+    [P.mix?'3. 이전 반 학생이 새 반마다 고르게 섞이도록 제한':'3. 이전 반 섞기는 반영하지 않음'],
+    [`4. 분리 조건 ${P.sp.length}개 반영 (지키지 못한 조건 ${viol.length}개)`],
+    ['5. 반 인원: '+st.map(r=>r.n).join(', ')+'명'],['6. 새 번호는 반 안에서 이름 가나다순'],[],
+    [`반별 평균등급 차이(최대−최소): ${f.range.toFixed(3)}`]];
+  if(viol.length)sum.push([],['■ 같은 반에 남은 분리 대상'],...viol.map(([a,b])=>[`${L[a].name}, ${L[b].name} (${A[a]+1}반)`]));
+  const ws0=XLSX.utils.aoa_to_sheet(sum);ws0['!cols']=[{wch:90}];XLSX.utils.book_append_sheet(wb,ws0,'요약');
+  const maxN=Math.max(...C.map(m=>m.length)),list=[C.flatMap((m,c)=>[`${c+1}반 번호`,'이름','이전 학번'])];
+  for(let k=0;k<maxN;k++)list.push(C.flatMap(m=>m[k]!==undefined?[k+1,L[m[k]].name,L[m[k]].id]:['','','']));
+  const ws1=XLSX.utils.aoa_to_sheet(list);ws1['!cols']=C.flatMap(()=>[{wch:7},{wch:9},{wch:10}]);XLSX.utils.book_append_sheet(wb,ws1,'학급별 명단');
+  const sh=['반','인원','평균등급',...(P.useK?['국영수']:[]),'최고','최저','1구간','2구간','3구간','4구간','5구간','성적 없음',...(P.mix?P.olds.map(o=>`이전 ${o}반`):[])];
+  const ws2=XLSX.utils.aoa_to_sheet([sh,...st.map(r=>[`${r.c}반`,r.n,+r.avg.toFixed(3),...(P.useK?[+r.kem.toFixed(3)]:[]),+r.hi.toFixed(2),+r.lo.toFixed(2),...r.z,r.ng,...(P.mix?r.o:[])])]);
+  XLSX.utils.book_append_sheet(wb,ws2,'학급별 통계');
+  const no=new Map();C.forEach(m=>m.forEach((i,k)=>no.set(i,k+1)));
+  const ws3=XLSX.utils.aoa_to_sheet([['성적순위','학번','이름','평균등급','국영수','새 반','새 번호','비고'],...L.map((s,i)=>[s.noGrade?'':s.rank,s.id,s.name,s.avg??'',s.kem??'',A[i]+1,no.get(i),[s.noGrade?'성적 없음(맨 뒤 성적으로 처리)':'',P.sepSet.has(i)?'분리 대상':'',A[i]!==RESULT.orig[i]?'손으로 옮김':''].filter(Boolean).join(', ')])]);
+  XLSX.utils.book_append_sheet(wb,ws3,'학생별 배정');
+  const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  const t=new Date(),name=`반편성안_${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}.xlsx`;
+  const blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return}
+  try{await dl.save({filename:name,data:blob});}
+  catch(e){$('swapHint').textContent='내려받기를 취소했거나 실패했어요.'}
+};
+}
+</script>
+</body>
+</html>
