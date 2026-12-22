@@ -52,7 +52,7 @@ select,input,textarea{border:1px solid var(--line);border-radius:10px;background
 <main class="wrap">
 <section class="hero">
   <h2>성적 파일만 넣으면 반이 고르게 나뉘어요</h2>
-  <p>나이스 교과학습발달상황 엑셀을 반별로 그대로 넣고, 떨어뜨릴 학생을 적은 뒤 편성하기를 누르세요. 결과는 손으로 바꿀 수 있고 엑셀로 받을 수 있어요. 파일은 어디에도 저장하거나 보내지 않아요.</p>
+  <p>성적 파일과 분리 명단 엑셀을 화면 아무 데나 끌어 놓으면 어떤 파일인지 알아서 구분해 읽어요. 그다음 편성하기를 누르세요. 결과는 손으로 바꿀 수 있고 엑셀로 받을 수 있어요. 파일은 어디에도 저장하거나 보내지 않아요.</p>
 </section>
 
 <style>
@@ -84,7 +84,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
 
   <div class="step">
     <header><b>2</b><h2>분리할 학생</h2></header>
-    <button id="sepPick" type="button" style="width:100%;margin-bottom:10px">분리 명단 엑셀 불러오기</button><input type="file" id="file2" accept=".xlsx,.xls,.csv" hidden>
+    <div class="drop" id="drop2" tabindex="0" style="padding:16px;margin-bottom:10px">분리 명단 엑셀 끌어 놓기<small>또는 눌러서 고르기 · 아래에 직접 적어도 돼요</small><input type="file" id="file2" accept=".xlsx,.xls,.csv" multiple hidden></div>
     <textarea id="sep" placeholder="한 줄에 한 묶음씩 적어요.&#10;장재연, 심재준, 지성욱   → 서로 모두 다른 반&#10;최영진: 박선율, 이재호   → 최영진만 나머지와 다른 반&#10;이름이나 학번(2521, 20521) 모두 돼요."></textarea>
     <p class="hint" id="sepMsg">쉼표로만 나열하면 서로 모두 떨어뜨리고, 쌍점(:)을 쓰면 앞 학생만 뒤 학생들과 떨어뜨려요.</p>
   </div>
@@ -169,9 +169,6 @@ window.claude?.use?.('downloads')?.then(d=>dl=d).catch(()=>{});
 const drop=$('drop1');
 drop.onclick=()=>$('file1').click();
 drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('file1').click()};
-drop.ondragover=e=>{e.preventDefault();drop.classList.add('hot')};
-drop.ondragleave=()=>drop.classList.remove('hot');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hot');if(e.dataTransfer.files.length)loadFiles([...e.dataTransfer.files])};
 $('file1').onchange=e=>{if(e.target.files.length)loadFiles([...e.target.files]);e.target.value=''};
 
 async function readBook(f){
@@ -220,15 +217,29 @@ function showNeis(){
   $('clearF').onclick=()=>{NEIS=new Map();NEIS_FILES=[];STU=[];$('mapBox').innerHTML='';$('run').disabled=true};
   buildStudents();
 }
+function sheetRows(wb,n){return XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,blankrows:false,defval:'',raw:false})}
+function isSepList(wb){
+  return wb.SheetNames.some(n=>{const rows=sheetRows(wb,n);const txt=rows.slice(0,6).flat().join(' ');
+    return /분리/.test(txt)||parseSepSheet(rows).length>0&&!rows.slice(0,20).some(r=>r.map(norm).some(x=>/평균|석차|등급/.test(x)))});
+}
 async function loadFiles(files){
-  let generic=null;
+  let generic=null,sepLines=[],nNeis=0,errs=[];
   for(const f of files){
-    let wb;try{wb=await readBook(f)}catch(e){$('mapBox').innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
-    const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,blankrows:false,defval:''});
-    if(isNeis(rows))parseNeis(rows,f.name);else generic={f,wb};
+    let wb;try{wb=await readBook(f)}catch(e){errs.push(`${f.name}: ${e.message}`);continue}
+    const neisSheet=wb.SheetNames.find(n=>isNeis(sheetRows(wb,n)));
+    if(neisSheet){wb.SheetNames.forEach(n=>{const r=sheetRows(wb,n);if(isNeis(r))parseNeis(r,f.name)});nNeis++}
+    else if(isSepList(wb)){wb.SheetNames.forEach(n=>sepLines.push(...parseSepSheet(sheetRows(wb,n))));if(!sepLines.length)errs.push(`${f.name}: 분리할 학생 쌍을 찾지 못했어요`)}
+    else generic={f,wb};
   }
-  if(NEIS.size)showNeis();
-  else if(generic)loadGrades(generic.f,generic.wb);
+  if(sepLines.length){
+    const have=new Set($('sep').value.split('\n').map(x=>x.trim()));
+    const add=sepLines.filter(l=>!have.has(l));
+    $('sep').value=[$('sep').value.trim(),...add].filter(Boolean).join('\n');
+  }
+  if(nNeis)showNeis();else if(generic&&!NEIS.size)loadGrades(generic.f,generic.wb);
+  checkSep();
+  if(sepLines.length)$('sepMsg').insertAdjacentHTML('afterbegin',`<span class="ok">분리 명단 ${sepLines.length}묶음을 불러왔어요.</span> `);
+  if(errs.length)$('sepMsg').insertAdjacentHTML('beforeend',`<br><span class="bad">${esc(errs.join(' / '))}</span>`);
 }
 async function loadGrades(f,pre){
   if(pre)WB=pre;else try{WB=await readBook(f)}catch(e){$('mapBox').innerHTML=`<p class="bad">${esc(e.message)}</p>`;return}
@@ -288,26 +299,23 @@ function buildStudents(){
 }
 
 /* ---------- 2. 분리 명단 ---------- */
-$('sepPick').onclick=()=>$('file2').click();
-$('file2').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  try{
-    const wb=await readBook(f);const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,blankrows:false,defval:''});
-    const lines=parseSepSheet(rows);
-    $('sep').value=($('sep').value.trim()?$('sep').value.trim()+'\n':'')+lines.join('\n');
-    checkSep();
-  }catch(err){$('sepMsg').innerHTML=`<span class="bad">${esc(err.message)}</span>`}
-  e.target.value='';
-};
+const drop2=$('drop2');
+drop2.onclick=()=>$('file2').click();
+drop2.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('file2').click()};
+$('file2').onchange=e=>{if(e.target.files.length)loadFiles([...e.target.files]);e.target.value=''};
+// 화면 어디에 끌어 놓아도 알아서 구분
+addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files')){e.preventDefault();document.querySelectorAll('.drop').forEach(d=>d.classList.add('hot'))}});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.querySelectorAll('.drop').forEach(d=>d.classList.remove('hot'))});
+addEventListener('drop',e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();document.querySelectorAll('.drop').forEach(d=>d.classList.remove('hot'));loadFiles([...e.dataTransfer.files])});
 // 학번·성명 쌍이 왼쪽·오른쪽에 있고, 왼쪽이 빈 줄은 위 학생의 이어진 짝으로 읽기
 function parseSepSheet(rows){
   const blocks=[];let cur=null;
   for(const r of rows){
-    const cells=r.map(x=>String(x??'').trim());
+    const cells=r.map(x=>String(x??'').replace(/\s+/g,'').replace(/\.0$/,''));
     const pairs=[];
     for(let i=0;i<cells.length-1;i++){if(/^\d{4,6}$/.test(cells[i])&&/^[가-힣]{2,5}$/.test(cells[i+1])){pairs.push({col:i,id:cells[i],nm:cells[i+1]});i++}}
     if(!pairs.length)continue;
-    const reason=cells.join(' ');
+    const reason=r.join(' ');
     if(pairs.length>=2){cur={left:pairs[0],right:pairs.slice(1),mutual:/서로/.test(reason)};blocks.push(cur)}
     else if(cur&&pairs[0].col>cur.left.col){cur.right.push(pairs[0]);if(/서로/.test(reason))cur.mutual=true}
     else{cur=null}
