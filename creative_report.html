@@ -337,7 +337,7 @@ const buildCopy=()=>{
     if(o&&o.type==='date'&&v){const[y,mo,da]=v.split('-');v=`${y}. ${+mo}. ${+da}.`}
     if(o&&o.id==='fieldEtc'&&!S.field.includes('기타'))v='';
     d.textContent=v;d.style.cssText='white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;min-height:1.6em;padding:2px 0';e.replaceWith(d)});
-  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:780px;background:#fff;color:#000';
+  const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:780px;background:#fff;color:#000;z-index:-1';
   c.style.cssText='margin:0;max-width:none;box-shadow:none;padding:0 6px;background:#fff;color:#000;--ink:#000;--line:#333;--soft:#bbb;--head:#eef2f5;--mute:#444;--paper:#fff;--acc:#0e5a66';
   box.appendChild(c);document.body.appendChild(box);return box};
 $('#bPdf').onclick=async()=>{
@@ -346,12 +346,13 @@ $('#bPdf').onclick=async()=>{
   mb.classList.remove('on');delete $('#bPdf').dataset.go;
   const b=$('#bPdf');b.disabled=true;b.textContent='PDF 만드는 중…';
   let box;
-  try{await loadLib();box=buildCopy();
+  const y=window.scrollY,cover=document.createElement('div');cover.style.cssText='position:fixed;inset:0;background:#fff;z-index:99;display:grid;place-items:center;font-size:18px;font-weight:600';cover.textContent='PDF 만드는 중이에요…';
+  try{await loadLib();document.body.appendChild(cover);window.scrollTo(0,0);box=buildCopy();
     const L=S.members[0];const nm=('창의탐구_'+(L.id||'')+'_'+(L.name||'')).replace(/[\\/:*?"<>|\s]/g,'');
-    await html2pdf().set({margin:[12,12,12,12],filename:nm+'.pdf',image:{type:'jpeg',quality:0.92},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.mem','.ph','tr','.log','.row2','h2','h3','p']}}).from(box.firstChild).save();
+    await html2pdf().set({margin:[12,12,12,12],filename:nm+'.pdf',image:{type:'jpeg',quality:0.92},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.mem','.ph','tr','.log','.row2','h2','h3','p']}}).from(box.firstChild).save();
     toast('PDF를 내려받았어요. 이제 ② 패들렛 열기를 눌러 올려 주세요.');
   }catch(e){toast('인쇄 창에서 대상을 "PDF로 저장"으로 골라 저장해 주세요.');document.querySelectorAll('textarea.t').forEach(grow);try{window.print()}catch(x){}}
-  finally{box&&box.remove();b.disabled=false;b.textContent='① PDF 만들기'}
+  finally{box&&box.remove();cover.remove();window.scrollTo(0,y);b.disabled=false;b.textContent='① PDF 만들기'}
 };
 }
 </script>
